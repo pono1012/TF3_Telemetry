@@ -1,15 +1,37 @@
 
 local __last_time = 999.0
 print("[TF3_TELEMETRY] Telemetry script loaded and active!")
-local __current_interval = 5.0
-local __min_interval = 5.0
-local __max_interval = 30.0
+pcall(function()
+    if package and package.path then
+        package.path = package.path .. ";mods/release/tf3_telemetry/content/?.lua;base/content/vehicle/?.lua;base/content/scripts/?.lua;scripts/?.lua;?.lua"
+    end
+end)
+local line_util = nil
+pcall(function()
+    if ug_require then
+        line_util = ug_require("::/gui/line_vehicle_mgmt/line_util.tl")
+    elseif require then
+        line_util = require("::/gui/line_vehicle_mgmt/line_util.tl")
+    end
+end)
+pcall(function()
+    print("[TF3_DIAG] package.path = " .. tostring(package and package.path))
+    print("[TF3_DIAG] io=" .. tostring(io) .. " dofile=" .. tostring(dofile) .. " ug_require=" .. tostring(ug_require) .. " require=" .. tostring(require))
+    local __test_loader = ug_require or require
+    local __test_ok, __test_err = pcall(__test_loader, "/landmarks/telemetry_ipc.lua")
+    print("[TF3_DIAG] test load landmarks ok=" .. tostring(__test_ok) .. " val/err=" .. tostring(__test_err))
+end)
+local __current_interval = 2.0
+local __min_interval = 2.0
+local __max_interval = 4.0
 local __unchanged_count = 0
 local __last_balance = 0
 local __last_veh_count = 0
 local __last_lines_count = 0
 local __was_paused = false
 local __last_export_wall_clock = 0
+local __last_cmd_tick_wall = 0
+local __last_lines_map = {}
 
 local __json_path = "live_telemetry.json"
 local __last_line_t = {}
@@ -18,6 +40,7 @@ local __line_meta_cache = {}
 local __line_rate_cache = {}
 local __fin_table_cache = nil
 local __fin_table_t = 0
+local __fin_interval = nil
 local __company_stats_cache = nil
 local __company_stats_t = 0
 
@@ -62,6 +85,661 @@ local function serialize_json(val)
 end
 
 -- ============================================================
+-- SMART FLEET AUTOPILOT & COMMAND SYSTEM (Inspired by Line Manager)
+-- ============================================================
+local __auto_state = {
+    enabled = false, -- Ab Werk pausiert
+    autoBuy = true,
+    autoReplace = true,
+    autoShift = false, -- Nur Schieben / Umverteilen
+    autoSell = false,  -- Auch Verkaufen bei Geisterlinien
+    maxVehiclesPerLine = 15,
+    minBalanceBuffer = 150000,
+    streak = {},
+    sellStreak = {},
+    cooldown = {},
+    recentActions = {},
+    lastAutoTick = 0
+}
+
+local function log_auto_action(action, lineId, lineName, vehId, reason, success)
+    local item = {
+        id = tostring(os.time()) .. "_" .. tostring(math.random(1000, 9999)),
+        time = os.time(),
+        date = tostring(os.date("%X")),
+        action = action,
+        lineId = lineId,
+        lineName = lineName or ("Linie " .. tostring(lineId or "?")),
+        vehicleId = vehId,
+        reason = reason or "Autopilot Entscheidung",
+        success = (success ~= false)
+    }
+    table.insert(__auto_state.recentActions, 1, item)
+    while #__auto_state.recentActions > 30 do
+        table.remove(__auto_state.recentActions)
+    end
+    print("[TF3_AUTOPILOT] " .. action .. " for " .. tostring(item.lineName) .. ": " .. tostring(reason) .. " -> " .. (item.success and "OK" or "FAILED"))
+end
+
+local function parse_json_simple(str)
+    if not str or #str < 2 then return nil end
+    local pos = 1
+    local function skip_ws()
+        while pos <= #str and str:byte(pos) <= 32 do pos = pos + 1 end
+    end
+    local parse_val
+    local function parse_str()
+        pos = pos + 1
+        local s = ""
+        while pos <= #str do
+            local c = str:sub(pos, pos)
+            if c == '"' then pos = pos + 1 return s
+            elseif c == '\\' then
+                pos = pos + 1
+                local esc = str:sub(pos, pos)
+                if esc == 'n' then s = s .. "\n"
+                elseif esc == 'r' then s = s .. "\r"
+                elseif esc == 't' then s = s .. "\t"
+                else s = s .. esc end
+                pos = pos + 1
+            else
+                s = s .. c
+                pos = pos + 1
+            end
+        end
+        return s
+    end
+    local function parse_num()
+        local s = pos
+        while pos <= #str and str:sub(pos, pos):match("[-0-9.eE+]") do pos = pos + 1 end
+        return tonumber(str:sub(s, pos - 1)) or 0
+    end
+    local function parse_arr()
+        pos = pos + 1
+        local a = {}
+        skip_ws()
+        if pos <= #str and str:sub(pos, pos) == ']' then pos = pos + 1 return a end
+        while pos <= #str do
+            table.insert(a, parse_val())
+            skip_ws()
+            local c = str:sub(pos, pos)
+            if c == ']' then pos = pos + 1 break
+            elseif c == ',' then pos = pos + 1 skip_ws()
+            else break end
+        end
+        return a
+    end
+    local function parse_obj()
+        pos = pos + 1
+        local o = {}
+        skip_ws()
+        if pos <= #str and str:sub(pos, pos) == '}' then pos = pos + 1 return o end
+        while pos <= #str do
+            skip_ws()
+            if str:sub(pos, pos) ~= '"' then break end
+            local k = parse_str()
+            skip_ws()
+            if str:sub(pos, pos) == ':' then pos = pos + 1 end
+            skip_ws()
+            o[k] = parse_val()
+            skip_ws()
+            local c = str:sub(pos, pos)
+            if c == '}' then pos = pos + 1 break
+            elseif c == ',' then pos = pos + 1 skip_ws()
+            else break end
+        end
+        return o
+    end
+    parse_val = function()
+        skip_ws()
+        if pos > #str then return nil end
+        local c = str:sub(pos, pos)
+        if c == '"' then return parse_str()
+        elseif c == '{' then return parse_obj()
+        elseif c == '[' then return parse_arr()
+        elseif c == 't' and str:sub(pos, pos+3) == 'true' then pos = pos + 4 return true
+        elseif c == 'f' and str:sub(pos, pos+4) == 'false' then pos = pos + 5 return false
+        elseif c == 'n' and str:sub(pos, pos+3) == 'null' then pos = pos + 4 return nil
+        else return parse_num() end
+    end
+    local ok, res = pcall(parse_val)
+    return ok and res or nil
+end
+
+local function make_fresh_vehicle_config(vehicleEntity)
+    if not (api and api.type and api.type.TransportVehicleConfig and api.type.ComponentType) then return nil end
+    local tv = api.engine.getComponent(vehicleEntity, api.type.ComponentType.TRANSPORT_VEHICLE)
+    if not (tv and tv.transportVehicleConfig and tv.transportVehicleConfig.vehicles) then return nil end
+    
+    local ok, cfg = pcall(api.type.TransportVehicleConfig.new, tv.transportVehicleConfig)
+    if not (ok and cfg and cfg.vehicles) then return nil end
+    
+    local nowGameTime = 0
+    pcall(function()
+        local gt = api.engine.getComponent(api.engine.util.getWorld(), api.type.ComponentType.GAME_TIME)
+        if gt and gt.gameTime then nowGameTime = math.floor(gt.gameTime) end
+    end)
+    
+    local parts = {}
+    for _, part in ipairs(cfg.vehicles) do
+        part.purchaseTime = nowGameTime
+        part.maintenanceState = 1.0
+        local nComp = 1
+        if part.part and part.part.compartment2loadConfig then
+            nComp = #part.part.compartment2loadConfig
+        end
+        local auto = {}
+        for k = 1, nComp do auto[k] = true end
+        part.autoLoadConfig = auto
+        table.insert(parts, part)
+    end
+    cfg.vehicles = parts
+    return cfg
+end
+
+local function resolve_best_depot(templateVeh, lineId)
+    local depot = nil
+    if line_util and line_util.getBestDepotForLine and lineId then
+        pcall(function()
+            local d = line_util.getBestDepotForLine(lineId)
+            if d and d >= 0 then depot = d end
+        end)
+    end
+    if (depot == nil or depot < 0) and templateVeh then
+        pcall(function()
+            if api.engine.util and api.engine.util.vehicle and api.engine.util.vehicle.findBestLineAndDepotForVehicle then
+                local res = api.engine.util.vehicle.findBestLineAndDepotForVehicle(templateVeh)
+                if res and res[2] and res[2] >= 0 then depot = res[2] end
+            end
+        end)
+    end
+    if (depot == nil or depot < 0) and lineId then
+        pcall(function()
+            local tvSys = api.engine.system.transportVehicleSystem
+            local vList = tvSys and tvSys.getLineVehicles and tvSys.getLineVehicles(lineId) or {}
+            for _, vid in ipairs(vList) do
+                local tv = api.engine.getComponent(vid, api.type.ComponentType.TRANSPORT_VEHICLE)
+                if tv and tv.depot and tv.depot >= 0 then
+                    depot = tv.depot
+                    break
+                end
+            end
+        end)
+    end
+    return depot
+end
+
+local function find_emptiest_line_stop(lineId, vList)
+    local lineComp = api.engine.getComponent(lineId, api.type.ComponentType.LINE)
+    local stops = (lineComp and lineComp.stops) and #lineComp.stops or 0
+    if stops <= 1 then return 0 end
+    local counts = {}
+    for i = 0, stops - 1 do counts[i] = 0 end
+    if vList then
+        for _, vid in ipairs(vList) do
+            local tv = api.engine.getComponent(vid, api.type.ComponentType.TRANSPORT_VEHICLE)
+            if tv and tv.line == lineId and tv.stopIndex ~= nil and counts[tv.stopIndex] ~= nil then
+                counts[tv.stopIndex] = counts[tv.stopIndex] + 1
+            end
+        end
+    end
+    local best = 0
+    for i = 0, stops - 1 do
+        if counts[i] < counts[best] then best = i end
+    end
+    return best
+end
+
+local function execute_buy_vehicle(lineId, lineName, reason, cb)
+    if not (api and api.cmd and api.cmd.makeVehicleBuyCmd and api.cmd.makeVehicleSetLineCmd) then
+        log_auto_action("BUY", lineId, lineName, nil, "Command API nicht verfügbar", false)
+        if cb then cb(false) end
+        return
+    end
+    local tvSys = api.engine.system.transportVehicleSystem
+    local vList = tvSys and tvSys.getLineVehicles and tvSys.getLineVehicles(lineId) or {}
+    if #vList == 0 then
+        log_auto_action("BUY", lineId, lineName, nil, "Kein Vorlage-Fahrzeug auf der Linie vorhanden", false)
+        if cb then cb(false) end
+        return
+    end
+
+    -- Strict Matching: pick an active template vehicle on the line that matches the line type (Pax vs Cargo)
+    local meta = __line_meta_cache[lineId]
+    local lineIsPax = meta and (meta.isOpnv == true or meta.carriesCargo == false)
+    local templateVeh = nil
+
+    for i = #vList, 1, -1 do
+        local vid = vList[i]
+        local hasPersonCap = false
+        pcall(function()
+            local pc = api.engine.getComponent(vid, api.type.ComponentType.PERSON_CAPACITY)
+            if pc and pc.capacity and pc.capacity > 0 then hasPersonCap = true end
+        end)
+        if lineIsPax ~= nil then
+            if lineIsPax and hasPersonCap then templateVeh = vid; break
+            elseif (not lineIsPax) and (not hasPersonCap) then templateVeh = vid; break
+            end
+        else
+            templateVeh = vid; break
+        end
+    end
+    if not templateVeh then templateVeh = vList[#vList] end
+
+    local cfg = make_fresh_vehicle_config(templateVeh)
+    if not cfg then
+        log_auto_action("BUY", lineId, lineName, templateVeh, "Fahrzeug-Konfiguration konnte nicht geklont werden", false)
+        if cb then cb(false) end
+        return
+    end
+    local depot = resolve_best_depot(templateVeh, lineId)
+    if not depot then
+        log_auto_action("BUY", lineId, lineName, templateVeh, "Kein geeignetes Depot für die Linie gefunden", false)
+        if cb then cb(false) end
+        return
+    end
+    local stop = find_emptiest_line_stop(lineId, vList)
+    local player = api.engine.util.getPlayer()
+    api.cmd.sendCommand(api.cmd.makeVehicleBuyCmd(player, depot, cfg), function(res, success)
+        if not success or not (res and res.resultVehicleEntity) then
+            log_auto_action("BUY", lineId, lineName, nil, reason .. " (Kauf fehlgeschlagen / Konto gedeckt?)", false)
+            if cb then cb(false) end
+            return
+        end
+        local newVeh = res.resultVehicleEntity
+        api.cmd.sendCommand(api.cmd.makeVehicleSetLineCmd(newVeh, lineId, stop), function(res2, success2)
+            log_auto_action("BUY", lineId, lineName, newVeh, reason .. " -> Fzg #" .. tostring(newVeh) .. " auf Linie geschickt", success2)
+            if cb then cb(success2) end
+        end)
+    end)
+end
+
+local function execute_replace_vehicle(vehId, lineId, lineName, reason, cb)
+    print("[TF3_REPLACE] Initiating replace for veh=" .. tostring(vehId) .. " on line=" .. tostring(lineId))
+    -- 1. Native replace command
+    pcall(function()
+        if api and api.cmd and api.cmd.makeVehicleReplaceCmd and vehId then
+            local cfg = make_fresh_vehicle_config(vehId)
+            if cfg then api.cmd.sendCommand(api.cmd.makeVehicleReplaceCmd(vehId, cfg)) end
+        end
+    end)
+
+    -- 2. Line Manager style immediate Buy & Sell
+    if lineId then
+        execute_buy_vehicle(lineId, lineName, (reason or "Modernisierung") .. " (Neukauf)", function(okBuy)
+            if okBuy and vehId then
+                execute_sell_vehicle(vehId, lineId, lineName, (reason or "Modernisierung") .. " (Altverkauf)", function(okSell)
+                    log_auto_action("REPLACE", lineId, lineName, vehId, (reason or "Modernisierung") .. ": Neues Fahrzeug gekauft & Altfahrzeug verkauft", true)
+                    if cb then cb(true) end
+                end)
+            else
+                log_auto_action("REPLACE", lineId, lineName, vehId, (reason or "Modernisierung") .. " abgeschlossen", okBuy)
+                if cb then cb(okBuy) end
+            end
+        end)
+    else
+        log_auto_action("REPLACE", lineId, lineName, vehId, reason or "Modernisierung", true)
+        if cb then cb(true) end
+    end
+end
+
+local function execute_sell_vehicle(vehId, lineId, lineName, reason, cb)
+    print("[TF3_SELL] Initiating sell: veh=" .. tostring(vehId) .. " on line=" .. tostring(lineId))
+    if not (api and api.cmd and api.cmd.makeVehicleSellCmd) then
+        log_auto_action("SELL", lineId, lineName, vehId, "Sell-Command API nicht verfügbar", false)
+        if cb then cb(false) end
+        return
+    end
+    local tvSys = api and api.engine and api.engine.system and api.engine.system.transportVehicleSystem
+    if (not vehId or vehId <= 0) and lineId and tvSys then
+        local vList = tvSys.getLineVehicles and tvSys.getLineVehicles(lineId) or {}
+        if #vList > 0 then
+            vehId = vList[#vList]
+            print("[TF3_SELL] Selected vehicle #" .. tostring(vehId) .. " from line " .. tostring(lineId))
+        end
+    end
+    if not vehId or vehId <= 0 then
+        log_auto_action("SELL", lineId, lineName, nil, "Kein Fahrzeug zum Verkauf gefunden", false)
+        if cb then cb(false) end
+        return
+    end
+    api.cmd.sendCommand(api.cmd.makeVehicleSellCmd({ vehId }), function(res, success)
+        print("[TF3_SELL_CB] Result veh=" .. tostring(vehId) .. " success=" .. tostring(success))
+        log_auto_action("SELL", lineId, lineName, vehId, (reason or "Verkauf") .. (success and " (Erfolgreich)" or " (Fehlgeschlagen)"), success)
+        if cb then cb(success) end
+    end)
+end
+
+local function execute_transfer_vehicle(vehId, fromLineId, toLineId, fromName, toName, reason, cb)
+    print("[TF3_TRANSFER] Line Manager Buy & Sell: Buy on line " .. tostring(toLineId) .. ", Sell on line " .. tostring(fromLineId))
+    -- 1. Buy new vehicle for recipient line (toLineId)
+    execute_buy_vehicle(toLineId, toName, (reason or "Umverteilung") .. " (Kauf auf Ziellinie)", function(buySuccess)
+        if not buySuccess then
+            print("[TF3_TRANSFER_ERR] Buy on target line " .. tostring(toLineId) .. " failed!")
+            log_auto_action("TRANSFER", toLineId, toName, nil, "Umverteilung fehlgeschlagen: Kauf auf Ziellinie fehlgeschlagen", false)
+            if cb then cb(false) end
+            return
+        end
+        -- 2. Sell donor vehicle from donor line (fromLineId)
+        local tvSys = api and api.engine and api.engine.system and api.engine.system.transportVehicleSystem
+        local donorVeh = vehId
+        if (not donorVeh or donorVeh <= 0) and fromLineId and tvSys then
+            local vList = tvSys.getLineVehicles and tvSys.getLineVehicles(fromLineId) or {}
+            if #vList > 0 then donorVeh = vList[#vList] end
+        end
+        if donorVeh and fromLineId then
+            execute_sell_vehicle(donorVeh, fromLineId, fromName, (reason or "Umverteilung") .. " (Verkauf auf Spenderlinie)", function(sellSuccess)
+                local desc = (fromName or "Linie " .. tostring(fromLineId)) .. " ➔ " .. (toName or "Linie " .. tostring(toLineId)) .. ": Neues Fahrzeug gekauft & Altfahrzeug #" .. tostring(donorVeh) .. " verkauft"
+                print("[TF3_TRANSFER_OK] " .. desc)
+                log_auto_action("TRANSFER", toLineId, toName, donorVeh, desc, true)
+                if cb then cb(true) end
+            end)
+        else
+            log_auto_action("TRANSFER", toLineId, toName, nil, (toName or "Linie") .. ": Neues Fahrzeug gekauft", true)
+            if cb then cb(true) end
+        end
+    end)
+end
+
+local function execute_replace_line(lineId, lineName, reason, cb)
+    if not (api and api.cmd and api.cmd.makeVehicleReplaceCmd) then
+        log_auto_action("REPLACE_LINE", lineId, lineName, nil, "Replace-Command API nicht verfügbar", false)
+        if cb then cb(false) end
+        return
+    end
+    local tvSys = api.engine.system.transportVehicleSystem
+    local vList = tvSys and tvSys.getLineVehicles and tvSys.getLineVehicles(lineId) or {}
+    if #vList == 0 then
+        log_auto_action("REPLACE_LINE", lineId, lineName, nil, "Keine Fahrzeuge auf der Linie vorhanden", false)
+        if cb then cb(false) end
+        return
+    end
+    for _, vid in ipairs(vList) do
+        local cfg = make_fresh_vehicle_config(vid)
+        if cfg then
+            api.cmd.sendCommand(api.cmd.makeVehicleReplaceCmd(vid, cfg))
+        end
+    end
+    log_auto_action("REPLACE_LINE", lineId, lineName, nil, (reason or "Linien-Tausch") .. " (" .. tostring(#vList) .. " Fahrzeuge auf 100% Zustand erneuert)", true)
+    if cb then cb(true) end
+end
+
+local function execute_swap_all_lines(linesMap, reason, cb)
+    if not linesMap then return end
+    local count = 0
+    for lid, l in pairs(linesMap) do
+        local maint = l.maintState or 100
+        local penalty = l.costPenalty or 0
+        local vCount = l.vehicleCount or 0
+        if vCount > 0 and (maint < 75 or penalty >= 5) then
+            execute_replace_line(lid, l.name, "Batch-Modernisierung")
+            count = count + 1
+        end
+    end
+    log_auto_action("SWAP_ALL", nil, "Gesamte Flotte", nil, (reason or "Flottenweiter Tausch") .. " -> " .. tostring(count) .. " Linien modernisiert", true)
+    if cb then cb(true) end
+end
+
+local __last_cmd_seq = 0
+local function execute_single_cmd(cmd, linesMap)
+    if not (type(cmd) == "table" and cmd.cmd) then return end
+    print("[TF3_CMD] Processing command: " .. tostring(cmd.cmd) .. " (ID: " .. tostring(cmd.id) .. ")")
+    local lName = cmd.lineName or (cmd.lineId and linesMap and linesMap[cmd.lineId] and linesMap[cmd.lineId].name) or ("Linie " .. tostring(cmd.lineId or ""))
+    if cmd.cmd == "BUY_VEHICLE" and cmd.lineId then
+        execute_buy_vehicle(cmd.lineId, lName, "Dashboard 1-Klick Kauf")
+    elseif cmd.cmd == "REPLACE_VEHICLE" and cmd.vehicleId then
+        execute_replace_vehicle(cmd.vehicleId, cmd.lineId, lName, "Dashboard 1-Klick Modernisierung")
+    elseif cmd.cmd == "SELL_VEHICLE" and cmd.vehicleId then
+        execute_sell_vehicle(cmd.vehicleId, cmd.lineId, lName, "Dashboard 1-Klick Verkauf")
+    elseif cmd.cmd == "TRANSFER_VEHICLE" and cmd.toLineId then
+        execute_transfer_vehicle(cmd.vehicleId, cmd.fromLineId, cmd.toLineId, cmd.fromLineName, cmd.toLineName, "Dashboard Intelligente Umverteilung")
+    elseif cmd.cmd == "SWAP_LINE" and cmd.lineId then
+        execute_replace_line(cmd.lineId, lName, "Dashboard 1-Klick Linien-Modernisierung")
+    elseif cmd.cmd == "SWAP_ALL_LINES" then
+        execute_swap_all_lines(linesMap, "Dashboard Flottenweite Komplett-Modernisierung")
+    elseif cmd.cmd == "SET_CONFIG" then
+        if cmd.enabled ~= nil then __auto_state.enabled = (cmd.enabled == true) end
+        if cmd.autoBuy ~= nil then __auto_state.autoBuy = (cmd.autoBuy == true) end
+        if cmd.autoReplace ~= nil then __auto_state.autoReplace = (cmd.autoReplace == true) end
+        if cmd.autoShift ~= nil then __auto_state.autoShift = (cmd.autoShift == true) end
+        if cmd.autoSell ~= nil then __auto_state.autoSell = (cmd.autoSell == true) end
+        if cmd.maxVehiclesPerLine ~= nil then __auto_state.maxVehiclesPerLine = tonumber(cmd.maxVehiclesPerLine) or 15 end
+        if cmd.minBalanceBuffer ~= nil then __auto_state.minBalanceBuffer = tonumber(cmd.minBalanceBuffer) or 100000 end
+        print("[TF3_AUTOPILOT] Configuration updated from dashboard")
+    end
+end
+
+local __last_ipc_ok = false
+local __last_ipc_method = "none"
+local __last_diag_tick = 0
+
+local function try_load_ipc()
+    -- 1. Clear _ug_loadedModules cache for telemetry_ipc
+    pcall(function()
+        if _ug_loadedModules then
+            for k, _ in pairs(_ug_loadedModules) do
+                if string.find(tostring(k), "telemetry_ipc") then
+                    _ug_loadedModules[k] = nil
+                end
+            end
+        end
+    end)
+
+    -- 2. Direct resolveutil.loadfile (Bypasses require cache completely!)
+    if resolveutil and resolveutil.loadfile then
+        local directPaths = {
+            "base/content/landmarks/telemetry_ipc.lua",
+            "base/content/vehicle/telemetry_ipc.lua",
+            "/landmarks/telemetry_ipc.lua",
+            "/vehicle/telemetry_ipc.lua",
+            "landmarks/telemetry_ipc.lua",
+            "vehicle/telemetry_ipc.lua"
+        }
+        for _, dp in ipairs(directPaths) do
+            local ok, chunk, err = pcall(resolveutil.loadfile, dp)
+            if ok and chunk and type(chunk) == "function" then
+                local execOk, res = pcall(chunk)
+                if execOk and type(res) == "table" and res.cmdSeq then
+                    return true, res, "resolveutil:" .. dp
+                end
+            end
+        end
+    end
+
+    -- 3. ug_require / require with cache busting
+    local loader = ug_require or require
+    local requirePaths = {
+        "/landmarks/telemetry_ipc.lua",
+        "/vehicle/telemetry_ipc.lua",
+        "landmarks/telemetry_ipc.lua",
+        "vehicle/telemetry_ipc.lua"
+    }
+    for _, rp in ipairs(requirePaths) do
+        if package and package.loaded then package.loaded[rp] = nil end
+        if loader then
+            local ok, res = pcall(loader, rp)
+            if ok and type(res) == "table" and res.cmdSeq then
+                return true, res, "loader:" .. rp
+            end
+        end
+    end
+
+    -- 4. dofile fallback
+    if dofile then
+        local dofilePaths = {
+            "base/content/landmarks/telemetry_ipc.lua",
+            "base/content/vehicle/telemetry_ipc.lua",
+            "telemetry_ipc.lua"
+        }
+        for _, dfp in ipairs(dofilePaths) do
+            local ok, res = pcall(dofile, dfp)
+            if ok and type(res) == "table" and res.cmdSeq then
+                return true, res, "dofile:" .. dfp
+            end
+        end
+    end
+
+    return false, nil, "none"
+end
+
+local function process_pending_commands(linesMap)
+    local now_c = os.clock()
+    local doDiag = (now_c - __last_diag_tick >= 5.0)
+    if doDiag then __last_diag_tick = now_c end
+
+    -- Method 1 & 2: VFS module loader / dofile
+    local ok, ipc, method = try_load_ipc()
+    __last_ipc_ok = ok
+    __last_ipc_method = method
+    if doDiag then
+        print("[TF3_CMD_DIAG] try_load_ipc ok=" .. tostring(ok) .. " method=" .. tostring(method) .. " seq=" .. tostring(ipc and ipc.cmdSeq))
+    end
+    if ok and ipc and type(ipc) == "table" and ipc.cmdSeq and ipc.cmdSeq > __last_cmd_seq then
+        __last_cmd_seq = ipc.cmdSeq
+        print("[TF3_CMD] Received " .. tostring(#(ipc.commands or {})) .. " commands via " .. tostring(method) .. " (Seq " .. tostring(ipc.cmdSeq) .. ")")
+        for _, cmd in ipairs(ipc.commands or {}) do
+            execute_single_cmd(cmd, linesMap)
+        end
+        if #(ipc.commands or {}) > 0 then
+            __last_export_wall_clock = 0
+        end
+    end
+
+    -- Method 3: io.open Fallback (if standard io is present in runtime)
+    pcall(function()
+        if not (io and io.open) then return end
+        local cmdPaths = {
+            "pending_commands.json",
+            "mods/tf3_telemetry/content/pending_commands.json"
+        }
+        for _, cp in ipairs(cmdPaths) do
+            local f = io.open(cp, "r")
+            if f then
+                local raw = f:read("*a")
+                f:close()
+                if raw and #raw > 3 then
+                    local fc = io.open(cp, "w")
+                    if fc then fc:write("[]"); fc:close() end
+                    local cmds = parse_json_simple(raw)
+                    if cmds and type(cmds) == "table" then
+                        print("[TF3_CMD] Received " .. tostring(#cmds) .. " commands via file " .. tostring(cp))
+                        for _, cmd in ipairs(cmds) do
+                            execute_single_cmd(cmd, linesMap)
+                        end
+                        if #cmds > 0 then
+                            __last_export_wall_clock = 0
+                        end
+                    end
+                end
+            end
+        end
+    end)
+end
+
+local function run_auto_fleet_manager(linesList, bankBalance, now_t, isPaused)
+    if not __auto_state.enabled or isPaused then return end
+    if (now_t - __auto_state.lastAutoTick) < 6 then return end
+    __auto_state.lastAutoTick = now_t
+    
+    if bankBalance and bankBalance < __auto_state.minBalanceBuffer then
+        return
+    end
+
+    local actionTakenThisTick = false
+    for _, l in ipairs(linesList) do
+        if actionTakenThisTick then break end
+        local lid = l.id
+        local cooldownUntil = __auto_state.cooldown[lid] or 0
+        if now_t >= cooldownUntil then
+            if __auto_state.autoBuy and l.vehicleCount > 0 and l.vehicleCount < __auto_state.maxVehiclesPerLine then
+                local isOvercrowded = (l.utilization and l.utilization >= 90) or (l.totalWaiting and l.totalWaiting >= 45)
+                local streak = __auto_state.streak[lid] or 0
+                if isOvercrowded then
+                    streak = streak + 1
+                    __auto_state.streak[lid] = streak
+                    if streak >= 2 then
+                        local speed = l.avgSpeed or 0
+                        -- Traffic jam check: If speed is < 14 km/h while overcrowded, don't buy (would worsen gridlock!)
+                        if speed > 0 and speed < 14 then
+                            __auto_state.streak[lid] = 0
+                            __auto_state.cooldown[lid] = now_t + 40
+                            log_auto_action("STAU_BLOCK", lid, l.name, nil, "Kauf blockiert: Stau / Ampelstau erkannt (" .. tostring(speed) .. " km/h)", false)
+                        else
+                            __auto_state.streak[lid] = 0
+                            __auto_state.cooldown[lid] = now_t + 50
+                            local reason = "Hohe Auslastung (" .. tostring(l.utilization) .. "%) • " .. tostring(l.totalWaiting) .. " Wartende (Tempo: " .. tostring(speed) .. " km/h)"
+                            execute_buy_vehicle(lid, l.name, "Autopilot: " .. reason)
+                            actionTakenThisTick = true
+                        end
+                    end
+                else
+                    __auto_state.streak[lid] = 0
+                end
+            end
+
+            if not actionTakenThisTick and __auto_state.autoReplace and l.vehicles and #l.vehicles > 0 then
+                for _, v in ipairs(l.vehicles) do
+                    local maintPct = v.maintState or 100
+                    local penalty = v.costPenalty or 0
+                    if maintPct < 25 or penalty >= 12 then
+                        __auto_state.cooldown[lid] = now_t + 25
+                        local reason = "Schlechter Zustand (" .. tostring(maintPct) .. "%, +" .. tostring(penalty) .. "% Unterhalt)"
+                        execute_replace_vehicle(v.id, lid, l.name, "Autopilot: " .. reason)
+                        actionTakenThisTick = true
+                        break
+                    end
+                end
+            end
+
+            -- Auto-Shift: Intelligent vehicle transfer from donor line with surplus to congested line ($0 investment)
+            if not actionTakenThisTick and __auto_state.autoShift and l.vehicleCount < __auto_state.maxVehiclesPerLine then
+                local isOvercrowded = (l.utilization and l.utilization >= 90) or (l.totalWaiting and l.totalWaiting >= 45)
+                local speed = l.avgSpeed or 0
+                if isOvercrowded and (speed == 0 or speed >= 14) then
+                    for _, donor in ipairs(linesList) do
+                        if donor.id ~= lid and donor.vehicleCount >= 2 and (donor.utilization or 0) < 15 and (donor.totalWaiting or 0) == 0 and (donor.isOpnv == l.isOpnv) and (donor.carrier == l.carrier) then
+                            local tvSys = api.engine.system.transportVehicleSystem
+                            local donorVList = tvSys and tvSys.getLineVehicles and tvSys.getLineVehicles(donor.id) or {}
+                            if #donorVList >= 2 then
+                                local vehId = donorVList[#donorVList]
+                                __auto_state.cooldown[lid] = now_t + 40
+                                __auto_state.cooldown[donor.id] = now_t + 40
+                                execute_transfer_vehicle(vehId, donor.id, lid, donor.name, l.name, "Autopilot: Auto-Shift von Spenderlinie ($0 Invest)")
+                                actionTakenThisTick = true
+                                break
+                            end
+                        end
+                    end
+                end
+            end
+
+            -- Auto-Sell: Safely sell excess vehicles on dead ghost lines with 0 load and 0 waiting (streak >= 3)
+            if not actionTakenThisTick and __auto_state.autoSell and l.vehicleCount >= 3 then
+                local isGhost = (l.utilization == 0 and (l.totalWaiting or 0) == 0 and (l.load or 0) == 0)
+                local sStreak = __auto_state.sellStreak[lid] or 0
+                if isGhost then
+                    sStreak = sStreak + 1
+                    __auto_state.sellStreak[lid] = sStreak
+                    if sStreak >= 3 then
+                        local tvSys = api.engine.system.transportVehicleSystem
+                        local vList = tvSys and tvSys.getLineVehicles and tvSys.getLineVehicles(lid) or {}
+                        if #vList >= 3 then
+                            local vToSell = vList[#vList]
+                            __auto_state.sellStreak[lid] = 0
+                            __auto_state.cooldown[lid] = now_t + 45
+                            execute_sell_vehicle(vToSell, lid, l.name, "Autopilot: Geisterlinie ohne Last (Flotte " .. tostring(#vList) .. " ➔ " .. tostring(#vList - 1) .. ")")
+                            actionTakenThisTick = true
+                        end
+                    end
+                else
+                    __auto_state.sellStreak[lid] = 0
+                end
+            end
+        end
+    end
+end
+
+-- ============================================================
 -- ENGINE ENTITY & STATION CACHING LOGIC
 -- ============================================================
 local function entityName(entity)
@@ -77,8 +755,20 @@ local function entityName(entity)
     return nil
 end
 
+local function passengerCargoId()
+    local id = 0
+    pcall(function()
+        local ok, cu = pcall(require, "cargo_util")
+        if ok and cu and cu.getPassengerCargoTypeId then
+            id = cu.getPassengerCargoTypeId()
+        end
+    end)
+    return id
+end
+
 local function isPassengerCargo(cargoType)
     if not cargoType then return false end
+    if cargoType.id ~= nil and cargoType.id == passengerCargoId() then return true end
     if cargoType.cargoClasses then
         for _, class in ipairs(cargoType.cargoClasses) do
             if class == "PASSENGERS" then
@@ -86,7 +776,8 @@ local function isPassengerCargo(cargoType)
             end
         end
     end
-    return cargoType.name == "Passengers" or cargoType.name == "Passagiere"
+    local nl = string.lower(tostring(cargoType.name or ""))
+    return nl == "passengers" or nl == "passagiere" or nl == "passenger" or nl == "passagier" or nl == "voyageurs" or nl == "pasajeros" or nl == "passeggeri"
 end
 
 local function cargoTypeById(cargoTypeId)
@@ -181,7 +872,7 @@ end
 
 local function export_telemetry_tick(dt)
     local now_c = os.clock()
-    if (now_c - __last_export_wall_clock) < 3.5 then return end
+    if (now_c - __last_export_wall_clock) < 1.5 then return end
     __last_export_wall_clock = now_c
 
     __last_time = __last_time + (dt or 0.1)
@@ -368,131 +1059,255 @@ local function export_telemetry_tick(dt)
         end)
 
         -- Cached detailed financial journals (Runs only once every 45s)
+        -- Pulls the FULL year history (up to 60 years) in one call: the dashboard shows the
+        -- last 4 columns in the journal table and uses the full series for the history charts.
+        local FIN_KEYS = { "tableYears", "totalsByYear", "balanceByYear", "loanByYear", "interestByYear",
+                           "loanBorrowingByYear", "loanRepaymentByYear", "transport", "investment", "other", "finDiag" }
         if __fin_table_cache and (now_t - __fin_table_t < 45) then
-            companyFinances.tableYears = __fin_table_cache.tableYears
-            companyFinances.totalsByYear = __fin_table_cache.totalsByYear
-            companyFinances.balanceByYear = __fin_table_cache.balanceByYear
-            companyFinances.loanByYear = __fin_table_cache.loanByYear
-            companyFinances.interestByYear = __fin_table_cache.interestByYear
-            companyFinances.transport = __fin_table_cache.transport
-            companyFinances.investment = __fin_table_cache.investment
-            companyFinances.other = __fin_table_cache.other
+            for _, k in ipairs(FIN_KEYS) do companyFinances[k] = __fin_table_cache[k] end
         else
+            local diag = { status = "init", tried = {} }
             pcall(function()
-                if api.engine.util and api.engine.util.finance and api.engine.util.finance.computeFinanceTable then
-                    local cfg = { count = 4, interval = 1, minCount = 1, yStepScale = 1.0 }
-                    local fd = api.engine.util.finance.computeFinanceTable(playerEntity, cfg)
-                    if fd then
-                        local function vecToArr(vec)
-                            local res = {}
-                            if not vec then return res end
+                local finUtil = api.engine.util and api.engine.util.finance
+                if not (finUtil and finUtil.computeFinanceTable) then
+                    diag.status = "computeFinanceTable missing"
+                    return
+                end
+
+                -- Native C++ vectors / maps are userdata: ipairs() does NOT work on them reliably.
+                local function toArr(v)
+                    local res = {}
+                    if v == nil then return res end
+                    if type(v) == "table" then
+                        for i = 1, #v do res[i] = v[i] end
+                        if #res == 0 then for _, x in pairs(v) do res[#res + 1] = x end end
+                        return res
+                    end
+                    pcall(function() local t = v:asTable(); for i = 1, #t do res[i] = t[i] end end)
+                    if #res > 0 then return res end
+                    pcall(function() local n = v:size(); for i = 1, n do res[i] = v:at(i) end end)
+                    if #res > 0 then return res end
+                    pcall(function() for _, x in ipairs(v) do res[#res + 1] = x end end)
+                    if #res > 0 then return res end
+                    pcall(function() for i = 1, #v do res[i] = v[i] end end)
+                    return res
+                end
+                local function numArr(v)
+                    local a = toArr(v)
+                    for i = 1, #a do a[i] = tonumber(a[i]) or 0 end
+                    return a
+                end
+                local function eachPair(m, cb)
+                    if m == nil then return end
+                    if type(m) == "table" then for k, x in pairs(m) do cb(k, x) end return end
+                    local ok = pcall(function() local t = m:asTable(); for k, x in pairs(t) do cb(k, x) end end)
+                    if not ok then pcall(function() for k, x in pairs(m) do cb(k, x) end end) end
+                end
+
+                -- Reverse enum lookup (value -> NAME) across the possible API enum tables
+                local function enumName(val, ...)
+                    for _, tbl in ipairs({...}) do
+                        if type(tbl) == "table" or type(tbl) == "userdata" then
+                            local found = nil
                             pcall(function()
-                                for _, v in ipairs(vec) do table.insert(res, v) end
-                            end)
-                            return res
-                        end
-
-                        local ft = {
-                            tableYears = vecToArr(fd.header),
-                            totalsByYear = vecToArr(fd.total),
-                            balanceByYear = vecToArr(fd.balance),
-                            loanByYear = vecToArr(fd.loan),
-                            interestByYear = vecToArr(fd.interest),
-                            transport = {},
-                            investment = {},
-                            other = {}
-                        }
-
-                        if fd.foreach_carrier and fd.foreach_transport then
-                            fd:foreach_carrier(function(carrier)
-                                local cKey = "ROAD"
-                                if api.type and api.type.JournalEntry and api.type.JournalEntry.Carrier then
-                                    local C = api.type.JournalEntry.Carrier
-                                    if carrier == C.ROAD then cKey = "ROAD"
-                                    elseif carrier == C.RAIL then cKey = "RAIL"
-                                    elseif carrier == C.TRAM then cKey = "TRAM"
-                                    elseif carrier == C.WATER then cKey = "WATER"
-                                    elseif carrier == C.AIR then cKey = "AIR"
-                                    else cKey = "OTHER" end
+                                for name, ev in pairs(tbl) do
+                                    if type(name) == "string" and ev == val then found = name break end
                                 end
-
-                                local carrierRows = {}
-                                fd:foreach_transport(function(key, values)
-                                    local rowName = "Other"
-                                    pcall(function()
-                                        local unfolded = fd:unfoldKey(key)
-                                        if unfolded then
-                                            local JT = api.type.JournalEntry.Type
-                                            local JM = api.type.JournalEntry.Maintenance
-                                            local JC = api.type.JournalEntry.Construction
-                                            if unfolded[1] == JT.INCOME then
-                                                rowName = "Revenue"
-                                            elseif unfolded[1] == JT.MAINTENANCE then
-                                                if unfolded[2] == JM.VEHICLE then rowName = "Running Costs Vehicles"
-                                                elseif unfolded[2] == JM.VEHICLE_MAINTENANCE then rowName = "Maintenance Vehicles"
-                                                elseif unfolded[2] == JM.INFRASTRUCTURE then
-                                                    if unfolded[3] == JC.STREET then rowName = "Upkeep Roads"
-                                                    elseif unfolded[3] == JC.TRACK then rowName = "Upkeep Tracks"
-                                                    elseif unfolded[3] == JC.WAREHOUSE then rowName = "Upkeep Warehouses"
-                                                    else rowName = "Upkeep Buildings" end
-                                                end
-                                            end
-                                        end
-                                    end)
-                                    carrierRows[rowName] = vecToArr(values)
-                                end, carrier)
-                                ft.transport[cKey] = carrierRows
                             end)
+                            if found then return found end
                         end
+                    end
+                    return nil
+                end
+                local JE = (api.type and api.type.JournalEntry) or {}
+                local EN = (api.type and api.type.enum) or {}
 
-                        if fd.foreach_investment then
-                            fd:foreach_investment(function(key, values)
-                                local rowName = "Investment"
-                                pcall(function()
-                                    local unfolded = fd:unfoldKey(key)
-                                    if unfolded then
-                                        local JT = api.type.JournalEntry.Type
-                                        local JC = api.type.JournalEntry.Construction
-                                        if unfolded[1] == JT.ACQUISITION then rowName = "Vehicles"
-                                        elseif unfolded[1] == JT.CONSTRUCTION then
-                                            if unfolded[3] == JC.STREET then rowName = "Roads"
-                                            elseif unfolded[3] == JC.TRACK then rowName = "Tracks"
-                                            elseif unfolded[3] == JC.WAREHOUSE then rowName = "Warehouses"
-                                            else rowName = "Infrastructure" end
-                                        end
-                                    end
-                                end)
-                                ft.investment[rowName] = vecToArr(values)
-                            end)
+                local CARRIER_FALLBACK = { [0] = "ROAD", [1] = "RAIL", [2] = "TRAM", [3] = "AIR", [4] = "WATER" }
+                local function carrierName(c)
+                    local n = enumName(c, JE.Carrier, EN.Carrier, api.type and api.type.Carrier)
+                    if n then return string.upper(n) end
+                    local num = tonumber(c)
+                    if num and CARRIER_FALLBACK[num] then return CARRIER_FALLBACK[num] end
+                    return "CARRIER_" .. tostring(c)
+                end
+
+                local function partName(v, enumTbl)
+                    if v == nil then return "" end
+                    return enumName(v, enumTbl) or tostring(v)
+                end
+
+                local function keyName(fd, key)
+                    local name = "Key " .. tostring(key)
+                    pcall(function()
+                        local u = fd:unfoldKey(key)
+                        if u then
+                            local t = toArr(u)
+                            local tn = string.upper(partName(t[1], JE.Type))
+                            local mn = string.upper(partName(t[2], JE.Maintenance))
+                            local cn = string.upper(partName(t[3], JE.Construction))
+                            name = tn .. "|" .. mn .. "|" .. cn
                         end
+                    end)
+                    return name
+                end
 
-                        if fd.foreach_other then
-                            fd:foreach_other(function(key, values)
-                                local rowName = "Other"
-                                pcall(function()
-                                    local unfolded = fd:unfoldKey(key)
-                                    if unfolded and unfolded[3] == api.type.JournalEntry.Construction.WAREHOUSE then
-                                        rowName = "Upkeep Warehouses"
-                                    end
-                                end)
-                                ft.other[rowName] = vecToArr(values)
-                            end)
-                        end
-
-                        __fin_table_cache = ft
-                        __fin_table_t = now_t
-
-                        companyFinances.tableYears = ft.tableYears
-                        companyFinances.totalsByYear = ft.totalsByYear
-                        companyFinances.balanceByYear = ft.balanceByYear
-                        companyFinances.loanByYear = ft.loanByYear
-                        companyFinances.interestByYear = ft.interestByYear
-                        companyFinances.transport = ft.transport
-                        companyFinances.investment = ft.investment
-                        companyFinances.other = ft.other
+                local function addRow(dst, rowName, values)
+                    local arr = numArr(values)
+                    if dst[rowName] then
+                        local prev = dst[rowName]
+                        for i = 1, math.max(#prev, #arr) do prev[i] = (prev[i] or 0) + (arr[i] or 0) end
+                    else
+                        dst[rowName] = arr
                     end
                 end
+
+                local function makeCfg(interval, count)
+                    local cfg = nil
+                    pcall(function() cfg = api.type.ChartConfig.new() end)
+                    if not cfg then cfg = {} end
+                    cfg.interval = interval
+                    cfg.count = count
+                    cfg.minCount = 1
+                    cfg.yStepScale = 1.0
+                    return cfg
+                end
+
+                -- Interval candidates (unit = game ticks per table column). Validated by the header.
+                local gameYear = tonumber(string.sub(gameDateStr or "", -4)) or 0
+                local candidates = {}
+                local function addCand(v) v = tonumber(v); if v and v > 0 then candidates[#candidates + 1] = math.floor(v) end end
+                if __fin_interval then addCand(__fin_interval) end
+                pcall(function()
+                    local world = api.engine.util.getWorld()
+                    local gs = api.engine.getComponent(world, api.type.ComponentType.GAME_SPEED)
+                    if gs and gs.millisPerDay and gs.millisPerDay > 0 and api.util.getYearDuration then
+                        addCand(api.util.getYearDuration(gs.millisPerDay))
+                    end
+                end)
+                pcall(function() if api.util.getDefaultMonthDuration then addCand(api.util.getDefaultMonthDuration() * 12) end end)
+                pcall(function() if api.util.getDefaultDayDuration then addCand(api.util.getDefaultDayDuration() * 365) end end)
+                pcall(function() if api.util.getYearDuration and api.util.getDefaultDayDuration then addCand(api.util.getYearDuration(api.util.getDefaultDayDuration())) end end)
+                addCand(730000)
+                addCand(1)
+
+                local function headerIsYears(h)
+                    if #h == 0 then return false end
+                    local prev = nil
+                    for i = 1, #h do
+                        local y = tonumber(string.match(tostring(h[i]), "(%d%d%d%d)"))
+                        if not y then return false end
+                        if prev and y ~= prev + 1 then return false end
+                        prev = y
+                    end
+                    if gameYear > 0 and prev ~= gameYear then return false end
+                    return true
+                end
+
+                local fd, chosen, bestFd, bestLen = nil, nil, nil, -1
+                for _, iv in ipairs(candidates) do
+                    local ok, res = pcall(finUtil.computeFinanceTable, playerEntity, makeCfg(iv, 60))
+                    local h = (ok and res) and toArr(res.header) or {}
+                    diag.tried[#diag.tried + 1] = { interval = iv, ok = ok, headerLen = #h,
+                        first = h[1] and tostring(h[1]) or "", last = h[#h] and tostring(h[#h]) or "",
+                        err = (not ok) and tostring(res) or nil }
+                    if ok and res then
+                        if headerIsYears(h) then fd = res; chosen = iv; break end
+                        if #h > bestLen then bestFd = res; bestLen = #h end
+                    end
+                end
+                if not fd and bestFd then fd = bestFd; diag.status = "fallback-unvalidated" end
+                if not fd then
+                    if diag.status == "init" then diag.status = "no data" end
+                    return
+                end
+                if chosen then __fin_interval = chosen; diag.status = "ok" end
+                diag.interval = chosen
+
+                local ft = {
+                    tableYears = {},
+                    totalsByYear = numArr(fd.total),
+                    balanceByYear = numArr(fd.balance),
+                    loanByYear = numArr(fd.loan),
+                    interestByYear = numArr(fd.interest),
+                    loanBorrowingByYear = numArr(fd.loanBorrowing),
+                    loanRepaymentByYear = numArr(fd.loanRepayment),
+                    transport = {},
+                    investment = {},
+                    other = {}
+                }
+                for i, h in ipairs(toArr(fd.header)) do ft.tableYears[i] = tostring(h) end
+
+                -- Transport rows per carrier
+                local gotTransport = false
+                pcall(function()
+                    if fd.foreach_carrier then
+                        fd:foreach_carrier(function(carrier, rows)
+                            local cKey = carrierName(carrier)
+                            local carrierRows = ft.transport[cKey] or {}
+                            eachPair(rows, function(key, values)
+                                addRow(carrierRows, keyName(fd, key), values)
+                                gotTransport = true
+                            end)
+                            ft.transport[cKey] = carrierRows
+                        end)
+                    end
+                end)
+                if not gotTransport then
+                    pcall(function()
+                        eachPair(fd.transport, function(carrier, rows)
+                            local cKey = carrierName(carrier)
+                            local carrierRows = ft.transport[cKey] or {}
+                            eachPair(rows, function(key, values) addRow(carrierRows, keyName(fd, key), values) end)
+                            ft.transport[cKey] = carrierRows
+                        end)
+                    end)
+                end
+
+                -- Investments
+                local gotInv = false
+                pcall(function()
+                    if fd.foreach_investment then
+                        fd:foreach_investment(function(key, values)
+                            addRow(ft.investment, keyName(fd, key), values)
+                            gotInv = true
+                        end)
+                    end
+                end)
+                if not gotInv then
+                    pcall(function() eachPair(fd.investment, function(key, values) addRow(ft.investment, keyName(fd, key), values) end) end)
+                end
+
+                -- General / other (key is a JournalEntry.Other enum, NOT a folded key)
+                local gotOther = false
+                pcall(function()
+                    if fd.foreach_other then
+                        fd:foreach_other(function(key, values)
+                            local n = enumName(key, JE.Other) or ("OTHER_" .. tostring(key))
+                            addRow(ft.other, string.upper(n), values)
+                            gotOther = true
+                        end)
+                    end
+                end)
+                if not gotOther then
+                    pcall(function()
+                        eachPair(fd.other, function(key, values)
+                            local n = enumName(key, JE.Other) or ("OTHER_" .. tostring(key))
+                            addRow(ft.other, string.upper(n), values)
+                        end)
+                    end)
+                end
+
+                ft.finDiag = diag
+                __fin_table_cache = ft
+                __fin_table_t = now_t
+                for _, k in ipairs(FIN_KEYS) do companyFinances[k] = ft[k] end
             end)
+            if not companyFinances.finDiag then
+                companyFinances.finDiag = diag
+                -- cache the failure too, so we retry every 45s instead of every tick
+                __fin_table_cache = { finDiag = diag }
+                __fin_table_t = now_t
+            end
         end
 
         -- 6. COMPANY STATS (Cached for 30s)
@@ -993,24 +1808,38 @@ local function export_telemetry_tick(dt)
             companyFinances.interestRate = 0
         end
 
-        -- DYNAMIC ADAPTIVE INTERVAL TUNING
+        -- DYNAMIC ADAPTIVE INTERVAL TUNING (Ultra-Snappy 2.0s - 4.0s)
         local bal_diff = math.abs(companyFinances.bankBalance - __last_balance)
         local totalLines = #linesList
         if bal_diff < 5000 and totalVehicles == __last_veh_count and totalLines == __last_lines_count and not isPaused then
             __unchanged_count = __unchanged_count + 1
-            if __unchanged_count >= 15 then __current_interval = 25.0
-            elseif __unchanged_count >= 8 then __current_interval = 15.0
-            elseif __unchanged_count >= 4 then __current_interval = 10.0
-            elseif __unchanged_count >= 2 then __current_interval = 7.0
+            if __unchanged_count >= 15 then __current_interval = 4.0
+            elseif __unchanged_count >= 8 then __current_interval = 3.5
+            elseif __unchanged_count >= 4 then __current_interval = 3.0
+            elseif __unchanged_count >= 2 then __current_interval = 2.5
             end
         else
             __unchanged_count = 0
             __current_interval = __min_interval
         end
 
+        if isPaused and __was_paused then
+            __current_interval = 8.0
+        end
+        __was_paused = isPaused
+
         __last_balance = companyFinances.bankBalance
         __last_veh_count = totalVehicles
         __last_lines_count = totalLines
+
+        -- 9. SMART FLEET AUTOPILOT & COMMAND PROCESSING
+        local linesMap = {}
+        for _, l in ipairs(linesList) do linesMap[l.id] = l end
+        __last_lines_map = linesMap
+        local cmdOk, cmdErr = pcall(process_pending_commands, linesMap)
+        if not cmdOk then print("[TF3_CMD_ERR] " .. tostring(cmdErr)) end
+        local autoOk, autoErr = pcall(run_auto_fleet_manager, linesList, companyFinances.bankBalance, now_t, isPaused)
+        if not autoOk then print("[TF3_AUTO_ERR] " .. tostring(autoErr)) end
 
         local payload = {
             timestamp = os.time(),
@@ -1028,7 +1857,22 @@ local function export_telemetry_tick(dt)
             stations = stationList,
             finances = companyFinances,
             stats = companyStats,
-            lines = linesList
+            lines = linesList,
+            autoFleet = {
+                enabled = __auto_state.enabled,
+                autoBuy = __auto_state.autoBuy,
+                autoReplace = __auto_state.autoReplace,
+                autoShift = __auto_state.autoShift,
+                autoSell = __auto_state.autoSell,
+                maxVehiclesPerLine = __auto_state.maxVehiclesPerLine,
+                minBalanceBuffer = __auto_state.minBalanceBuffer,
+                recentActions = __auto_state.recentActions,
+                ipcOk = __last_ipc_ok,
+                ipcMethod = __last_ipc_method,
+                ipcSeq = __last_cmd_seq,
+                probe = "PROBE_" .. tostring(os.time()),
+                ioAvailable = (io ~= nil and io.open ~= nil)
+            }
         }
 
         local json_str = serialize_json(payload)
@@ -1053,6 +1897,11 @@ end
 
 local script_def = {
     update = function(userParams, state, dt)
+        local now_c = os.clock()
+        if (now_c - __last_cmd_tick_wall) >= 0.8 then
+            __last_cmd_tick_wall = now_c
+            pcall(process_pending_commands, __last_lines_map or {})
+        end
         export_telemetry_tick(dt)
     end,
     handleEvent = function(userParams, state, src, id, name, param)

@@ -45,6 +45,19 @@ debug/old_*.png
 .env.*.local
 *.local
 date_config.json.bak
+fleet_config.json
+savegame_config.json
+action_evaluations.json
+transfer_history.json
+pending_commands.json
+companion-mod/cayde_line_manager/
+companion-mod/square_line_manager_plus/
+BLUEPRINT_HANDOVER_V2.md
+check_stdout.py
+find_auto_logic.py
+find_installed_mods.py
+find_modhub_path.py
+locate_modhub.py
 
 # ============================================================
 # OS & IDE Files

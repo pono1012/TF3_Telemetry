@@ -1,6 +1,6 @@
 import os
 
-game_dir = os.environ.get("TF3_GAME_DIR", r"E:\Spiele\Transport.Fever.3\Transport Fever 3")
+game_dir = os.environ.get("TF3_GAME_DIR", r"C:\Program Files (x86)\Steam\steamapps\common\Transport Fever 3")
 tealdef_dir = os.path.join(game_dir, "api", "tealdef")
 
 system_dtl = os.path.join(tealdef_dir, "api", "engine", "system.d.tl")

@@ -4,7 +4,7 @@ const WebSocket = require('ws');
 const path = require('path');
 const fs = require('fs');
 const os = require('os');
-const { exec } = require('child_process');
+const { exec, execFile } = require('child_process');
 const QRCode = require('qrcode');
 
 const app = express();
@@ -60,15 +60,19 @@ function resolveStdoutPath() {
     candidates.push(path.join(appData, 'Transport Fever 2', 'crash_dump', 'stdout.txt'));
   }
 
-  // 2. Steam userdata locations
-  for (const drive of ['C:', 'D:', 'E:']) {
-    const sDir = `${drive}\\Program Files (x86)\\Steam\\userdata`;
-    if (fs.existsSync(sDir)) {
-      try {
-        for (const u of fs.readdirSync(sDir)) {
-          candidates.push(path.join(sDir, u, '1066780', 'local', 'crash_dump', 'stdout.txt'));
-        }
-      } catch (e) {}
+  // 2. Steam userdata locations across all drives (TF3 AppID 3493540 + TF2 1066780)
+  for (let code = 67; code <= 90; code++) {
+    const drive = `${String.fromCharCode(code)}:`;
+    for (const sub of ['Program Files (x86)\\Steam\\userdata', 'Program Files\\Steam\\userdata', 'Steam\\userdata', 'Games\\Steam\\userdata', 'Spiele\\Steam\\userdata']) {
+      const sDir = `${drive}\\${sub}`;
+      if (fs.existsSync(sDir)) {
+        try {
+          for (const u of fs.readdirSync(sDir)) {
+            candidates.push(path.join(sDir, u, '3493540', 'local', 'crash_dump', 'stdout.txt'));
+            candidates.push(path.join(sDir, u, '1066780', 'local', 'crash_dump', 'stdout.txt'));
+          }
+        } catch (e) {}
+      }
     }
   }
 
@@ -113,36 +117,43 @@ QRCode.toDataURL(TABLET_URL, { margin: 1, color: { dark: '#06b6d4', light: '#0f1
 
 // Classification Rules: Pure engine carrier & isOpnv first
 function classifyLine(lineName, vehicles, engineCarrier, isOpnv) {
-  if (engineCarrier === 'ROAD_CARGO') return 'ROAD_CARGO';
-  if (isOpnv === false && engineCarrier) return engineCarrier;
+  // 1. Direct Engine isOpnv check
+  if (isOpnv === true) {
+    if (engineCarrier === 'RAIL') return 'RAIL';
+    if (engineCarrier === 'WATER') return 'WATER';
+    if (engineCarrier === 'AIR') return 'AIR';
+    return 'ROAD_PERSON';
+  }
+  if (isOpnv === false) {
+    if (engineCarrier === 'RAIL') return 'RAIL';
+    if (engineCarrier === 'WATER') return 'WATER';
+    if (engineCarrier === 'AIR') return 'AIR';
+    return 'ROAD_CARGO';
+  }
 
+  // 2. Fallbacks when isOpnv is not provided
   const nl = (lineName || '').trim().toUpperCase();
   const nameLooksLikeOpnv = (nl.includes('BUS') || nl.includes('TRAM') || nl.includes('PASSENGER') || (nl.includes('ÖPNV') && !nl.includes('CARGO') && !nl.includes('FLEISCH') && !nl.includes('OIL') && !nl.includes('GRAIN')));
 
-  // If marked as passenger/ÖPNV either by engine or by name:
-  if (isOpnv || nameLooksLikeOpnv) {
+  if (nameLooksLikeOpnv) {
     if (engineCarrier === 'RAIL' || nl.includes('ZUG') || nl.includes('TRAIN') || nl.includes('BAHN') || nl.includes('RAIL')) return 'RAIL';
     if (engineCarrier === 'WATER' || nl.includes('SCHIFF') || nl.includes('BOOT') || nl.includes('SHIP') || nl.includes('FERRY')) return 'WATER';
     if (engineCarrier === 'AIR' || nl.includes('FLUG') || nl.includes('PLANE') || nl.includes('AIR') || nl.includes('HELI')) return 'AIR';
     return 'ROAD_PERSON';
   }
 
-  // 1. Direct Engine Carrier from game components
   if (engineCarrier && ['ROAD_CARGO', 'ROAD_PERSON', 'RAIL', 'WATER', 'AIR'].includes(engineCarrier)) {
     return engineCarrier;
   }
 
-  // 2. Vehicle names
   const vNames = (vehicles || []).map(v => (v.name || '').toLowerCase()).join(' ');
   if (vNames.includes('ship') || vNames.includes('boot') || vNames.includes('schiff')) return 'WATER';
   if (vNames.includes('train') || vNames.includes('zug') || vNames.includes('lok')) return 'RAIL';
   if (vNames.includes('plane') || vNames.includes('heli') || vNames.includes('aircraft')) return 'AIR';
 
-  // 3. User naming keywords
   if (nl.includes('ZUG') || nl.includes('TRAIN') || nl.includes('BAHN') || nl.includes('RAIL')) return 'RAIL';
   if (nl.includes('SCHIFF') || nl.includes('BOOT') || nl.includes('SHIP') || nl.includes('WATER') || nl.includes('FERRY')) return 'WATER';
   if (nl.includes('FLUG') || nl.includes('PLANE') || nl.includes('AIR') || nl.includes('HELI')) return 'AIR';
-  if (nl.includes('CARGO') || nl.includes('GÜTER') || nl.includes('LKW')) return 'ROAD_CARGO';
 
   return 'ROAD_CARGO';
 }
@@ -175,6 +186,109 @@ function saveDateConfig() {
   } catch (e) {
     console.error('[TF3 Dashboard] Error saving date_config.json:', e.message);
   }
+}
+
+// --- In-Game Autopilot & Fleet Config Persistence ---
+const FLEET_CONFIG_PATH = path.join(PROJECT_DIR, 'fleet_config.json');
+let fleetConfig = {
+  enabled: false,
+  autoBuy: true,
+  autoReplace: true,
+  autoShift: false,
+  autoSell: false,
+  maxVehiclesPerLine: 15,
+  minBalanceBuffer: 150000,
+  recentActions: []
+};
+
+function loadFleetConfig() {
+  if (fs.existsSync(FLEET_CONFIG_PATH)) {
+    try {
+      const parsed = JSON.parse(fs.readFileSync(FLEET_CONFIG_PATH, 'utf8'));
+      fleetConfig = Object.assign(fleetConfig, parsed);
+      console.log(`[TF3 Fleet Config] Loaded persistent config: maxVehicles=${fleetConfig.maxVehiclesPerLine}, enabled=${fleetConfig.enabled}`);
+    } catch (e) {
+      console.warn('[TF3 Dashboard] Warning loading fleet_config.json:', e.message);
+    }
+  }
+}
+loadFleetConfig();
+
+function saveFleetConfig() {
+  try {
+    fs.writeFileSync(FLEET_CONFIG_PATH, JSON.stringify(fleetConfig, null, 2), 'utf8');
+  } catch (e) {
+    console.error('[TF3 Fleet Config] Error saving fleet_config.json:', e.message);
+  }
+}
+
+// --- Closed-Loop Action Evaluation & Impact Tracker ---
+const ACTION_EVAL_PATH = path.join(PROJECT_DIR, 'action_evaluations.json');
+let actionEvaluations = [];
+if (fs.existsSync(ACTION_EVAL_PATH)) {
+  try {
+    actionEvaluations = JSON.parse(fs.readFileSync(ACTION_EVAL_PATH, 'utf8')) || [];
+    if (!Array.isArray(actionEvaluations)) actionEvaluations = [];
+  } catch (_) { actionEvaluations = []; }
+}
+
+function saveActionEvaluations() {
+  try {
+    fs.writeFileSync(ACTION_EVAL_PATH, JSON.stringify(actionEvaluations.slice(0, 50), null, 2), 'utf8');
+  } catch (e) {
+    console.error('[Action Eval] Error saving:', e.message);
+  }
+}
+
+// --- Anti-Ping-Pong & Transfer Shift History ---
+const TRANSFER_HISTORY_PATH = path.join(PROJECT_DIR, 'transfer_history.json');
+let transferHistory = [];
+if (fs.existsSync(TRANSFER_HISTORY_PATH)) {
+  try {
+    transferHistory = JSON.parse(fs.readFileSync(TRANSFER_HISTORY_PATH, 'utf8')) || [];
+    if (!Array.isArray(transferHistory)) transferHistory = [];
+  } catch (_) { transferHistory = []; }
+}
+
+function saveTransferHistory() {
+  try {
+    fs.writeFileSync(TRANSFER_HISTORY_PATH, JSON.stringify(transferHistory.slice(0, 50), null, 2), 'utf8');
+  } catch (e) {
+    console.error('[Transfer History] Error saving:', e.message);
+  }
+}
+
+function recordActionEvaluation(type, lineId, lineName, vehicleId, reason, donorLineId, donorLineName) {
+  const lineObj = latestPayload?.lines?.find(l => Number(l.id) === Number(lineId));
+  const donorObj = donorLineId && latestPayload?.lines?.find(l => Number(l.id) === Number(donorLineId));
+  const baseline = lineObj ? {
+    waiting: lineObj.totalWaiting || 0,
+    util: lineObj.avgUtil60s || 0,
+    speed: lineObj.avgSpeed60s || 0,
+    cashflow: lineObj.cashflow60s || 0,
+    vehicleCount: lineObj.vehicleCount || 0,
+    donorVehicles: donorObj ? (donorObj.vehicleCount || 0) : null
+  } : { waiting: 0, util: 0, speed: 0, cashflow: 0, vehicleCount: 0, donorVehicles: null };
+
+  const entry = {
+    id: Date.now() + '_' + Math.floor(Math.random() * 1000),
+    time: Date.now(),
+    gameDate: latestPayload ? (latestPayload.gameDate || '') : '',
+    type,
+    lineId: Number(lineId),
+    lineName: lineName || (lineObj ? lineObj.name : `Linie ${lineId}`),
+    donorLineId: donorLineId ? Number(donorLineId) : null,
+    donorLineName: donorLineName || null,
+    vehicleId: vehicleId ? Number(vehicleId) : null,
+    reason: reason || 'Autopilot / 1-Klick Aktion',
+    baseline,
+    evaluated: false,
+    evaluation: null
+  };
+  actionEvaluations.unshift(entry);
+  if (actionEvaluations.length > 50) actionEvaluations.pop();
+  saveActionEvaluations();
+  return entry;
 }
 
 function parseCustomDate(input) {
@@ -249,9 +363,40 @@ function parseGameDateToDays(dateStr) {
   return null;
 }
 
+const MONTH_NAMES_DE = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
+function parseGameDateToComponents(dateStr) {
+  if (!dateStr || typeof dateStr !== 'string') return null;
+  const parts = dateStr.trim().split('.');
+  if (parts.length === 3) {
+    const day = parseInt(parts[0], 10);
+    const month = parseInt(parts[1], 10);
+    const year = parseInt(parts[2], 10);
+    if (!isNaN(day) && !isNaN(month) && !isNaN(year)) {
+      const monthLabel = `${MONTH_NAMES_DE[month - 1] || 'Mon'} ${year}`;
+      return { year, month, day, monthKey: `${year}-${String(month).padStart(2, '0')}`, yearKey: String(year), monthLabel };
+    }
+  }
+  const mMatch = dateStr.match(/^([A-Za-z]{3})\s+(\d{1,2}),?\s+(\d{4})$/i);
+  if (mMatch) {
+    const monthMap = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
+    const m = monthMap[mMatch[1].toLowerCase()] || 1;
+    const d = parseInt(mMatch[2], 10);
+    const y = parseInt(mMatch[3], 10);
+    const monthLabel = `${MONTH_NAMES_DE[m - 1] || 'Mon'} ${y}`;
+    return { year: y, month: m, day: d, monthKey: `${y}-${String(m).padStart(2, '0')}`, yearKey: String(y), monthLabel };
+  }
+  return null;
+}
 
+function getCarrierCategory(carrierStr, isPax) {
+  const c = String(carrierStr || '').toUpperCase();
+  if (c.includes('WATER') || c.includes('SHIP') || c.includes('BOAT')) return 'WATER';
+  if (c.includes('AIR') || c.includes('PLANE')) return 'AIR';
+  if (c.includes('RAIL') || c.includes('TRAIN')) return 'RAIL';
+  if (c.includes('ROAD') || c.includes('BUS') || c.includes('TRUCK') || c.includes('TRAM')) return 'ROAD';
+  return 'ROAD';
+}
 
-// Session in-memory state & sliding windows
 // Session in-memory state & persistent disk storage
 let sessionStartTime = Date.now();
 const HISTORY_MAX_POINTS = 3600; // Up to 120 minutes at 2s interval
@@ -264,6 +409,13 @@ const networkHistory = []; // time-series of overall company network performance
 const treasuryHistory = []; // time-series of player bank balance [{ time, balance }]
 let lastCompanyFinances = null;
 let lastCompanyStats = null;
+
+// Persistent In-Game Calendar History (Aggregated by In-Game Year and Month)
+const networkCalendarHistory = {
+  byYear: {}, // { [yr]: { ALL: {...}, LAND: {...}, ROAD: {...}, RAIL: {...}, WATER: {...}, AIR: {...}, financeProfit: {...} } }
+  byMonth: {} // { [ym]: { label, ALL: {...}, LAND: {...}, ROAD: {...}, RAIL: {...}, WATER: {...}, AIR: {...} } }
+};
+const lineCalendarHistory = {}; // lineId -> { id, name, carrier, carrierCategory, byYear: {}, byMonth: {} }
 
 // Persistent History Recovery from Disk
 function loadPersistentHistory() {
@@ -278,6 +430,21 @@ function loadPersistentHistory() {
       }
       if (Array.isArray(parsed.networkHistory)) {
         networkHistory.push(...parsed.networkHistory.filter(p => p && typeof p.time === 'number'));
+      }
+      if (parsed.networkCalendarHistory && typeof parsed.networkCalendarHistory === 'object') {
+        if (parsed.networkCalendarHistory.byYear) Object.assign(networkCalendarHistory.byYear, parsed.networkCalendarHistory.byYear);
+        if (parsed.networkCalendarHistory.byMonth) Object.assign(networkCalendarHistory.byMonth, parsed.networkCalendarHistory.byMonth);
+        console.log(`[TF3 Dashboard] Restored calendar history (${Object.keys(networkCalendarHistory.byYear).length} years, ${Object.keys(networkCalendarHistory.byMonth).length} months)`);
+      }
+      if (parsed.lineCalendarHistory && typeof parsed.lineCalendarHistory === 'object') {
+        Object.assign(lineCalendarHistory, parsed.lineCalendarHistory);
+        for (const lid of Object.keys(lineCalendarHistory)) {
+          const lch = lineCalendarHistory[lid];
+          if (lch.carrierCategory === 'LAND' || !lch.carrierCategory) {
+            lch.carrierCategory = getCarrierCategory(lch.carrier || lch.name, false);
+          }
+        }
+        console.log(`[TF3 Dashboard] Restored calendar history for ${Object.keys(lineCalendarHistory).length} lines (ROAD/RAIL separated)`);
       }
     }
   } catch (e) {
@@ -297,7 +464,9 @@ function persistHistoryToDisk(force = false) {
       savedAtIso: new Date(now).toISOString(),
       treasuryCount: treasuryHistory.length,
       treasuryHistory: treasuryHistory.slice(-3600),
-      networkHistory: networkHistory.slice(-600)
+      networkHistory: networkHistory.slice(-600),
+      networkCalendarHistory,
+      lineCalendarHistory
     };
     fs.writeFile(HISTORY_FILE, JSON.stringify(toSave), () => {});
   } catch (e) {
@@ -440,6 +609,50 @@ function processTelemetryTick(data) {
   const now = Date.now();
   lastIngestTime = now;
   const formattedCalendarDate = formatGameCalendarDate(data.gameTime, data.gameDate);
+  const calendarParts = parseGameDateToComponents(formattedCalendarDate || data.gameDate);
+
+  // Ingest & Backfill Transport Historical Finances (60 full in-game years from TF3)
+  if (data.finances && Array.isArray(data.finances.tableYears) && data.finances.transport) {
+    const fin = data.finances;
+    const years = fin.tableYears;
+    for (let i = 0; i < years.length; i++) {
+      const yr = String(years[i]);
+      if (!networkCalendarHistory.byYear[yr]) {
+        networkCalendarHistory.byYear[yr] = {};
+      }
+      let roadProfit = 0, railProfit = 0, waterProfit = 0, airProfit = 0;
+      if (fin.transport.ROAD) {
+        for (const row of Object.values(fin.transport.ROAD)) {
+          if (row && typeof row[i] === 'number') roadProfit += row[i];
+        }
+      }
+      if (fin.transport.RAIL) {
+        for (const row of Object.values(fin.transport.RAIL)) {
+          if (row && typeof row[i] === 'number') railProfit += row[i];
+        }
+      }
+      if (fin.transport.WATER) {
+        for (const row of Object.values(fin.transport.WATER)) {
+          if (row && typeof row[i] === 'number') waterProfit += row[i];
+        }
+      }
+      if (fin.transport.AIR) {
+        for (const row of Object.values(fin.transport.AIR)) {
+          if (row && typeof row[i] === 'number') airProfit += row[i];
+        }
+      }
+      const landProfit = roadProfit + railProfit;
+      const allProfit = landProfit + waterProfit + airProfit;
+      networkCalendarHistory.byYear[yr].financeProfit = {
+        ALL: allProfit,
+        LAND: landProfit,
+        ROAD: roadProfit,
+        RAIL: railProfit,
+        WATER: waterProfit,
+        AIR: airProfit
+      };
+    }
+  }
 
   // Track Simulation Pause State & Speed Multiplier
   if (data.isPaused !== undefined) {
@@ -719,17 +932,25 @@ function processTelemetryTick(data) {
   let totalRunningCostsPerYear = 0;
   let totalCashflow60s = 0;
 
+  const carrierLiveTotals = {
+    ROAD: { load: 0, capacity: 0, waiting: 0, cashflow: 0, speedSum: 0, linesCount: 0, vehicleCount: 0 },
+    RAIL: { load: 0, capacity: 0, waiting: 0, cashflow: 0, speedSum: 0, linesCount: 0, vehicleCount: 0 },
+    WATER: { load: 0, capacity: 0, waiting: 0, cashflow: 0, speedSum: 0, linesCount: 0, vehicleCount: 0 },
+    AIR: { load: 0, capacity: 0, waiting: 0, cashflow: 0, speedSum: 0, linesCount: 0, vehicleCount: 0 },
+    LAND: { load: 0, capacity: 0, waiting: 0, cashflow: 0, speedSum: 0, linesCount: 0, vehicleCount: 0 }
+  };
+
   const processedLines = [];
 
   for (const l of rawLines) {
     const lid = l.id;
     const carrier = classifyLine(l.name, l.vehicles, l.carrier, l.isOpnv);
     l.carrierCategory = carrier;
-    if (carrier === 'ROAD_PERSON') {
+    const isPassenger = (l.isOpnv === true) || (carrier === 'ROAD_PERSON') || (l.cargoType === 'Passagiere');
+    l.isOpnv = isPassenger;
+    if (isPassenger) {
       l.cargoType = 'Passagiere';
-      l.isOpnv = true;
     } else {
-      l.isOpnv = false;
       if (!l.cargoType || l.cargoType === 'Passagiere') l.cargoType = 'Fracht';
     }
 
@@ -753,6 +974,27 @@ function processTelemetryTick(data) {
     const avgUtil60s = samples > 0 ? Math.round(buf.reduce((a, b) => a + b.util, 0) / samples) : (l.utilization || 0);
     const cashflow60s = buf.reduce((a, b) => a + b.cashflow, 0);
     const avgSpeed60s = samples > 0 ? Math.round(buf.reduce((a, b) => a + b.speed, 0) / samples) : (l.avgSpeed || 0);
+
+    // Track carrier group totals
+    const cat = getCarrierCategory(l.carrier, isPassenger);
+    if (carrierLiveTotals[cat]) {
+      carrierLiveTotals[cat].load += (l.load || 0);
+      carrierLiveTotals[cat].capacity += (l.capacity || 0);
+      carrierLiveTotals[cat].waiting += (l.totalWaiting || 0);
+      carrierLiveTotals[cat].cashflow += cashflow60s;
+      carrierLiveTotals[cat].speedSum += (l.avgSpeed || 0);
+      carrierLiveTotals[cat].linesCount += 1;
+      carrierLiveTotals[cat].vehicleCount += (l.vehicleCount || 0);
+    }
+    if (cat === 'ROAD' || cat === 'RAIL') {
+      carrierLiveTotals.LAND.load += (l.load || 0);
+      carrierLiveTotals.LAND.capacity += (l.capacity || 0);
+      carrierLiveTotals.LAND.waiting += (l.totalWaiting || 0);
+      carrierLiveTotals.LAND.cashflow += cashflow60s;
+      carrierLiveTotals.LAND.speedSum += (l.avgSpeed || 0);
+      carrierLiveTotals.LAND.linesCount += 1;
+      carrierLiveTotals.LAND.vehicleCount += (l.vehicleCount || 0);
+    }
 
     // Long-term Session Cumulative
     if (!sessionCumulative[lid]) {
@@ -786,6 +1028,53 @@ function processTelemetryTick(data) {
       lineHistory[lid].shift();
     }
 
+    // Aggregate into In-Game Calendar History (Year and Month)
+    if (calendarParts) {
+      const yr = calendarParts.yearKey;
+      const ym = calendarParts.monthKey;
+      const ml = calendarParts.monthLabel;
+      if (!lineCalendarHistory[lid]) {
+        lineCalendarHistory[lid] = {
+          id: lid,
+          name: l.name,
+          carrier: l.carrier,
+          carrierCategory: cat,
+          byYear: {},
+          byMonth: {}
+        };
+      }
+      const lch = lineCalendarHistory[lid];
+      lch.name = l.name;
+      lch.carrier = l.carrier;
+      lch.carrierCategory = cat;
+
+      // By Year
+      if (!lch.byYear[yr]) {
+        lch.byYear[yr] = { year: yr, cashflowSum: 0, loadSum: 0, capSum: 0, utilSum: 0, waitingSum: 0, speedSum: 0, samples: 0 };
+      }
+      const ly = lch.byYear[yr];
+      ly.cashflowSum += (cashflow60s || 0);
+      ly.loadSum += (l.load || 0);
+      ly.capSum += (l.capacity || 0);
+      ly.utilSum += (l.utilization || 0);
+      ly.waitingSum += (l.totalWaiting || 0);
+      ly.speedSum += (l.avgSpeed || 0);
+      ly.samples += 1;
+
+      // By Month
+      if (!lch.byMonth[ym]) {
+        lch.byMonth[ym] = { monthKey: ym, label: ml, cashflowSum: 0, loadSum: 0, capSum: 0, utilSum: 0, waitingSum: 0, speedSum: 0, samples: 0 };
+      }
+      const lm = lch.byMonth[ym];
+      lm.cashflowSum += (cashflow60s || 0);
+      lm.loadSum += (l.load || 0);
+      lm.capSum += (l.capacity || 0);
+      lm.utilSum += (l.utilization || 0);
+      lm.waitingSum += (l.totalWaiting || 0);
+      lm.speedSum += (l.avgSpeed || 0);
+      lm.samples += 1;
+    }
+
     // Per Vehicle earnings
     const vCount = l.vehicleCount || 0;
     const earningsPerVehicle = vCount > 0 ? Math.round(cashflow60s / vCount) : 0;
@@ -796,15 +1085,18 @@ function processTelemetryTick(data) {
     let statusTextEn = 'Active';
     let statusLevel = 'success'; // success, warn, danger
 
+    // Traffic Jam & Choke Point Detection
+    const isTrafficJam = (vCount > 0) && (avgSpeed60s > 0 && avgSpeed60s < 14) && (avgUtil60s >= 55 || (l.totalWaiting || 0) >= 25);
+
     if (l.lineIssue && l.lineIssue !== 'None') {
       problemType = 'ENGINE_ISSUE';
       statusText = `⚠️ ${l.lineIssue}`;
       statusTextEn = `⚠️ ${l.lineIssue}`;
       statusLevel = 'danger';
-    } else if (l.vehicleCount > 0 && (l.avgSpeed || 0) === 0 && (l.load || 0) > 0) {
+    } else if (isTrafficJam || (l.vehicleCount > 0 && (l.avgSpeed || 0) === 0 && (l.load || 0) > 0)) {
       problemType = 'TRAFFIC_JAM';
-      statusText = '⚠️ Stau (0 km/h)';
-      statusTextEn = '⚠️ Traffic Jam (0 km/h)';
+      statusText = avgSpeed60s > 0 ? `⚠️ Stau (${avgSpeed60s} km/h)` : '⚠️ Stau (0 km/h)';
+      statusTextEn = avgSpeed60s > 0 ? `⚠️ Traffic Jam (${avgSpeed60s} km/h)` : '⚠️ Traffic Jam (0 km/h)';
       statusLevel = 'danger';
     } else if (l.vehicleCount > 0 && l.emptyVehicles === l.vehicleCount) {
       problemType = 'EMPTY_FLEET';
@@ -842,8 +1134,8 @@ function processTelemetryTick(data) {
     let potentialSavingsYear = vehicleAdvice.potentialSavingsYear || 0;
 
     if (vehicleAdvice.action === 'SWAP') {
-      recommendation = `Flotte tauschen: ${vehicleAdvice.currentShort} ➔ ${vehicleAdvice.targetShort} (spart ca. $${Math.round(potentialSavingsYear).toLocaleString()}/J)`;
-      recommendationEn = `Swap fleet: ${vehicleAdvice.currentShort} ➔ ${vehicleAdvice.targetShort} (saves ~$${Math.round(potentialSavingsYear).toLocaleString()}/yr)`;
+      recommendation = `Modernisierung: ${vehicleAdvice.currentShort} ➔ ${vehicleAdvice.targetShort} (spart ca. $${Math.round(potentialSavingsYear).toLocaleString()}/J)`;
+      recommendationEn = `Modernize fleet: ${vehicleAdvice.currentShort} ➔ ${vehicleAdvice.targetShort} (saves ~$${Math.round(potentialSavingsYear).toLocaleString()}/yr)`;
     } else if (vehicleAdvice.action === 'UPGRADE') {
       recommendation = `Upgrade: ${vehicleAdvice.currentShort} ➔ ${vehicleAdvice.targetShort} (+${l.totalWaiting} wartend)`;
       recommendationEn = `Upgrade: ${vehicleAdvice.currentShort} ➔ ${vehicleAdvice.targetShort} (+${l.totalWaiting} waiting)`;
@@ -921,6 +1213,7 @@ function processTelemetryTick(data) {
       avgLoad60s: Math.round(avgLoad60s * 10) / 10,
       avgUtil60s,
       avgSpeed60s,
+      isTrafficJam,
       cashflow60s,
       earningsPerVehicle,
       sessionAvgLoad,
@@ -1031,6 +1324,51 @@ function processTelemetryTick(data) {
   networkHistory.push(netPoint);
   if (networkHistory.length > HISTORY_MAX_POINTS) networkHistory.shift();
 
+  // Update Network Calendar History (Year & Month)
+  if (calendarParts) {
+    const yr = calendarParts.yearKey;
+    const ym = calendarParts.monthKey;
+    const ml = calendarParts.monthLabel;
+
+    function applyCalendarBucketUpdate(container, key, label) {
+      if (!container[key]) container[key] = { label: label || key };
+      const b = container[key];
+
+      // ALL
+      if (!b.ALL) b.ALL = { cashflowSum: 0, loadSum: 0, capSum: 0, utilSum: 0, waitingSum: 0, speedSum: 0, samples: 0, lineCount: 0, vehicleCount: 0 };
+      b.ALL.cashflowSum += totalCashflow60s;
+      b.ALL.loadSum += totalNetworkLoad;
+      b.ALL.capSum += totalNetworkCap;
+      b.ALL.utilSum += overallUtil;
+      b.ALL.waitingSum += totalNetworkWaiting;
+      b.ALL.speedSum += (netPoint.speed || 0);
+      b.ALL.lineCount = processedLines.length;
+      b.ALL.vehicleCount = processedLines.reduce((s, l) => s + (l.vehicleCount || 0), 0);
+      b.ALL.samples += 1;
+
+      // Carriers (ROAD, RAIL, WATER, AIR, LAND)
+      for (const catName of ['ROAD', 'RAIL', 'WATER', 'AIR', 'LAND']) {
+        const ct = carrierLiveTotals[catName];
+        if (!b[catName]) b[catName] = { cashflowSum: 0, loadSum: 0, capSum: 0, utilSum: 0, waitingSum: 0, speedSum: 0, samples: 0, lineCount: 0, vehicleCount: 0 };
+        const c = b[catName];
+        c.cashflowSum += ct.cashflow;
+        c.loadSum += ct.load;
+        c.capSum += ct.capacity;
+        const catUtil = ct.capacity > 0 ? Math.round((ct.load / ct.capacity) * 100) : 0;
+        c.utilSum += catUtil;
+        c.waitingSum += ct.waiting;
+        const catSpeed = ct.linesCount > 0 ? Math.round(ct.speedSum / ct.linesCount) : 0;
+        c.speedSum += catSpeed;
+        c.lineCount = ct.linesCount;
+        c.vehicleCount = ct.vehicleCount;
+        c.samples += 1;
+      }
+    }
+
+    applyCalendarBucketUpdate(networkCalendarHistory.byYear, yr, yr);
+    applyCalendarBucketUpdate(networkCalendarHistory.byMonth, ym, ml);
+  }
+
   // Helper for network window averages
   function getNetworkWindowAverages(history, windowMs) {
     let sumLoad = 0, sumCap = 0, sumCash = 0, sumSpeed = 0, count = 0;
@@ -1077,48 +1415,131 @@ function processTelemetryTick(data) {
       savingsYear: l.potentialSavingsYear
     }));
 
-  // --- Vehicle Shift Suggestions between Lines ---
+  // --- Smart Vehicle Shift Suggestions (Multi-Window Plausibility, Speed & Traffic Jam Gate, Anti-Ping-Pong Guard) ---
   function computeVehicleTransferSuggestions(lines) {
     const suggestions = [];
     if (!lines || lines.length < 2) return suggestions;
+    const nowTime = Date.now();
 
-    const donors = lines.filter(l => 
-      ((l.vehicleCount || 0) >= 2 && ((l.avgUtil60s !== undefined ? l.avgUtil60s : l.utilization) <= 40)) ||
-      ((l.vehicleCount || 0) >= 1 && (l.utilization || 0) === 0 && (l.totalWaiting || 0) === 0 && (l.load || 0) === 0)
-    );
+    const donors = lines.filter(l => {
+      if ((l.vehicleCount || 0) < 2) return false;
+      if (l.isTrafficJam) return false;
 
-    const receivers = lines.filter(l => 
-      (l.totalWaiting || 0) >= 25 || 
-      ((l.avgUtil60s !== undefined ? l.avgUtil60s : l.utilization) >= 80)
-    );
+      // Fast Donor Cooldown: 4+ vehicles = 8s, 3 vehicles = 15s, 2 vehicles = 25s
+      const vCount = l.vehicleCount || 0;
+      const isGhost = (vCount >= 1 && (l.utilization || 0) === 0 && (l.totalWaiting || 0) === 0 && (l.load || 0) === 0);
+      const donorCooldownMs = isGhost ? 6000 : (vCount >= 4 ? 8000 : (vCount === 3 ? 15000 : 25000));
+      const recentDonation = transferHistory.find(th => 
+        Number(th.fromLineId) === Number(l.id) && 
+        (nowTime - th.time < donorCooldownMs)
+      );
+      if (recentDonation) return false;
+
+      const u60s = l.avgUtil60s !== undefined ? l.avgUtil60s : (l.utilization || 0);
+      const u5m = l.avg5m ? l.avg5m.util : u60s;
+
+      // Multi-Window Confirmation: Must be confirmed surplus across 1m and 5m!
+      return isGhost || (u60s <= 40 && u5m <= 45);
+    });
+
+    const receivers = lines.filter(l => {
+      // Traffic Jam / Gridlock Gate: NEVER add vehicles into traffic jams!
+      if (l.isTrafficJam) return false;
+      if (l.avgSpeed60s > 0 && l.avgSpeed60s < 14) return false;
+
+      const w = l.totalWaiting || 0;
+      const u60s = l.avgUtil60s !== undefined ? l.avgUtil60s : (l.utilization || 0);
+      const u5m = l.avg5m ? l.avg5m.util : u60s;
+
+      // Snappy Multi-Window Confirmation: Fast response to passenger/cargo accumulation
+      return (w >= 15) || (u60s >= 75 && u5m >= 70) || (w >= 10 && u60s >= 70);
+    });
 
     for (const donor of donors) {
-      const isPaxDonor = donor.carrierCategory === 'ROAD_PERSON' || donor.carrier === 'ROAD_PERSON' || donor.isOpnv;
+      const isPaxDonor = !donor.isOpnv;
+      const donorCarrier = donor.carrierCategory || donor.carrier || (isPaxDonor ? 'ROAD_PERSON' : 'ROAD_CARGO');
+      const donorCargo = (donor.cargoType || '').toLowerCase().trim();
+      const donorModel = donor.vehicleAdvice ? donor.vehicleAdvice.currentShort : '';
+
       const match = receivers.find(r => {
         if (r.id === donor.id) return false;
-        const isPaxReceiver = r.carrierCategory === 'ROAD_PERSON' || r.carrier === 'ROAD_PERSON' || r.isOpnv;
-        return isPaxDonor === isPaxReceiver;
+        const isPaxReceiver = !r.isOpnv;
+        // 1. Strict Passenger vs Cargo separation
+        if (isPaxDonor !== isPaxReceiver) return false;
+
+        // 2. Strict Carrier Category match (Road to Road, Rail to Rail, Water to Water, Air to Air)
+        const receiverCarrier = r.carrierCategory || r.carrier || (isPaxReceiver ? 'ROAD_PERSON' : 'ROAD_CARGO');
+        if (donorCarrier !== receiverCarrier) return false;
+
+        // 3. For Cargo: Exact cargo good match (never move an oil truck to grain/stone)
+        if (!isPaxDonor) {
+          const receiverCargo = (r.cargoType || '').toLowerCase().trim();
+          if (donorCargo && receiverCargo && donorCargo !== receiverCargo) return false;
+        }
+
+        // 4. Strict "Gleiche zu Gleiche": Exact Vehicle Model match
+        const receiverModel = r.vehicleAdvice ? r.vehicleAdvice.currentShort : '';
+        if (donorModel && receiverModel && donorModel !== receiverModel) {
+          return false;
+        }
+
+        // 5. Anti-Ping-Pong Guard: Did receiver 'r' transfer to donor in the last 5 minutes?
+        const reverseShift = transferHistory.find(th => 
+          Number(th.fromLineId) === Number(r.id) && 
+          Number(th.toLineId) === Number(donor.id) && 
+          (nowTime - th.time < 300000)
+        );
+        if (reverseShift) return false; // Strictly prevent circular / ping-pong shifting!
+
+        // 6. Rapid reinforcing: 10s if receiver still has heavy backlog, otherwise 20s
+        const receiverWaiting = r.totalWaiting || 0;
+        const receiverUtil = r.avgUtil60s !== undefined ? r.avgUtil60s : (r.utilization || 0);
+        const pairCooldownMs = (receiverWaiting >= 25 || receiverUtil >= 80) ? 10000 : 20000;
+        const repeatedShift = transferHistory.find(th => 
+          Number(th.fromLineId) === Number(donor.id) && 
+          Number(th.toLineId) === Number(r.id) && 
+          (nowTime - th.time < pairCooldownMs)
+        );
+        if (repeatedShift) return false;
+
+        return true;
       });
 
       if (match) {
         const waitingCount = match.totalWaiting || 0;
-        const donorUtil = donor.avgUtil60s !== undefined ? donor.avgUtil60s : (donor.utilization || 0);
+        const donorUtil1m = donor.avgUtil60s !== undefined ? donor.avgUtil60s : (donor.utilization || 0);
+        const donorUtil5m = donor.avg5m ? donor.avg5m.util : donorUtil1m;
+        const receiverSpeed = match.avgSpeed60s || match.avgSpeed || 0;
+        const modelLabel = donorModel || (isPaxDonor ? 'Personenfahrzeug' : `${donor.cargoType || 'Güter'}-Fahrzeug`);
+        const firstVehicleId = donor.vehicles && donor.vehicles.length > 0 ? donor.vehicles[0].id : null;
+
         suggestions.push({
           fromLineId: donor.id,
           fromLineName: donor.name,
           toLineId: match.id,
           toLineName: match.name,
-          carrier: isPaxDonor ? 'ROAD_PERSON' : 'ROAD_CARGO',
-          cargoType: donor.cargoType || match.cargoType || 'Diverse',
+          vehicleId: firstVehicleId,
+          carrier: donorCarrier,
+          isPax: isPaxDonor,
+          fromTowns: donor.towns || [],
+          toTowns: match.towns || [],
+          cargoType: isPaxDonor ? 'Passagiere' : (donor.cargoType || match.cargoType || 'Fracht'),
+          vehicleModel: modelLabel,
+          donorUtil1m,
+          donorUtil5m,
+          receiverWaiting: waitingCount,
+          receiverSpeed,
           count: 1,
           urgency: waitingCount >= 40 ? 'HIGH' : 'MEDIUM',
           title: `Verschiebung: ${donor.name} ➔ ${match.name}`,
           titleEn: `Transfer: ${donor.name} ➔ ${match.name}`,
-          reason: `Linie '${donor.name}' hat Überkapazität (${donorUtil}% Auslastung). 1 Fahrzeug auf '${match.name}' verlegen (${waitingCount > 0 ? waitingCount + ' Fahrgäste/Güter stauen sich' : 'hohe Auslastung'}).`,
-          reasonEn: `Line '${donor.name}' has low util (${donorUtil}%). Shift 1 vehicle to '${match.name}' (${waitingCount > 0 ? waitingCount + ' units waiting' : 'high utilization'}).`,
-          benefit: 'Warenstau sofort gelöst ohne Neukauf ($0 Investition)!'
+          reason: `1x '${modelLabel}' von '${donor.name}' (1m: ${donorUtil1m}%, 5m: ${donorUtil5m}%) zu '${match.name}' verlegen (${waitingCount > 0 ? waitingCount + ' Einheiten stauen sich' : 'hohe Auslastung'}).`,
+          reasonEn: `Shift 1x '${modelLabel}' from '${donor.name}' (1m: ${donorUtil1m}%, 5m: ${donorUtil5m}%) to '${match.name}' (${waitingCount > 0 ? waitingCount + ' units waiting' : 'high util'}).`,
+          benefit: `Multi-Fenster geprüft • Kein Stau (${receiverSpeed} km/h fließend) • Anti-Ping-Pong aktiv • $0 Investition!`,
+          benefitEn: `Multi-window verified • Flowing traffic (${receiverSpeed} km/h) • Anti-ping-pong active • $0 invest!`,
+          antiPingPong: true
         });
-        if (suggestions.length >= 3) break;
+        if (suggestions.length >= 10) break;
       }
     }
     return suggestions;
@@ -1453,15 +1874,123 @@ function processTelemetryTick(data) {
     balanceByYear: fin.balanceByYear || [],
     loanByYear: fin.loanByYear || [],
     interestByYear: fin.interestByYear || [],
+    loanBorrowingByYear: fin.loanBorrowingByYear || [],
+    loanRepaymentByYear: fin.loanRepaymentByYear || [],
     transport: fin.transport || {},
     investment: fin.investment || {},
     other: fin.other || {},
+    finDiag: fin.finDiag || null,
     advisory: financialAdvisory,
     history: treasuryHistory.slice(-1800), // Full 60 minutes of treasury history (1800 points @ 2s)
     historyTotalCount: treasuryHistory.length,
     historyEarliestTime: treasuryHistory.length ? treasuryHistory[0].time : now,
     historyLatestTime: treasuryHistory.length ? treasuryHistory[treasuryHistory.length - 1].time : now
   };
+
+  // --- Closed-Loop Evaluation of Actions (Impact & Outcome Tracking) ---
+  const nowMs = Date.now();
+  for (const act of actionEvaluations) {
+    if (act.evaluated) continue;
+    const elapsedSec = Math.floor((nowMs - act.time) / 1000);
+    if (elapsedSec < 10) continue; // Allow 10s for vehicle deployment
+
+    const currentLine = processedLines.find(l => Number(l.id) === Number(act.lineId));
+    if (!currentLine) continue;
+
+    const curWait = currentLine.totalWaiting || 0;
+    const curUtil = currentLine.avgUtil60s !== undefined ? currentLine.avgUtil60s : (currentLine.utilization || 0);
+    const curSpeed = currentLine.avgSpeed60s || 0;
+    const diffWait = curWait - act.baseline.waiting;
+    const diffUtil = curUtil - act.baseline.util;
+    const curVehicles = currentLine.vehicleCount || 0;
+
+    let status = 'NEUTRAL';
+    let badgeClass = 'badge-amber';
+    let verdict = '';
+
+    // Check if in-game mod reported this action
+    const gameActions = (latestPayload && latestPayload.autoFleet && latestPayload.autoFleet.recentActions) || [];
+    const matchedGameAction = gameActions.find(ga => Number(ga.lineId) === Number(act.lineId) && Math.abs((ga.time || 0) - Math.floor(act.time / 1000)) < 60);
+
+    if (act.type === 'BUY') {
+      if (curVehicles > act.baseline.vehicleCount || (matchedGameAction && matchedGameAction.success)) {
+        status = 'ERFOLGREICH';
+        badgeClass = 'badge-emerald';
+        verdict = `Neues Fahrzeug erfolgreich gekauft & im Liniendienst aktiv (${curVehicles} Fahrzeuge) • Takt verstärkt.`;
+      } else if (elapsedSec < 30) {
+        continue; // Keep evaluating
+      } else {
+        status = 'FEHLGESCHLAGEN';
+        badgeClass = 'badge-rose';
+        verdict = 'Kauf im Spiel noch nicht ausgeführt. Bitte prüfen, ob Spiel pausiert ist oder Savegame neu geladen werden muss.';
+      }
+    } else if (act.type === 'SELL') {
+      if (curVehicles < act.baseline.vehicleCount || (matchedGameAction && matchedGameAction.success)) {
+        status = 'ERFOLGREICH';
+        badgeClass = 'badge-emerald';
+        verdict = `Fahrzeug erfolgreich verkauft (${curVehicles} verbleibend). Betriebskosten gesenkt.`;
+      } else if (elapsedSec < 30) {
+        continue;
+      } else {
+        status = 'FEHLGESCHLAGEN';
+        badgeClass = 'badge-rose';
+        verdict = 'Verkauf im Spiel noch nicht ausgeführt.';
+      }
+    } else if (act.type === 'TRANSFER') {
+      const fromLine = processedLines.find(l => Number(l.id) === Number(act.donorLineId));
+      const targetBought = curVehicles > act.baseline.vehicleCount;
+      const donorSold = fromLine && act.baseline.donorVehicles !== null && (fromLine.vehicleCount < act.baseline.donorVehicles);
+      if (targetBought || donorSold || (matchedGameAction && matchedGameAction.success)) {
+        status = 'ERFOLGREICH';
+        badgeClass = 'badge-emerald';
+        verdict = `Umverteilung erfolgreich: Fahrzeug auf '${currentLine.name}' aktiv (${curVehicles} Fzg).`;
+      } else if (elapsedSec < 35) {
+        continue;
+      } else {
+        status = 'FEHLGESCHLAGEN';
+        badgeClass = 'badge-rose';
+        verdict = 'Umverteilung im Spiel noch nicht registriert.';
+      }
+    } else if (act.type === 'REPLACE') {
+      if (curVehicles > act.baseline.vehicleCount || (matchedGameAction && matchedGameAction.success)) {
+        status = 'ERFOLGREICH';
+        badgeClass = 'badge-emerald';
+        verdict = 'Zustand 100% hergestellt. Betriebskosten-Strafe eliminiert ($0 Pönale).';
+      } else if (elapsedSec < 30) {
+        continue;
+      } else {
+        status = 'FEHLGESCHLAGEN';
+        badgeClass = 'badge-rose';
+        verdict = 'Modernisierung im Spiel noch nicht ausgeführt.';
+      }
+    } else {
+      if (diffWait < 0) {
+        status = 'ERFOLGREICH';
+        badgeClass = 'badge-emerald';
+        verdict = `Wartestau um ${Math.abs(diffWait)} Einheiten reduziert • Auslastung ${curUtil}%.`;
+      } else if (elapsedSec >= 30) {
+        status = 'NEUTRAL';
+        badgeClass = 'badge-amber';
+        verdict = `Linie im Regelbetrieb stabilisiert (${curWait} Wartende).`;
+      } else {
+        continue;
+      }
+    }
+
+    act.evaluated = true;
+    act.evaluatedAt = nowMs;
+    act.evaluation = {
+      status,
+      badgeClass,
+      verdict,
+      currentWaiting: curWait,
+      currentUtil: curUtil,
+      currentSpeed: curSpeed,
+      diffWaiting: diffWait,
+      diffUtil
+    };
+    saveActionEvaluations();
+  }
 
   latestPayload = {
     timestamp: now,
@@ -1505,12 +2034,265 @@ function processTelemetryTick(data) {
     lines: processedLines,
     stations: processedStations,
     transferSuggestions: computeVehicleTransferSuggestions(processedLines),
+    actionEvaluations: actionEvaluations.slice(0, 25),
+    transferHistory: transferHistory.slice(0, 25),
     paxSummary: paxSummary,
-    cargoSummary: cargoSummary
+    cargoSummary: cargoSummary,
+    autoFleet: {
+      enabled: fleetConfig.enabled,
+      autoBuy: fleetConfig.autoBuy,
+      autoReplace: fleetConfig.autoReplace,
+      autoShift: fleetConfig.autoShift,
+      autoSell: fleetConfig.autoSell,
+      maxVehiclesPerLine: fleetConfig.maxVehiclesPerLine,
+      minBalanceBuffer: fleetConfig.minBalanceBuffer,
+      recentActions: (fleetConfig.recentActions && fleetConfig.recentActions.length > 0) ? fleetConfig.recentActions : ((data.autoFleet && data.autoFleet.recentActions) || [])
+    }
   };
 
-
+  runServerFleetAutopilot();
   broadcast();
+}
+
+let lastAutopilotTick = 0;
+const autopilotCooldowns = new Map();
+const autopilotStreaks = new Map();
+
+function runServerFleetAutopilot() {
+  if (!fleetConfig || !fleetConfig.enabled) return;
+  const now = Date.now();
+  if (now - lastAutopilotTick < 2000) return;
+  lastAutopilotTick = now;
+
+  if (!latestPayload || !latestPayload.lines || latestPayload.lines.length === 0) return;
+  if (latestPayload.isPaused) return;
+
+  const currentBalance = latestPayload.finances?.bankBalance ?? 1000000;
+  if (currentBalance < (fleetConfig.minBalanceBuffer || 150000)) return;
+
+  let shiftsExecuted = 0;
+  const maxShiftsPerCycle = 3;
+  const involvedLines = new Set();
+
+  // 1. AUTO-SHIFT: Automatically shift surplus vehicles to congested lines (Buy & Sell)
+  if (fleetConfig.autoShift) {
+    const suggestions = latestPayload.transferSuggestions || [];
+    for (const s of suggestions) {
+      if (shiftsExecuted >= maxShiftsPerCycle) break;
+      const fromId = Number(s.fromLineId);
+      const toId = Number(s.toLineId);
+
+      // Prevent conflicting shifts on the same line in one cycle
+      if (involvedLines.has(fromId) || involvedLines.has(toId)) continue;
+
+      const fromCooldown = autopilotCooldowns.get(fromId) || 0;
+      const toCooldown = autopilotCooldowns.get(toId) || 0;
+      if (now >= fromCooldown && now >= toCooldown) {
+        involvedLines.add(fromId);
+        involvedLines.add(toId);
+        console.log(`[TF3 Autopilot Auto-Shift] Executing shift from '${s.fromLineName}' to '${s.toLineName}'`);
+
+        // Batch Buy + Sell + Transfer commands together
+        const cmds = [
+          {
+            cmd: 'BUY_VEHICLE',
+            lineId: toId,
+            lineName: s.toLineName || ''
+          },
+          {
+            cmd: 'SELL_VEHICLE',
+            lineId: fromId,
+            vehicleId: s.vehicleId ? Number(s.vehicleId) : null,
+            lineName: s.fromLineName || ''
+          },
+          {
+            cmd: 'TRANSFER_VEHICLE',
+            fromLineId: fromId,
+            toLineId: toId,
+            vehicleId: s.vehicleId ? Number(s.vehicleId) : null,
+            fromLineName: s.fromLineName || '',
+            toLineName: s.toLineName || ''
+          }
+        ];
+        queueFleetCommands(cmds);
+
+        // Record history & evaluations
+        transferHistory.unshift({
+          fromLineId: fromId,
+          toLineId: toId,
+          vehicleId: s.vehicleId ? Number(s.vehicleId) : null,
+          time: now,
+          gameDate: latestPayload.gameDate || ''
+        });
+        saveTransferHistory();
+
+        recordActionEvaluation(
+          'TRANSFER',
+          s.toLineId,
+          s.toLineName,
+          s.vehicleId,
+          `Autopilot: Umverteilung (Kauf & Verkauf) von '${s.fromLineName}'`,
+          s.fromLineId,
+          s.fromLineName
+        );
+
+        if (!fleetConfig.recentActions) fleetConfig.recentActions = [];
+        fleetConfig.recentActions.unshift({
+          action: 'TRANSFER',
+          lineName: s.toLineName,
+          vehicleId: s.vehicleId,
+          reason: `Autopilot: Umverteilt von '${s.fromLineName}' (Kauf & Verkauf)`,
+          success: true,
+          time: new Date().toLocaleTimeString()
+        });
+        if (fleetConfig.recentActions.length > 20) {
+          fleetConfig.recentActions = fleetConfig.recentActions.slice(0, 20);
+        }
+
+        // Fast cooldown on participating lines: 8s if high backlog, 12s normal
+        const receiverCooldown = (s.receiverWaiting >= 40) ? 8000 : 12000;
+        autopilotCooldowns.set(fromId, now + 10000);
+        autopilotCooldowns.set(toId, now + receiverCooldown);
+        shiftsExecuted++;
+      }
+    }
+  }
+
+  // 2. AUTO-BUY: Direct purchase when lines are heavily crowded (Runs independently!)
+  if (fleetConfig.autoBuy) {
+    let buysExecuted = 0;
+    const maxBuysPerCycle = 3;
+    for (const l of latestPayload.lines) {
+      if (buysExecuted >= maxBuysPerCycle) break;
+      const lid = Number(l.id);
+      if (involvedLines.has(lid)) continue;
+
+      const vCount = l.vehicleCount || 0;
+      const maxV = fleetConfig.maxVehiclesPerLine || 15;
+      if (vCount > 0 && vCount < maxV) {
+        const cooldown = autopilotCooldowns.get(lid) || 0;
+        if (now >= cooldown) {
+          const waiting = l.totalWaiting || 0;
+          const util = l.utilization || 0;
+          const isOvercrowded = (util >= 85) || (waiting >= 20);
+          if (isOvercrowded) {
+            const speed = l.avgSpeed60s || l.avgSpeed || 0;
+            if (speed > 0 && speed < 14) {
+              autopilotCooldowns.set(lid, now + 15000);
+            } else {
+              // High demand -> short cooldown (8s if severe backlog, 15s otherwise)
+              const buyCooldown = (waiting >= 40 || util >= 90) ? 8000 : 15000;
+              autopilotCooldowns.set(lid, now + buyCooldown);
+              involvedLines.add(lid);
+
+              console.log(`[TF3 Autopilot Auto-Buy] Buying vehicle for overcrowded line '${l.name}' (Waiting: ${waiting}, Util: ${util}%)`);
+              queueFleetCommand({
+                cmd: 'BUY_VEHICLE',
+                lineId: lid,
+                lineName: l.name || ''
+              });
+              recordActionEvaluation('BUY', lid, l.name, null, `Autopilot: Kauf wegen Überlastung (${util}% Auslastung, ${waiting} Wartende)`);
+              if (!fleetConfig.recentActions) fleetConfig.recentActions = [];
+              fleetConfig.recentActions.unshift({
+                action: 'BUY',
+                lineName: l.name,
+                reason: `Autopilot: Kauf wegen Überlastung (${util}%, ${waiting} Wartende)`,
+                success: true,
+                time: new Date().toLocaleTimeString()
+              });
+              if (fleetConfig.recentActions.length > 20) {
+                fleetConfig.recentActions = fleetConfig.recentActions.slice(0, 20);
+              }
+              buysExecuted++;
+            }
+          }
+        }
+      }
+    }
+  }
+
+  // 3. AUTO-REPLACE: Modernize old / low condition vehicles
+  if (fleetConfig.autoReplace) {
+    for (const l of latestPayload.lines) {
+      const lid = Number(l.id);
+      if (involvedLines.has(lid)) continue;
+      const cooldown = autopilotCooldowns.get(lid) || 0;
+      if (now >= cooldown && l.vehicles && l.vehicles.length > 0) {
+        for (const v of l.vehicles) {
+          const maint = v.maintState ?? 100;
+          const penalty = v.costPenalty || 0;
+          if (maint < 25 || penalty >= 12) {
+            autopilotCooldowns.set(lid, now + 15000);
+            involvedLines.add(lid);
+            console.log(`[TF3 Autopilot Auto-Replace] Modernizing vehicle #${v.id} on line '${l.name}'`);
+            queueFleetCommand({
+              cmd: 'REPLACE_VEHICLE',
+              lineId: lid,
+              vehicleId: v.id,
+              lineName: l.name || ''
+            });
+            recordActionEvaluation('REPLACE', lid, l.name, v.id, `Autopilot: Zustand ${maint}%`);
+            if (!fleetConfig.recentActions) fleetConfig.recentActions = [];
+            fleetConfig.recentActions.unshift({
+              action: 'REPLACE',
+              lineName: l.name,
+              vehicleId: v.id,
+              reason: `Autopilot: Zustand ${maint}% (+${penalty}% Unterhalt)`,
+              success: true,
+              time: new Date().toLocaleTimeString()
+            });
+            if (fleetConfig.recentActions.length > 20) {
+              fleetConfig.recentActions = fleetConfig.recentActions.slice(0, 20);
+            }
+            break;
+          }
+        }
+      }
+    }
+  }
+
+  // 4. AUTO-SELL: Prune dead lines
+  if (!actionTaken && fleetConfig.autoSell) {
+    for (const l of latestPayload.lines) {
+      const lid = Number(l.id);
+      const vCount = l.vehicleCount || 0;
+      if (vCount >= 3) {
+        const cooldown = autopilotCooldowns.get(lid) || 0;
+        if (now >= cooldown) {
+          const isGhost = (l.utilization === 0 && (l.totalWaiting || 0) === 0 && (l.load || 0) === 0);
+          let streak = autopilotStreaks.get(lid) || 0;
+          if (isGhost) {
+            streak++;
+            autopilotStreaks.set(lid, streak);
+            if (streak >= 3) {
+              autopilotStreaks.set(lid, 0);
+              autopilotCooldowns.set(lid, now + 45000);
+              console.log(`[TF3 Autopilot Auto-Sell] Selling excess vehicle on ghost line '${l.name}'`);
+              queueFleetCommand({
+                cmd: 'SELL_VEHICLE',
+                lineId: lid,
+                vehicleId: null,
+                lineName: l.name || ''
+              });
+              recordActionEvaluation('SELL', lid, l.name, null, 'Autopilot: Geisterlinie ohne Last');
+              if (!fleetConfig.recentActions) fleetConfig.recentActions = [];
+              fleetConfig.recentActions.unshift({
+                action: 'SELL',
+                lineName: l.name,
+                reason: 'Autopilot: Überzähliges Fahrzeug auf Geisterlinie verkauft',
+                success: true,
+                time: new Date().toLocaleTimeString()
+              });
+              actionTaken = true;
+              break;
+            }
+          } else {
+            autopilotStreaks.set(lid, 0);
+          }
+        }
+      }
+    }
+  }
 }
 
 function broadcast(customMsg) {
@@ -1572,8 +2354,553 @@ app.get('/api/finances', (req, res) => {
 
 app.get('/api/line/:id/history', (req, res) => {
   const lid = parseInt(req.params.id, 10);
-  const history = lineHistory[lid] || [];
-  res.json({ id: lid, history });
+  const rawHistory = lineHistory[lid] || [];
+  const cal = lineCalendarHistory[lid] || { byYear: {}, byMonth: {} };
+
+  // Convert byYear object into sorted array of yearly points
+  const yearsSorted = Object.keys(cal.byYear || {}).sort((a, b) => parseInt(a, 10) - parseInt(b, 10));
+  const yearlyPoints = yearsSorted.map(yr => {
+    const y = cal.byYear[yr];
+    return {
+      year: yr,
+      cashflow: y.samples > 0 ? Math.round(y.cashflowSum / y.samples) : 0,
+      load: y.samples > 0 ? Math.round((y.loadSum / y.samples) * 10) / 10 : 0,
+      capacity: y.samples > 0 ? Math.round(y.capSum / y.samples) : 0,
+      utilization: y.samples > 0 ? Math.round(y.utilSum / y.samples) : 0,
+      waiting: y.samples > 0 ? Math.round(y.waitingSum / y.samples) : 0,
+      speed: y.samples > 0 ? Math.round(y.speedSum / y.samples) : 0,
+      samples: y.samples
+    };
+  });
+
+  // Convert byMonth object into sorted array of monthly points
+  const monthsSorted = Object.keys(cal.byMonth || {}).sort();
+  const monthlyPoints = monthsSorted.map(ym => {
+    const m = cal.byMonth[ym];
+    return {
+      monthKey: ym,
+      label: m.label || ym,
+      cashflow: m.samples > 0 ? Math.round(m.cashflowSum / m.samples) : 0,
+      load: m.samples > 0 ? Math.round((m.loadSum / m.samples) * 10) / 10 : 0,
+      capacity: m.samples > 0 ? Math.round(m.capSum / m.samples) : 0,
+      utilization: m.samples > 0 ? Math.round(m.utilSum / m.samples) : 0,
+      waiting: m.samples > 0 ? Math.round(m.waitingSum / m.samples) : 0,
+      speed: m.samples > 0 ? Math.round(m.speedSum / m.samples) : 0,
+      samples: m.samples
+    };
+  });
+
+  // If calendar history is still empty, synthesize from rawHistory
+  if (yearlyPoints.length === 0 && rawHistory.length > 0) {
+    const yBuckets = {};
+    for (const pt of rawHistory) {
+      const parts = parseGameDateToComponents(pt.gameDate);
+      if (parts) {
+        const yr = parts.yearKey;
+        if (!yBuckets[yr]) yBuckets[yr] = { year: yr, cashflowSum: 0, loadSum: 0, capSum: 0, utilSum: 0, waitingSum: 0, speedSum: 0, samples: 0 };
+        yBuckets[yr].cashflowSum += (pt.cashflow || 0);
+        yBuckets[yr].loadSum += (pt.load || 0);
+        yBuckets[yr].capSum += (pt.capacity || 0);
+        yBuckets[yr].utilSum += (pt.utilization || 0);
+        yBuckets[yr].waitingSum += (pt.waiting || 0);
+        yBuckets[yr].speedSum += (pt.speed || 0);
+        yBuckets[yr].samples += 1;
+      }
+    }
+    for (const yr of Object.keys(yBuckets).sort()) {
+      const y = yBuckets[yr];
+      yearlyPoints.push({
+        year: yr,
+        cashflow: Math.round(y.cashflowSum / y.samples),
+        load: Math.round((y.loadSum / y.samples) * 10) / 10,
+        capacity: Math.round(y.capSum / y.samples),
+        utilization: Math.round(y.utilSum / y.samples),
+        waiting: Math.round(y.waitingSum / y.samples),
+        speed: Math.round(y.speedSum / y.samples),
+        samples: y.samples
+      });
+    }
+  }
+
+  res.json({
+    id: lid,
+    name: cal.name || '',
+    carrier: cal.carrier || '',
+    carrierCategory: cal.carrierCategory || 'LAND',
+    history: rawHistory,
+    calendar: {
+      byYear: yearlyPoints,
+      byMonth: monthlyPoints
+    }
+  });
+});
+
+// Comprehensive Line & Network Time-Series Analytics (Year, Month, Carrier Splits)
+app.get('/api/analytics/lines-history', (req, res) => {
+  const groupBy = req.query.groupBy || 'year'; // 'year', 'month', 'live'
+  const carrier = (req.query.carrier || 'ALL').toUpperCase(); // 'ALL', 'LAND', 'WATER', 'AIR'
+  const span = req.query.span || 'all'; // '10', '25', '50', 'all'
+  const rawLineId = req.query.lineId ? String(req.query.lineId).trim() : '';
+  const parsedId = (rawLineId && rawLineId !== 'ALL' && rawLineId !== 'null' && rawLineId !== 'undefined') ? parseInt(rawLineId, 10) : null;
+  const lineFocusId = (!isNaN(parsedId) && parsedId > 0) ? parsedId : null;
+
+  if (groupBy === 'year') {
+    let yearKeys = Object.keys(networkCalendarHistory.byYear).sort((a, b) => parseInt(a, 10) - parseInt(b, 10));
+    if (span !== 'all') {
+      const count = parseInt(span, 10);
+      if (!isNaN(count) && count > 0) yearKeys = yearKeys.slice(-count);
+    }
+
+    const labels = yearKeys;
+    const profit = { all: [], land: [], road: [], rail: [], water: [], air: [] };
+    const util = { all: [], land: [], road: [], rail: [], water: [], air: [] };
+    const volume = {
+      all: { load: [], capacity: [] },
+      land: { load: [], capacity: [] },
+      road: { load: [], capacity: [] },
+      rail: { load: [], capacity: [] },
+      water: { load: [], capacity: [] },
+      air: { load: [], capacity: [] },
+      load: [],
+      capacity: []
+    };
+    const waiting = { all: [], land: [], road: [], rail: [], water: [], air: [] };
+    const speed = { all: [], land: [], road: [], rail: [], water: [], air: [] };
+
+    for (const yr of yearKeys) {
+      const b = networkCalendarHistory.byYear[yr] || {};
+      const fp = b.financeProfit || {};
+
+      // Profit: official finance transport profit if available, or live annualized cashflow
+      const pAll = (fp.ALL !== undefined) ? fp.ALL : (b.ALL && b.ALL.samples > 0 ? Math.round(b.ALL.cashflowSum / b.ALL.samples) : 0);
+      const pRoad = (fp.ROAD !== undefined) ? fp.ROAD : (b.ROAD && b.ROAD.samples > 0 ? Math.round(b.ROAD.cashflowSum / b.ROAD.samples) : 0);
+      const pRail = (fp.RAIL !== undefined) ? fp.RAIL : (b.RAIL && b.RAIL.samples > 0 ? Math.round(b.RAIL.cashflowSum / b.RAIL.samples) : 0);
+      const pLand = (fp.LAND !== undefined) ? fp.LAND : (pRoad + pRail);
+      const pWater = (fp.WATER !== undefined) ? fp.WATER : (b.WATER && b.WATER.samples > 0 ? Math.round(b.WATER.cashflowSum / b.WATER.samples) : 0);
+      const pAir = (fp.AIR !== undefined) ? fp.AIR : (b.AIR && b.AIR.samples > 0 ? Math.round(b.AIR.cashflowSum / b.AIR.samples) : 0);
+
+      profit.all.push(pAll);
+      profit.land.push(pLand);
+      profit.road.push(pRoad);
+      profit.rail.push(pRail);
+      profit.water.push(pWater);
+      profit.air.push(pAir);
+
+      // Volume (Load & Capacity) for each carrier
+      const vAllLoad = b.ALL && b.ALL.samples > 0 ? Math.round(b.ALL.loadSum / b.ALL.samples) : 0;
+      const vAllCap = b.ALL && b.ALL.samples > 0 ? Math.round(b.ALL.capSum / b.ALL.samples) : 0;
+      const vLandLoad = b.LAND && b.LAND.samples > 0 ? Math.round(b.LAND.loadSum / b.LAND.samples) : 0;
+      const vLandCap = b.LAND && b.LAND.samples > 0 ? Math.round(b.LAND.capSum / b.LAND.samples) : 0;
+      const vWaterLoad = b.WATER && b.WATER.samples > 0 ? Math.round(b.WATER.loadSum / b.WATER.samples) : 0;
+      const vWaterCap = b.WATER && b.WATER.samples > 0 ? Math.round(b.WATER.capSum / b.WATER.samples) : 0;
+      const vAirLoad = b.AIR && b.AIR.samples > 0 ? Math.round(b.AIR.loadSum / b.AIR.samples) : 0;
+      const vAirCap = b.AIR && b.AIR.samples > 0 ? Math.round(b.AIR.capSum / b.AIR.samples) : 0;
+
+      // Road and Rail specific load, cap, util, waiting, speed with history fallback
+      let roadLoadSum = 0, roadCapSum = 0, roadUtilSum = 0, roadWaitSum = 0, roadSpeedSum = 0, roadSamples = 0;
+      let railLoadSum = 0, railCapSum = 0, railUtilSum = 0, railWaitSum = 0, railSpeedSum = 0, railSamples = 0;
+      if (!b.ROAD || !b.ROAD.samples || !b.RAIL || !b.RAIL.samples) {
+        for (const lid of Object.keys(lineCalendarHistory)) {
+          const lch = lineCalendarHistory[lid];
+          const yb = lch && lch.byYear && lch.byYear[yr];
+          if (yb && yb.samples > 0) {
+            const cat = lch.carrierCategory || getCarrierCategory(lch.carrier || lch.name, false);
+            if (cat === 'ROAD') {
+              roadLoadSum += Math.round(yb.loadSum / yb.samples);
+              roadCapSum += Math.round(yb.capSum / yb.samples);
+              roadUtilSum += Math.round(yb.utilSum / yb.samples);
+              roadWaitSum += Math.round(yb.waitingSum / yb.samples);
+              roadSpeedSum += Math.round(yb.speedSum / yb.samples);
+              roadSamples++;
+            } else if (cat === 'RAIL') {
+              railLoadSum += Math.round(yb.loadSum / yb.samples);
+              railCapSum += Math.round(yb.capSum / yb.samples);
+              railUtilSum += Math.round(yb.utilSum / yb.samples);
+              railWaitSum += Math.round(yb.waitingSum / yb.samples);
+              railSpeedSum += Math.round(yb.speedSum / yb.samples);
+              railSamples++;
+            }
+          }
+        }
+      }
+
+      const vRoadLoad = (b.ROAD && b.ROAD.samples > 0) ? Math.round(b.ROAD.loadSum / b.ROAD.samples) : roadLoadSum;
+      const vRoadCap = (b.ROAD && b.ROAD.samples > 0) ? Math.round(b.ROAD.capSum / b.ROAD.samples) : roadCapSum;
+      const uRoad = (b.ROAD && b.ROAD.samples > 0) ? Math.round(b.ROAD.utilSum / b.ROAD.samples) : (roadSamples > 0 ? Math.round(roadUtilSum / roadSamples) : (vRoadCap > 0 ? Math.round((vRoadLoad / vRoadCap) * 100) : 0));
+      const wRoad = (b.ROAD && b.ROAD.samples > 0) ? Math.round(b.ROAD.waitingSum / b.ROAD.samples) : roadWaitSum;
+      const sRoad = (b.ROAD && b.ROAD.samples > 0) ? Math.round(b.ROAD.speedSum / b.ROAD.samples) : (roadSamples > 0 ? Math.round(roadSpeedSum / roadSamples) : 0);
+
+      const vRailLoad = (b.RAIL && b.RAIL.samples > 0) ? Math.round(b.RAIL.loadSum / b.RAIL.samples) : railLoadSum;
+      const vRailCap = (b.RAIL && b.RAIL.samples > 0) ? Math.round(b.RAIL.capSum / b.RAIL.samples) : railCapSum;
+      const uRail = (b.RAIL && b.RAIL.samples > 0) ? Math.round(b.RAIL.utilSum / b.RAIL.samples) : (railSamples > 0 ? Math.round(railUtilSum / railSamples) : (vRailCap > 0 ? Math.round((vRailLoad / vRailCap) * 100) : 0));
+      const wRail = (b.RAIL && b.RAIL.samples > 0) ? Math.round(b.RAIL.waitingSum / b.RAIL.samples) : railWaitSum;
+      const sRail = (b.RAIL && b.RAIL.samples > 0) ? Math.round(b.RAIL.speedSum / b.RAIL.samples) : (railSamples > 0 ? Math.round(railSpeedSum / railSamples) : 0);
+
+      // Utilization
+      const uAll = b.ALL && b.ALL.samples > 0 ? Math.round(b.ALL.utilSum / b.ALL.samples) : (b.ALL && b.ALL.capSum > 0 ? Math.round((b.ALL.loadSum / b.ALL.capSum) * 100) : 0);
+      const uLand = b.LAND && b.LAND.samples > 0 ? Math.round(b.LAND.utilSum / b.LAND.samples) : (b.LAND && b.LAND.capSum > 0 ? Math.round((b.LAND.loadSum / b.LAND.capSum) * 100) : uRoad);
+      const uWater = b.WATER && b.WATER.samples > 0 ? Math.round(b.WATER.utilSum / b.WATER.samples) : (b.WATER && b.WATER.capSum > 0 ? Math.round((b.WATER.loadSum / b.WATER.capSum) * 100) : 0);
+      const uAir = b.AIR && b.AIR.samples > 0 ? Math.round(b.AIR.utilSum / b.AIR.samples) : (b.AIR && b.AIR.capSum > 0 ? Math.round((b.AIR.loadSum / b.AIR.capSum) * 100) : 0);
+
+      util.all.push(uAll);
+      util.land.push(uLand);
+      util.road.push(uRoad);
+      util.rail.push(uRail);
+      util.water.push(uWater);
+      util.air.push(uAir);
+
+      volume.all.load.push(vAllLoad);
+      volume.all.capacity.push(vAllCap);
+      volume.land.load.push(vLandLoad || (vRoadLoad + vRailLoad));
+      volume.land.capacity.push(vLandCap || (vRoadCap + vRailCap));
+      volume.road.load.push(vRoadLoad);
+      volume.road.capacity.push(vRoadCap);
+      volume.rail.load.push(vRailLoad);
+      volume.rail.capacity.push(vRailCap);
+      volume.water.load.push(vWaterLoad);
+      volume.water.capacity.push(vWaterCap);
+      volume.air.load.push(vAirLoad);
+      volume.air.capacity.push(vAirCap);
+
+      const targetVol = carrier === 'ROAD' ? { load: vRoadLoad, cap: vRoadCap }
+        : carrier === 'RAIL' ? { load: vRailLoad, cap: vRailCap }
+        : carrier === 'LAND' ? { load: vLandLoad || (vRoadLoad + vRailLoad), cap: vLandCap || (vRoadCap + vRailCap) }
+        : carrier === 'WATER' ? { load: vWaterLoad, cap: vWaterCap }
+        : carrier === 'AIR' ? { load: vAirLoad, cap: vAirCap }
+        : { load: vAllLoad, cap: vAllCap };
+      volume.load.push(targetVol.load);
+      volume.capacity.push(targetVol.cap);
+
+      // Waiting (Queue/Backlog) for each carrier
+      const wAll = b.ALL && b.ALL.samples > 0 ? Math.round(b.ALL.waitingSum / b.ALL.samples) : 0;
+      const wLand = b.LAND && b.LAND.samples > 0 ? Math.round(b.LAND.waitingSum / b.LAND.samples) : (wRoad + wRail);
+      const wWater = b.WATER && b.WATER.samples > 0 ? Math.round(b.WATER.waitingSum / b.WATER.samples) : 0;
+      const wAir = b.AIR && b.AIR.samples > 0 ? Math.round(b.AIR.waitingSum / b.AIR.samples) : 0;
+
+      waiting.all.push(wAll);
+      waiting.land.push(wLand);
+      waiting.road.push(wRoad);
+      waiting.rail.push(wRail);
+      waiting.water.push(wWater);
+      waiting.air.push(wAir);
+
+      // Speed for each carrier
+      const sAll = b.ALL && b.ALL.samples > 0 ? Math.round(b.ALL.speedSum / b.ALL.samples) : 0;
+      const sLand = b.LAND && b.LAND.samples > 0 ? Math.round(b.LAND.speedSum / b.LAND.samples) : sRoad;
+      const sWater = b.WATER && b.WATER.samples > 0 ? Math.round(b.WATER.speedSum / b.WATER.samples) : 0;
+      const sAir = b.AIR && b.AIR.samples > 0 ? Math.round(b.AIR.speedSum / b.AIR.samples) : 0;
+      speed.all.push(sAll);
+      speed.land.push(sLand);
+      speed.road.push(sRoad);
+      speed.rail.push(sRail);
+      speed.water.push(sWater);
+      speed.air.push(sAir);
+    }
+
+    // Top lines trend (filtered by chosen carrier!)
+    const topLines = [];
+    let targetLids = Object.keys(lineCalendarHistory);
+    if (carrier !== 'ALL') {
+      targetLids = targetLids.filter(lid => {
+        const lch = lineCalendarHistory[lid];
+        if (!lch) return false;
+        const cat = lch.carrierCategory || getCarrierCategory(lch.carrier || lch.name, false);
+        if (carrier === 'ROAD') return cat === 'ROAD';
+        if (carrier === 'RAIL') return cat === 'RAIL';
+        if (carrier === 'LAND') return cat === 'ROAD' || cat === 'RAIL' || cat === 'LAND';
+        return cat === carrier;
+      });
+    }
+    const sortedLids = targetLids.sort((a, b) => {
+      const sumA = Object.values(lineCalendarHistory[a].byYear || {}).reduce((s, y) => s + (y.cashflowSum || 0), 0);
+      const sumB = Object.values(lineCalendarHistory[b].byYear || {}).reduce((s, y) => s + (y.cashflowSum || 0), 0);
+      return sumB - sumA;
+    });
+
+    for (const lid of sortedLids.slice(0, 6)) {
+      const lch = lineCalendarHistory[lid];
+      const series = yearKeys.map(yr => {
+        const yb = lch.byYear[yr];
+        return yb && yb.samples > 0 ? Math.round(yb.cashflowSum / yb.samples) : null;
+      });
+      topLines.push({
+        id: lch.id,
+        name: lch.name,
+        carrier: lch.carrier,
+        carrierCategory: lch.carrierCategory,
+        data: series
+      });
+    }
+
+    let lineFocus = null;
+    if (lineFocusId && lineCalendarHistory[lineFocusId]) {
+      const lf = lineCalendarHistory[lineFocusId];
+      lineFocus = {
+        id: lf.id,
+        name: lf.name,
+        carrier: lf.carrier,
+        carrierCategory: lf.carrierCategory,
+        profit: yearKeys.map(yr => lf.byYear[yr] && lf.byYear[yr].samples > 0 ? Math.round(lf.byYear[yr].cashflowSum / lf.byYear[yr].samples) : 0),
+        util: yearKeys.map(yr => lf.byYear[yr] && lf.byYear[yr].samples > 0 ? Math.round(lf.byYear[yr].utilSum / lf.byYear[yr].samples) : 0),
+        load: yearKeys.map(yr => lf.byYear[yr] && lf.byYear[yr].samples > 0 ? Math.round(lf.byYear[yr].loadSum / lf.byYear[yr].samples) : 0),
+        capacity: yearKeys.map(yr => lf.byYear[yr] && lf.byYear[yr].samples > 0 ? Math.round(lf.byYear[yr].capSum / lf.byYear[yr].samples) : 0),
+        waiting: yearKeys.map(yr => lf.byYear[yr] && lf.byYear[yr].samples > 0 ? Math.round(lf.byYear[yr].waitingSum / lf.byYear[yr].samples) : 0),
+        speed: yearKeys.map(yr => lf.byYear[yr] && lf.byYear[yr].samples > 0 ? Math.round(lf.byYear[yr].speedSum / lf.byYear[yr].samples) : 0)
+      };
+    }
+
+    return res.json({
+      groupBy: 'year',
+      carrier,
+      labels,
+      profit,
+      util,
+      volume,
+      waiting,
+      speed,
+      topLines,
+      lineFocus
+    });
+  }
+
+  if (groupBy === 'month') {
+    let monthKeys = Object.keys(networkCalendarHistory.byMonth).sort();
+    if (span !== 'all') {
+      const count = parseInt(span, 10);
+      if (!isNaN(count) && count > 0) monthKeys = monthKeys.slice(-count);
+    }
+
+    const labels = monthKeys.map(k => (networkCalendarHistory.byMonth[k] && networkCalendarHistory.byMonth[k].label) ? networkCalendarHistory.byMonth[k].label : k);
+    const profit = { all: [], land: [], road: [], rail: [], water: [], air: [] };
+    const util = { all: [], land: [], road: [], rail: [], water: [], air: [] };
+    const volume = {
+      all: { load: [], capacity: [] },
+      land: { load: [], capacity: [] },
+      road: { load: [], capacity: [] },
+      rail: { load: [], capacity: [] },
+      water: { load: [], capacity: [] },
+      air: { load: [], capacity: [] },
+      load: [],
+      capacity: []
+    };
+    const waiting = { all: [], land: [], road: [], rail: [], water: [], air: [] };
+    const speed = { all: [], land: [], road: [], rail: [], water: [], air: [] };
+
+    for (const ym of monthKeys) {
+      const b = networkCalendarHistory.byMonth[ym] || {};
+      const fp = b.financeProfit || {};
+
+      const pAll = b.ALL && b.ALL.samples > 0 ? Math.round(b.ALL.cashflowSum / b.ALL.samples) : 0;
+      const pLand = b.LAND && b.LAND.samples > 0 ? Math.round(b.LAND.cashflowSum / b.LAND.samples) : 0;
+      const pRoad = b.ROAD && b.ROAD.samples > 0 ? Math.round(b.ROAD.cashflowSum / b.ROAD.samples) : pLand;
+      const pRail = b.RAIL && b.RAIL.samples > 0 ? Math.round(b.RAIL.cashflowSum / b.RAIL.samples) : 0;
+      const pWater = b.WATER && b.WATER.samples > 0 ? Math.round(b.WATER.cashflowSum / b.WATER.samples) : 0;
+      const pAir = b.AIR && b.AIR.samples > 0 ? Math.round(b.AIR.cashflowSum / b.AIR.samples) : 0;
+
+      profit.all.push(pAll);
+      profit.land.push(pLand);
+      profit.road.push(pRoad);
+      profit.rail.push(pRail);
+      profit.water.push(pWater);
+      profit.air.push(pAir);
+
+      // Volume for each carrier
+      const vAllLoad = b.ALL && b.ALL.samples > 0 ? Math.round(b.ALL.loadSum / b.ALL.samples) : 0;
+      const vAllCap = b.ALL && b.ALL.samples > 0 ? Math.round(b.ALL.capSum / b.ALL.samples) : 0;
+      const vLandLoad = b.LAND && b.LAND.samples > 0 ? Math.round(b.LAND.loadSum / b.LAND.samples) : 0;
+      const vLandCap = b.LAND && b.LAND.samples > 0 ? Math.round(b.LAND.capSum / b.LAND.samples) : 0;
+      const vWaterLoad = b.WATER && b.WATER.samples > 0 ? Math.round(b.WATER.loadSum / b.WATER.samples) : 0;
+      const vWaterCap = b.WATER && b.WATER.samples > 0 ? Math.round(b.WATER.capSum / b.WATER.samples) : 0;
+      const vAirLoad = b.AIR && b.AIR.samples > 0 ? Math.round(b.AIR.loadSum / b.AIR.samples) : 0;
+      const vAirCap = b.AIR && b.AIR.samples > 0 ? Math.round(b.AIR.capSum / b.AIR.samples) : 0;
+
+      let roadLoadSum = 0, roadCapSum = 0, roadUtilSum = 0, roadWaitSum = 0, roadSpeedSum = 0, roadSamples = 0;
+      let railLoadSum = 0, railCapSum = 0, railUtilSum = 0, railWaitSum = 0, railSpeedSum = 0, railSamples = 0;
+      if (!b.ROAD || !b.ROAD.samples || !b.RAIL || !b.RAIL.samples) {
+        for (const lid of Object.keys(lineCalendarHistory)) {
+          const lch = lineCalendarHistory[lid];
+          const mb = lch && lch.byMonth && lch.byMonth[ym];
+          if (mb && mb.samples > 0) {
+            const cat = lch.carrierCategory || getCarrierCategory(lch.carrier || lch.name, false);
+            if (cat === 'ROAD') {
+              roadLoadSum += Math.round(mb.loadSum / mb.samples);
+              roadCapSum += Math.round(mb.capSum / mb.samples);
+              roadUtilSum += Math.round(mb.utilSum / mb.samples);
+              roadWaitSum += Math.round(mb.waitingSum / mb.samples);
+              roadSpeedSum += Math.round(mb.speedSum / mb.samples);
+              roadSamples++;
+            } else if (cat === 'RAIL') {
+              railLoadSum += Math.round(mb.loadSum / mb.samples);
+              railCapSum += Math.round(mb.capSum / mb.samples);
+              railUtilSum += Math.round(mb.utilSum / mb.samples);
+              railWaitSum += Math.round(mb.waitingSum / mb.samples);
+              railSpeedSum += Math.round(mb.speedSum / mb.samples);
+              railSamples++;
+            }
+          }
+        }
+      }
+
+      const vRoadLoad = (b.ROAD && b.ROAD.samples > 0) ? Math.round(b.ROAD.loadSum / b.ROAD.samples) : roadLoadSum;
+      const vRoadCap = (b.ROAD && b.ROAD.samples > 0) ? Math.round(b.ROAD.capSum / b.ROAD.samples) : roadCapSum;
+      const uRoad = (b.ROAD && b.ROAD.samples > 0) ? Math.round(b.ROAD.utilSum / b.ROAD.samples) : (roadSamples > 0 ? Math.round(roadUtilSum / roadSamples) : (vRoadCap > 0 ? Math.round((vRoadLoad / vRoadCap) * 100) : 0));
+      const wRoad = (b.ROAD && b.ROAD.samples > 0) ? Math.round(b.ROAD.waitingSum / b.ROAD.samples) : roadWaitSum;
+      const sRoad = (b.ROAD && b.ROAD.samples > 0) ? Math.round(b.ROAD.speedSum / b.ROAD.samples) : (roadSamples > 0 ? Math.round(roadSpeedSum / roadSamples) : 0);
+
+      const vRailLoad = (b.RAIL && b.RAIL.samples > 0) ? Math.round(b.RAIL.loadSum / b.RAIL.samples) : railLoadSum;
+      const vRailCap = (b.RAIL && b.RAIL.samples > 0) ? Math.round(b.RAIL.capSum / b.RAIL.samples) : railCapSum;
+      const uRail = (b.RAIL && b.RAIL.samples > 0) ? Math.round(b.RAIL.utilSum / b.RAIL.samples) : (railSamples > 0 ? Math.round(railUtilSum / railSamples) : (vRailCap > 0 ? Math.round((vRailLoad / vRailCap) * 100) : 0));
+      const wRail = (b.RAIL && b.RAIL.samples > 0) ? Math.round(b.RAIL.waitingSum / b.RAIL.samples) : railWaitSum;
+      const sRail = (b.RAIL && b.RAIL.samples > 0) ? Math.round(b.RAIL.speedSum / b.RAIL.samples) : (railSamples > 0 ? Math.round(railSpeedSum / railSamples) : 0);
+
+      const uAll = b.ALL && b.ALL.samples > 0 ? Math.round(b.ALL.utilSum / b.ALL.samples) : 0;
+      const uLand = b.LAND && b.LAND.samples > 0 ? Math.round(b.LAND.utilSum / b.LAND.samples) : uRoad;
+      const uWater = b.WATER && b.WATER.samples > 0 ? Math.round(b.WATER.utilSum / b.WATER.samples) : 0;
+      const uAir = b.AIR && b.AIR.samples > 0 ? Math.round(b.AIR.utilSum / b.AIR.samples) : 0;
+
+      util.all.push(uAll);
+      util.land.push(uLand);
+      util.road.push(uRoad);
+      util.rail.push(uRail);
+      util.water.push(uWater);
+      util.air.push(uAir);
+
+      volume.all.load.push(vAllLoad);
+      volume.all.capacity.push(vAllCap);
+      volume.land.load.push(vLandLoad || (vRoadLoad + vRailLoad));
+      volume.land.capacity.push(vLandCap || (vRoadCap + vRailCap));
+      volume.road.load.push(vRoadLoad);
+      volume.road.capacity.push(vRoadCap);
+      volume.rail.load.push(vRailLoad);
+      volume.rail.capacity.push(vRailCap);
+      volume.water.load.push(vWaterLoad);
+      volume.water.capacity.push(vWaterCap);
+      volume.air.load.push(vAirLoad);
+      volume.air.capacity.push(vAirCap);
+
+      const targetVol = carrier === 'ROAD' ? { load: vRoadLoad, cap: vRoadCap }
+        : carrier === 'RAIL' ? { load: vRailLoad, cap: vRailCap }
+        : carrier === 'LAND' ? { load: vLandLoad || (vRoadLoad + vRailLoad), cap: vLandCap || (vRoadCap + vRailCap) }
+        : carrier === 'WATER' ? { load: vWaterLoad, cap: vWaterCap }
+        : carrier === 'AIR' ? { load: vAirLoad, cap: vAirCap }
+        : { load: vAllLoad, cap: vAllCap };
+      volume.load.push(targetVol.load);
+      volume.capacity.push(targetVol.cap);
+
+      // Waiting
+      const wAll = b.ALL && b.ALL.samples > 0 ? Math.round(b.ALL.waitingSum / b.ALL.samples) : 0;
+      const wLand = b.LAND && b.LAND.samples > 0 ? Math.round(b.LAND.waitingSum / b.LAND.samples) : (wRoad + wRail);
+      const wWater = b.WATER && b.WATER.samples > 0 ? Math.round(b.WATER.waitingSum / b.WATER.samples) : 0;
+      const wAir = b.AIR && b.AIR.samples > 0 ? Math.round(b.AIR.waitingSum / b.AIR.samples) : 0;
+
+      waiting.all.push(wAll);
+      waiting.land.push(wLand);
+      waiting.road.push(wRoad);
+      waiting.rail.push(wRail);
+      waiting.water.push(wWater);
+      waiting.air.push(wAir);
+
+      const sAll = b.ALL && b.ALL.samples > 0 ? Math.round(b.ALL.speedSum / b.ALL.samples) : 0;
+      const sLand = b.LAND && b.LAND.samples > 0 ? Math.round(b.LAND.speedSum / b.LAND.samples) : sRoad;
+      const sWater = b.WATER && b.WATER.samples > 0 ? Math.round(b.WATER.speedSum / b.WATER.samples) : 0;
+      const sAir = b.AIR && b.AIR.samples > 0 ? Math.round(b.AIR.speedSum / b.AIR.samples) : 0;
+
+      speed.all.push(sAll);
+      speed.land.push(sLand);
+      speed.road.push(sRoad);
+      speed.rail.push(sRail);
+      speed.water.push(sWater);
+      speed.air.push(sAir);
+    }
+
+    const topLines = [];
+    let targetLids = Object.keys(lineCalendarHistory);
+    if (carrier !== 'ALL') {
+      targetLids = targetLids.filter(lid => {
+        const lch = lineCalendarHistory[lid];
+        if (!lch) return false;
+        const cat = lch.carrierCategory || getCarrierCategory(lch.carrier || lch.name, false);
+        if (carrier === 'ROAD') return cat === 'ROAD';
+        if (carrier === 'RAIL') return cat === 'RAIL';
+        if (carrier === 'LAND') return cat === 'ROAD' || cat === 'RAIL' || cat === 'LAND';
+        return cat === carrier;
+      });
+    }
+    const sortedLids = targetLids.sort((a, b) => {
+      const sumA = Object.values(lineCalendarHistory[a].byMonth || {}).reduce((s, y) => s + (y.cashflowSum || 0), 0);
+      const sumB = Object.values(lineCalendarHistory[b].byMonth || {}).reduce((s, y) => s + (y.cashflowSum || 0), 0);
+      return sumB - sumA;
+    });
+
+    for (const lid of sortedLids.slice(0, 6)) {
+      const lch = lineCalendarHistory[lid];
+      const series = monthKeys.map(ym => {
+        const mb = lch.byMonth[ym];
+        return mb && mb.samples > 0 ? Math.round(mb.cashflowSum / mb.samples) : null;
+      });
+      topLines.push({
+        id: lch.id,
+        name: lch.name,
+        carrier: lch.carrier,
+        carrierCategory: lch.carrierCategory,
+        data: series
+      });
+    }
+
+    let lineFocus = null;
+    if (lineFocusId && lineCalendarHistory[lineFocusId]) {
+      const lf = lineCalendarHistory[lineFocusId];
+      lineFocus = {
+        id: lf.id,
+        name: lf.name,
+        carrier: lf.carrier,
+        carrierCategory: lf.carrierCategory,
+        profit: monthKeys.map(ym => lf.byMonth[ym] && lf.byMonth[ym].samples > 0 ? Math.round(lf.byMonth[ym].cashflowSum / lf.byMonth[ym].samples) : 0),
+        util: monthKeys.map(ym => lf.byMonth[ym] && lf.byMonth[ym].samples > 0 ? Math.round(lf.byMonth[ym].utilSum / lf.byMonth[ym].samples) : 0),
+        load: monthKeys.map(ym => lf.byMonth[ym] && lf.byMonth[ym].samples > 0 ? Math.round(lf.byMonth[ym].loadSum / lf.byMonth[ym].samples) : 0),
+        capacity: monthKeys.map(ym => lf.byMonth[ym] && lf.byMonth[ym].samples > 0 ? Math.round(lf.byMonth[ym].capSum / lf.byMonth[ym].samples) : 0),
+        waiting: monthKeys.map(ym => lf.byMonth[ym] && lf.byMonth[ym].samples > 0 ? Math.round(lf.byMonth[ym].waitingSum / lf.byMonth[ym].samples) : 0),
+        speed: monthKeys.map(ym => lf.byMonth[ym] && lf.byMonth[ym].samples > 0 ? Math.round(lf.byMonth[ym].speedSum / lf.byMonth[ym].samples) : 0)
+      };
+    }
+
+    return res.json({
+      groupBy: 'month',
+      carrier,
+      labels,
+      profit,
+      util,
+      volume,
+      waiting,
+      speed,
+      topLines,
+      lineFocus
+    });
+  }
+
+  // Live fallback
+  const msMap = { '1m': 60000, '5m': 300000, '15m': 900000, '30m': 1800000, '1h': 3600000 };
+  const maxAge = msMap[span] || 900000;
+  const now = Date.now();
+  const pts = networkHistory.filter(p => (now - p.time) <= maxAge);
+
+  const labels = pts.map(p => {
+    if (p.gameDate) return p.gameDate;
+    const d = new Date(p.time);
+    return `${d.getMinutes().toString().padStart(2, '0')}:${d.getSeconds().toString().padStart(2, '0')}`;
+  });
+
+  return res.json({
+    groupBy: 'live',
+    carrier,
+    labels,
+    profit: { all: pts.map(p => p.cashflow || 0) },
+    util: { all: pts.map(p => p.utilization || 0) },
+    volume: { load: pts.map(p => p.load || 0), capacity: pts.map(p => p.capacity || 0) },
+    waiting: { all: pts.map(p => p.waiting || 0) },
+    speed: { all: pts.map(p => p.speed || 0) },
+    topLines: []
+  });
 });
 
 // Network-level Multi-Horizon History for the Wall of Charts
@@ -1660,6 +2987,329 @@ app.post('/api/reset', (req, res) => {
   res.json({ success: true, message: 'Session data reset successfully' });
 });
 
+// --- IPC Pending Fleet Commands (Cayde Line Manager & In-Game Autopilot Integration) ---
+const PENDING_COMMANDS_PATH = path.join(PROJECT_DIR, 'pending_commands.json');
+
+function resolveGameInstallDirs() {
+  const found = [];
+  if (process.env.TF3_GAME_DIR && fs.existsSync(process.env.TF3_GAME_DIR)) {
+    found.push(process.env.TF3_GAME_DIR);
+  }
+  const relPaths = [
+    'Program Files (x86)\\Steam\\steamapps\\common\\Transport Fever 3',
+    'SteamLibrary\\steamapps\\common\\Transport Fever 3',
+    'Steam\\steamapps\\common\\Transport Fever 3',
+    'Games\\Transport Fever 3'
+  ];
+  for (let code = 67; code <= 90; code++) {
+    const drv = `${String.fromCharCode(code)}:\\`;
+    if (!fs.existsSync(drv)) continue;
+    for (const rel of relPaths) {
+      const candidate = path.join(drv, rel);
+      if (fs.existsSync(candidate)) found.push(candidate);
+    }
+    try {
+      for (const top of fs.readdirSync(drv, { withFileTypes: true })) {
+        if (!top.isDirectory()) continue;
+        const topPath = path.join(drv, top.name);
+        const directCheck = path.join(topPath, 'Transport Fever 3');
+        if (fs.existsSync(path.join(directCheck, 'mods'))) found.push(directCheck);
+        try {
+          for (const sub of fs.readdirSync(topPath, { withFileTypes: true })) {
+            if (!sub.isDirectory()) continue;
+            const nested = path.join(topPath, sub.name, 'Transport Fever 3');
+            if (fs.existsSync(path.join(nested, 'mods'))) found.push(nested);
+          }
+        } catch (e) {}
+      }
+    } catch (e) {}
+  }
+  return found;
+}
+
+const DETECTED_GAME_DIRS = resolveGameInstallDirs();
+const GAME_COMMANDS_PATHS = [
+  path.join(PROJECT_DIR, 'pending_commands.json'),
+  ...DETECTED_GAME_DIRS.map(d => path.join(d, 'pending_commands.json'))
+];
+
+const GAME_IPC_LUA_PATHS = [
+  path.join(PROJECT_DIR, 'companion-mod', 'tf3_telemetry', 'content', 'telemetry_ipc.lua')
+];
+for (const gd of DETECTED_GAME_DIRS) {
+  GAME_IPC_LUA_PATHS.push(
+    path.join(gd, 'base', 'content', 'landmarks', 'telemetry_ipc.lua'),
+    path.join(gd, 'base', 'content', 'vehicle', 'telemetry_ipc.lua'),
+    path.join(gd, 'mods', 'release', 'tf3_telemetry', 'content', 'telemetry_ipc.lua'),
+    path.join(gd, 'mods', 'tf3_telemetry', 'content', 'telemetry_ipc.lua'),
+    path.join(gd, 'base', 'content', 'scripts', 'telemetry_ipc.lua'),
+    path.join(gd, 'scripts', 'telemetry_ipc.lua')
+  );
+}
+
+let globalCmdSeq = Date.now();
+
+function formatLuaIpcTable(seq, list) {
+  const luaRows = list.map(c => {
+    const fields = [];
+    for (const [k, v] of Object.entries(c)) {
+      if (typeof v === 'number' || typeof v === 'boolean') {
+        fields.push(`${k} = ${v}`);
+      } else if (typeof v === 'string') {
+        fields.push(`${k} = ${JSON.stringify(v)}`);
+      }
+    }
+    return `    { ${fields.join(', ')} }`;
+  });
+  return `return {\n  cmdSeq = ${seq},\n  commands = {\n${luaRows.join(',\n')}\n  }\n}\n`;
+}
+
+function queueFleetCommands(cmdObjs) {
+  if (!Array.isArray(cmdObjs) || cmdObjs.length === 0) return true;
+  let list = [];
+  if (fs.existsSync(PENDING_COMMANDS_PATH)) {
+    try {
+      const raw = fs.readFileSync(PENDING_COMMANDS_PATH, 'utf8');
+      list = JSON.parse(raw) || [];
+      if (!Array.isArray(list)) list = [];
+    } catch (_) { list = []; }
+  }
+  for (const cmdObj of cmdObjs) {
+    list.push({
+      id: Date.now() + '_' + Math.floor(Math.random() * 1000),
+      ...cmdObj,
+      createdAt: new Date().toISOString()
+    });
+  }
+
+  // Keep list bounded (latest 50 commands)
+  if (list.length > 50) {
+    list = list.slice(-50);
+  }
+
+  globalCmdSeq = Date.now();
+  const luaContent = formatLuaIpcTable(globalCmdSeq, list);
+  const jsonContent = JSON.stringify(list, null, 2);
+
+  // 1. Sync JSON paths
+  for (const p of GAME_COMMANDS_PATHS) {
+    try {
+      fs.writeFileSync(p, jsonContent, 'utf8');
+    } catch (_) {}
+  }
+
+  // 2. Sync VFS Lua module paths
+  for (const lp of GAME_IPC_LUA_PATHS) {
+    try {
+      const dir = path.dirname(lp);
+      if (fs.existsSync(dir)) {
+        fs.writeFileSync(lp, luaContent, 'utf8');
+      }
+    } catch (_) {}
+  }
+
+  console.log(`[TF3 Fleet Command] Queued & Synced ${cmdObjs.length} commands (Seq ${globalCmdSeq})`);
+  return true;
+}
+
+function queueFleetCommand(cmdObj) {
+  return queueFleetCommands([cmdObj]);
+}
+
+app.post('/api/fleet/action', (req, res) => {
+  const { cmd, lineId, vehicleId, lineName } = req.body || {};
+  if (!cmd || !['BUY_VEHICLE', 'REPLACE_VEHICLE', 'SELL_VEHICLE'].includes(cmd)) {
+    return res.status(400).json({ error: 'Ungültiger Befehl. Erlaubt: BUY_VEHICLE, REPLACE_VEHICLE, SELL_VEHICLE' });
+  }
+  const ok = queueFleetCommand({
+    cmd,
+    lineId: Number(lineId) || null,
+    vehicleId: Number(vehicleId) || null,
+    lineName: lineName || ''
+  });
+  if (ok) {
+    recordActionEvaluation(
+      cmd === 'BUY_VEHICLE' ? 'BUY' : (cmd === 'REPLACE_VEHICLE' ? 'REPLACE' : 'SELL'),
+      lineId,
+      lineName,
+      vehicleId,
+      'Dashboard 1-Klick Aktion'
+    );
+    res.json({ success: true, message: `Befehl ${cmd} erfolgreich zur Spiel-Warteschlange hinzugefügt!` });
+  } else {
+    res.status(500).json({ error: 'Fehler beim Schreiben in die IPC-Warteschlange' });
+  }
+});
+
+app.post('/api/fleet/transfer', (req, res) => {
+  const { fromLineId, toLineId, vehicleId, fromLineName, toLineName } = req.body || {};
+  if (!fromLineId || !toLineId) {
+    return res.status(400).json({ error: 'fromLineId und toLineId erforderlich' });
+  }
+
+  const ok = queueFleetCommands([
+    {
+      cmd: 'BUY_VEHICLE',
+      lineId: Number(toLineId),
+      lineName: toLineName || ''
+    },
+    {
+      cmd: 'SELL_VEHICLE',
+      lineId: Number(fromLineId),
+      vehicleId: vehicleId ? Number(vehicleId) : null,
+      lineName: fromLineName || ''
+    }
+  ]);
+
+  if (ok) {
+    // Record in persistent transferHistory
+    transferHistory.unshift({
+      fromLineId: Number(fromLineId),
+      toLineId: Number(toLineId),
+      vehicleId: vehicleId ? Number(vehicleId) : null,
+      time: Date.now(),
+      gameDate: latestPayload ? (latestPayload.gameDate || '') : ''
+    });
+    saveTransferHistory();
+
+    // Record in closed-loop evaluation tracker
+    recordActionEvaluation('TRANSFER', toLineId, toLineName, vehicleId, `Umverteilung (Kauf & Verkauf) von '${fromLineName || fromLineId}'`, fromLineId, fromLineName);
+
+    res.json({ success: true, message: `Umverteilung eingeleitet: Neues Fahrzeug auf '${toLineName || toLineId}' gekauft & Altfahrzeug auf '${fromLineName || fromLineId}' verkauft!` });
+  } else {
+    res.status(500).json({ error: 'Fehler beim Einreihen der Fahrzeug-Umverteilung' });
+  }
+});
+
+app.post('/api/fleet/transfer-all', (req, res) => {
+  const suggestions = latestPayload ? (latestPayload.transferSuggestions || []) : [];
+  if (!suggestions.length) {
+    return res.json({ success: true, count: 0, message: 'Aktuell keine Umverteilungen erforderlich' });
+  }
+
+  let count = 0;
+  const allCmds = [];
+  for (const s of suggestions) {
+    allCmds.push({
+      cmd: 'BUY_VEHICLE',
+      lineId: Number(s.toLineId),
+      lineName: s.toLineName || ''
+    });
+    allCmds.push({
+      cmd: 'SELL_VEHICLE',
+      lineId: Number(s.fromLineId),
+      vehicleId: s.vehicleId ? Number(s.vehicleId) : null,
+      lineName: s.fromLineName || ''
+    });
+    allCmds.push({
+      cmd: 'TRANSFER_VEHICLE',
+      fromLineId: Number(s.fromLineId),
+      toLineId: Number(s.toLineId),
+      vehicleId: s.vehicleId ? Number(s.vehicleId) : null,
+      fromLineName: s.fromLineName || '',
+      toLineName: s.toLineName || ''
+    });
+    count++;
+    transferHistory.unshift({
+      fromLineId: Number(s.fromLineId),
+      toLineId: Number(s.toLineId),
+      vehicleId: s.vehicleId ? Number(s.vehicleId) : null,
+      time: Date.now(),
+      gameDate: latestPayload ? (latestPayload.gameDate || '') : ''
+    });
+    recordActionEvaluation('TRANSFER', s.toLineId, s.toLineName, s.vehicleId, `Umverteilung (Kauf & Verkauf) von '${s.fromLineName || s.fromLineId}'`, s.fromLineId, s.fromLineName);
+  }
+  queueFleetCommands(allCmds);
+  saveTransferHistory();
+  res.json({ success: true, count, message: `${count} Umverteilungen (Kauf & Verkauf) an Spiel-Warteschlange übermittelt!` });
+});
+
+app.get('/api/fleet/evaluations', (req, res) => {
+  res.json({
+    evaluations: actionEvaluations || [],
+    transfers: transferHistory || []
+  });
+});
+
+app.post('/api/fleet/config', (req, res) => {
+  const { enabled, autoBuy, autoReplace, autoShift, autoSell, maxVehiclesPerLine, minBalanceBuffer } = req.body || {};
+  if (typeof enabled === 'boolean') fleetConfig.enabled = enabled;
+  if (typeof autoBuy === 'boolean') fleetConfig.autoBuy = autoBuy;
+  if (typeof autoReplace === 'boolean') fleetConfig.autoReplace = autoReplace;
+  if (typeof autoShift === 'boolean') fleetConfig.autoShift = autoShift;
+  if (typeof autoSell === 'boolean') fleetConfig.autoSell = autoSell;
+  if (typeof maxVehiclesPerLine === 'number' && !isNaN(maxVehiclesPerLine)) fleetConfig.maxVehiclesPerLine = maxVehiclesPerLine;
+  if (typeof minBalanceBuffer === 'number' && !isNaN(minBalanceBuffer)) fleetConfig.minBalanceBuffer = minBalanceBuffer;
+  saveFleetConfig();
+
+  if (latestPayload) {
+    if (!latestPayload.autoFleet) latestPayload.autoFleet = {};
+    Object.assign(latestPayload.autoFleet, fleetConfig);
+  }
+
+  const ok = queueFleetCommand({
+    cmd: 'SET_CONFIG',
+    enabled: fleetConfig.enabled,
+    autoBuy: fleetConfig.autoBuy,
+    autoReplace: fleetConfig.autoReplace,
+    autoShift: fleetConfig.autoShift,
+    autoSell: fleetConfig.autoSell,
+    maxVehiclesPerLine: fleetConfig.maxVehiclesPerLine,
+    minBalanceBuffer: fleetConfig.minBalanceBuffer
+  });
+  if (ok) {
+    res.json({ success: true, message: 'Autopilot-Konfiguration erfolgreich aktualisiert', config: fleetConfig });
+  } else {
+    res.status(500).json({ error: 'Fehler beim Aktualisieren der Konfiguration' });
+  }
+});
+
+app.post('/api/fleet/swap-line', (req, res) => {
+  const { lineId, lineName } = req.body || {};
+  if (!lineId) {
+    return res.status(400).json({ error: 'lineId erforderlich' });
+  }
+  const ok = queueFleetCommand({
+    cmd: 'SWAP_LINE',
+    lineId: Number(lineId),
+    lineName: lineName || ''
+  });
+  if (ok) {
+    recordActionEvaluation('REPLACE', lineId, lineName, null, '1-Klick Linien-Tausch & Modernisierung');
+    res.json({ success: true, message: `Linie '${lineName || lineId}' erfolgreich zur Modernisierung eingereiht!` });
+  } else {
+    res.status(500).json({ error: 'Fehler beim Einreihen des Linientauschs' });
+  }
+});
+
+app.post('/api/fleet/swap-all', (req, res) => {
+  const { lineIds } = req.body || {};
+  const ok = queueFleetCommand({
+    cmd: 'SWAP_ALL_LINES',
+    lineIds: Array.isArray(lineIds) ? lineIds.map(Number) : null
+  });
+  if (ok) {
+    recordActionEvaluation('REPLACE', null, 'Alle Linien', null, 'Flottenweiter 1-Klick Modernisierungs-Tausch');
+    res.json({ success: true, message: 'Flottenweiter Komplett-Tausch erfolgreich eingereiht!' });
+  } else {
+    res.status(500).json({ error: 'Fehler beim Einreihen des Flottentauschs' });
+  }
+});
+
+app.get('/api/fleet/status', (req, res) => {
+  const curAf = (latestPayload && latestPayload.autoFleet) ? latestPayload.autoFleet : {};
+  res.json({
+    autoFleet: {
+      ...fleetConfig,
+      ...curAf,
+      maxVehiclesPerLine: fleetConfig.maxVehiclesPerLine,
+      minBalanceBuffer: fleetConfig.minBalanceBuffer,
+      enabled: curAf.enabled !== undefined ? curAf.enabled : fleetConfig.enabled,
+      recentActions: (fleetConfig.recentActions && fleetConfig.recentActions.length > 0) ? fleetConfig.recentActions : (curAf.recentActions || [])
+    }
+  });
+});
+
 app.get('/api/calibration/date', (req, res) => {
   res.json({
     dateConfig,
@@ -1689,6 +3339,99 @@ app.post('/api/calibration/date', (req, res) => {
     dateConfig,
     currentDate: formatGameCalendarDate(latestPayload ? latestPayload.gameTime : 0)
   });
+});
+
+// =========================================================================
+// SAVEGAME EDITOR ENDPOINTS (Money & Loans in .sav files)
+// =========================================================================
+const SAVEGAME_EDITOR_SCRIPT = path.join(__dirname, 'savegame_editor.py');
+
+function resolvePythonBin() {
+  const home = os.homedir();
+  const localApp = process.env.LOCALAPPDATA || path.join(home, 'AppData', 'Local');
+  const searchRoots = [
+    path.join(home, '.pyenv', 'pyenv-win', 'versions'),
+    path.join(localApp, 'Programs', 'Python')
+  ];
+  for (const root of searchRoots) {
+    if (fs.existsSync(root)) {
+      try {
+        const subdirs = fs.readdirSync(root).sort().reverse();
+        for (const sub of subdirs) {
+          const exe = path.join(root, sub, 'python.exe');
+          if (fs.existsSync(exe)) return exe;
+        }
+      } catch (e) {
+        // ignore
+      }
+    }
+  }
+  return 'python';
+}
+const PYTHON_BIN = resolvePythonBin();
+
+function runSavegameEditor(args, timeoutMs = 45000) {
+  return new Promise((resolve, reject) => {
+    execFile(PYTHON_BIN, [SAVEGAME_EDITOR_SCRIPT, ...args], { maxBuffer: 20 * 1024 * 1024, timeout: timeoutMs }, (err, stdout, stderr) => {
+      if (stdout) {
+        try {
+          const parsed = JSON.parse(stdout.trim());
+          return resolve(parsed);
+        } catch (parseErr) {
+          // fall through
+        }
+      }
+      if (err) {
+        return reject(new Error(stderr || err.message || 'Fehler beim Ausführen von savegame_editor.py'));
+      }
+      reject(new Error('Ungültige Antwort vom Savegame-Editor'));
+    });
+  });
+}
+
+app.get('/api/savegames', async (req, res) => {
+  try {
+    const result = await runSavegameEditor(['list'], 15000);
+    if (!result.success) {
+      return res.status(500).json(result);
+    }
+    res.json(result);
+  } catch (err) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+app.get('/api/savegames/inspect', async (req, res) => {
+  const file = req.query.file || '';
+  if (!file) {
+    return res.status(400).json({ success: false, error: 'Parameter "file" fehlt.' });
+  }
+  try {
+    const result = await runSavegameEditor(['inspect', String(file)], 35000);
+    if (!result.success) {
+      return res.status(500).json(result);
+    }
+    res.json(result);
+  } catch (err) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+app.post('/api/savegames/patch', async (req, res) => {
+  const payload = req.body || {};
+  if (!payload.file) {
+    return res.status(400).json({ success: false, error: 'Kein Savegame ("file") angegeben.' });
+  }
+  try {
+    const result = await runSavegameEditor(['patch', JSON.stringify(payload)], 60000);
+    if (!result.success) {
+      return res.status(500).json(result);
+    }
+    console.log(`[TF3 Savegame Editor] Patched ${result.filename}: ${(result.changes || []).join(' | ')}`);
+    res.json(result);
+  } catch (err) {
+    res.status(500).json({ success: false, error: err.message });
+  }
 });
 
 app.get('/api/export/csv', (req, res) => {

@@ -3,6 +3,7 @@
     "files": [
         "mod.script.lua",
         "telemetry.gs.lua",
-        "telemetry.script.lua"
+        "telemetry.script.lua",
+        "telemetry_ipc.lua"
     ]
 }
