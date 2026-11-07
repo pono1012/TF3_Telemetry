@@ -5,9 +5,9 @@
             "role": "CREATOR"
         }
     ],
-    "description": "Transport Fever 3 Live Telemetrie, Flotten-Autopilot & Analytics Cockpit Mod (v1.1.0). Exportiert hochpräzise Fahrzeug-, Linien-, Wartungs- und mehrjährige Finanzdaten in Echtzeit und führt Autopilot-Flottenbefehle (Kauf, Modernisierung, Linienwechsel, Verkauf) direkt im Spiel aus.",
-    "name": "TF3 Live Telemetrie & Cockpit",
-    "summary": "Live Flotten-, Linien-, Autopilot- und Finanz-Telemetrie für Transport Fever 3",
+    "description": "Transport Fever 3 Live Telemetry, Fleet Autopilot & Analytics Cockpit Mod (v1.1.1). Exports real-time vehicle, line, maintenance, and multi-year financial data and executes live fleet autopilot commands (auto-buy, in-place modernization, line reassignment, and auto-sell) directly inside the game.",
+    "name": "TF3 Live Telemetry & Cockpit",
+    "summary": "Live fleet, route, autopilot, and financial telemetry for Transport Fever 3",
     "tags": [
         "Script Mod",
         "Tool",

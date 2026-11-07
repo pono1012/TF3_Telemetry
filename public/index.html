@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>TF3 Telemetry • Linien & Finanzen</title>
-  <meta name="description" content="Echtzeit-Telemetrie, Linienübersicht und Finanz-Analyse für Transport Fever 3.">
+  <title>TF3 Telemetry • Lines & Finances</title>
+  <meta name="description" content="Real-time telemetry, line matrix, and financial analytics for Transport Fever 3.">
 
   <!-- Core & Component Styles -->
   <link rel="stylesheet" href="css/main.css?v=3.8">
@@ -86,22 +86,22 @@
     <!-- Horizon & Averaging Mode Bar (Multi-Horizon Analysis) -->
     <div class="averaging-bar" id="averagingBar">
       <div class="averaging-bar-left">
-        <span class="averaging-bar-label">📊 <strong>Berechnungs-Horizont:</strong></span>
+        <span class="averaging-bar-label" data-i18n="horizonBarLabel">📊 <strong>Calculation Horizon:</strong></span>
         <div class="horizon-pill-group" id="globalHorizonSelector">
-          <button class="horizon-pill active" data-horizon="all" onclick="window.dashboard.setGlobalHorizon('all')" title="Geglätteter Gesamtdurchschnitt über alle aufgezeichneten Tage (seit 1994)">🌐 Gesamt (Alle Tage)</button>
-          <button class="horizon-pill" data-horizon="year" onclick="window.dashboard.setGlobalHorizon('year')" title="Durchschnitt der letzten 365 Ingame-Tage">🗓️ 1 Ingame-Jahr</button>
-          <button class="horizon-pill" data-horizon="month" onclick="window.dashboard.setGlobalHorizon('month')" title="Durchschnitt der letzten 30 Ingame-Tage">📅 1 Ingame-Monat</button>
-          <button class="horizon-pill" data-horizon="week" onclick="window.dashboard.setGlobalHorizon('week')" title="Durchschnitt der letzten 7 Ingame-Tage">📆 7 Tage</button>
-          <button class="horizon-pill" data-horizon="live" onclick="window.dashboard.setGlobalHorizon('live')" title="Reine 60-Sekunden Echtzeit-Rate">⚡ Live (60s)</button>
+          <button class="horizon-pill active" data-horizon="all" onclick="window.dashboard.setGlobalHorizon('all')" data-i18n="horizonBtnAll" data-i18n-title="horizonBtnAllTitle" title="Smoothed overall average across all recorded days">🌐 Overall (All Days)</button>
+          <button class="horizon-pill" data-horizon="year" onclick="window.dashboard.setGlobalHorizon('year')" data-i18n="horizonBtnYear" data-i18n-title="horizonBtnYearTitle" title="Average of the last 365 in-game days">🗓️ 1 In-Game Year</button>
+          <button class="horizon-pill" data-horizon="month" onclick="window.dashboard.setGlobalHorizon('month')" data-i18n="horizonBtnMonth" data-i18n-title="horizonBtnMonthTitle" title="Average of the last 30 in-game days">📅 1 In-Game Month</button>
+          <button class="horizon-pill" data-horizon="week" onclick="window.dashboard.setGlobalHorizon('week')" data-i18n="horizonBtnWeek" data-i18n-title="horizonBtnWeekTitle" title="Average of the last 7 in-game days">📆 7 Days</button>
+          <button class="horizon-pill" data-horizon="live" onclick="window.dashboard.setGlobalHorizon('live')" data-i18n="horizonBtnLive" data-i18n-title="horizonBtnLiveTitle" title="Pure 60-second real-time rate">⚡ Live (60s)</button>
         </div>
       </div>
       <div class="averaging-bar-right">
-        <span class="averaging-bar-label">Einheit:</span>
+        <span class="averaging-bar-label" data-i18n="unitBarLabel">Unit:</span>
         <div class="unit-pill-group" id="globalUnitSelector">
-          <button class="unit-pill active" data-unit="year" onclick="window.dashboard.setGlobalUnit('year')">/ Ingame-Jahr</button>
-          <button class="unit-pill" data-unit="month" onclick="window.dashboard.setGlobalUnit('month')">/ Monat</button>
-          <button class="unit-pill" data-unit="day" onclick="window.dashboard.setGlobalUnit('day')">/ Tag</button>
-          <button class="unit-pill" data-unit="min" onclick="window.dashboard.setGlobalUnit('min')">/ Min</button>
+          <button class="unit-pill active" data-unit="year" onclick="window.dashboard.setGlobalUnit('year')" data-i18n="unitBtnYear">/ In-Game Year</button>
+          <button class="unit-pill" data-unit="month" onclick="window.dashboard.setGlobalUnit('month')" data-i18n="unitBtnMonth">/ Month</button>
+          <button class="unit-pill" data-unit="day" onclick="window.dashboard.setGlobalUnit('day')" data-i18n="unitBtnDay">/ Day</button>
+          <button class="unit-pill" data-unit="min" onclick="window.dashboard.setGlobalUnit('min')" data-i18n="unitBtnMin">/ Min</button>
         </div>
       </div>
     </div>
@@ -111,33 +111,33 @@
       <!-- 1. Kontostand & Kasse -->
       <div class="kpi-card" style="--card-accent: #38bdf8; cursor: pointer;" onclick="window.dashboard.switchTab('tab-finances')">
         <div class="kpi-header">
-          <span class="kpi-title" data-i18n="treasuryTitle">Kontostand & Kasse</span>
+          <span class="kpi-title" data-i18n="treasuryTitle">Bank Balance & Cash</span>
           <div class="kpi-icon" style="color: #38bdf8;">🏦</div>
         </div>
         <div class="kpi-body">
           <span class="kpi-value" id="kpiBankBalance">$0</span>
           <span class="kpi-trend" id="kpiBalanceTrend" style="background: rgba(14, 165, 233, 0.15); color: #38bdf8; border: 1px solid rgba(14, 165, 233, 0.3);">--</span>
         </div>
-        <div class="kpi-subtext" id="kpiBalanceSub">Rate: $0/m • Schulden: $0</div>
+        <div class="kpi-subtext" id="kpiBalanceSub">Rate: $0/m • Loan: $0</div>
       </div>
 
       <!-- 2. Operativer Netto-Saldo ($/m) -->
       <div class="kpi-card" style="--card-accent: var(--status-emerald);">
         <div class="kpi-header">
-          <span class="kpi-title" id="kpiNettoTitle" data-i18n="nettoTitle">Operativer Netto-Saldo</span>
+          <span class="kpi-title" id="kpiNettoTitle" data-i18n="nettoTitle">Operating Net Balance</span>
           <div class="kpi-icon" style="color: var(--status-emerald);">💰</div>
         </div>
         <div class="kpi-body">
-          <span class="kpi-value" id="kpiNettoMin" style="color: var(--status-emerald);">+$0/Jahr</span>
-          <span class="kpi-trend trend-up" id="kpiProfitMargin">--% Marge</span>
+          <span class="kpi-value" id="kpiNettoMin" style="color: var(--status-emerald);">+$0/yr</span>
+          <span class="kpi-trend trend-up" id="kpiProfitMargin">--% Margin</span>
         </div>
-        <div class="kpi-subtext" id="kpiNettoSub">Basis: Gesamte Aufzeichnung</div>
+        <div class="kpi-subtext" id="kpiNettoSub">Basis: Full Recording</div>
       </div>
 
       <!-- 3. Passagiere ÖPNV Live Status -->
       <div class="kpi-card" style="--card-accent: var(--accent-cyan); cursor: pointer;" onclick="window.dashboard.switchTab('tab-table'); window.dashboard.setTableCategory('ROAD_PERSON');">
         <div class="kpi-header">
-          <span class="kpi-title">Passagiere (ÖPNV)</span>
+          <span class="kpi-title" data-i18n="kpiPaxTitle">Passengers (Transit)</span>
           <div class="kpi-icon" style="color: var(--accent-cyan);">👥</div>
         </div>
         <div class="kpi-body" style="align-items: baseline;">
@@ -147,49 +147,49 @@
         <div style="background: rgba(255,255,255,0.08); height: 5px; border-radius: 3px; overflow: hidden; margin: 6px 0;">
           <div id="kpiPaxBar" style="background: var(--accent-cyan); height: 100%; width: 0%; transition: width 0.3s;"></div>
         </div>
-        <div class="kpi-subtext" id="kpiPaxWaiting">Wartend: 0 Pax an Terminals</div>
+        <div class="kpi-subtext" id="kpiPaxWaiting">Waiting: 0 Pax at terminals</div>
       </div>
 
       <!-- 4. Güter & Fracht Cargo Live Status -->
       <div class="kpi-card" style="--card-accent: var(--accent-purple); cursor: pointer;" onclick="window.dashboard.switchTab('tab-table'); window.dashboard.setTableCategory('ROAD_CARGO');">
         <div class="kpi-header">
-          <span class="kpi-title">Güter & Fracht (Cargo)</span>
+          <span class="kpi-title" data-i18n="kpiCargoTitle">Freight & Cargo</span>
           <div class="kpi-icon" style="color: #d8b4fe;">📦</div>
         </div>
         <div class="kpi-body" style="align-items: baseline;">
           <span class="kpi-value" id="kpiCargoUtil" style="color: #d8b4fe;">0%</span>
-          <span class="kpi-unit" id="kpiCargoLoadCap" style="font-family: var(--font-mono); font-size: 0.85rem; color: #fff;">0 / 0 Fracht</span>
+          <span class="kpi-unit" id="kpiCargoLoadCap" style="font-family: var(--font-mono); font-size: 0.85rem; color: #fff;">0 / 0 Cargo</span>
         </div>
         <div style="background: rgba(255,255,255,0.08); height: 5px; border-radius: 3px; overflow: hidden; margin: 6px 0;">
           <div id="kpiCargoBar" style="background: var(--accent-purple); height: 100%; width: 0%; transition: width 0.3s;"></div>
         </div>
-        <div class="kpi-subtext" id="kpiCargoWaiting">Wartend: 0 Fracht in Lagern</div>
+        <div class="kpi-subtext" id="kpiCargoWaiting">Waiting: 0 Cargo in hubs</div>
       </div>
 
       <!-- 5. Flotten-Betriebskosten -->
       <div class="kpi-card" style="--card-accent: var(--status-rose);">
         <div class="kpi-header">
-          <span class="kpi-title" data-i18n="costsTitle">Flotten-Betriebskosten</span>
+          <span class="kpi-title" data-i18n="costsTitle">Fleet Operating Costs</span>
           <div class="kpi-icon" style="color: var(--status-rose);">📉</div>
         </div>
         <div class="kpi-body">
           <span class="kpi-value" id="kpiCostsMin" style="color: var(--status-rose);">$0/m</span>
           <span class="kpi-unit" id="kpiCostsYear">$0/yr</span>
         </div>
-        <div class="kpi-subtext" id="kpiPenaltyWasted">⚠️ $0 Alterungs-Strafen</div>
+        <div class="kpi-subtext" id="kpiPenaltyWasted">⚠️ $0 Aging Penalties</div>
       </div>
 
       <!-- 6. Kredit & Zinsen -->
       <div class="kpi-card" style="--card-accent: #fbbf24; cursor: pointer;" onclick="window.dashboard.switchTab('tab-finances')">
         <div class="kpi-header">
-          <span class="kpi-title">Kreditsumme & Zinsen</span>
+          <span class="kpi-title" data-i18n="kpiLoanTitle">Loan & Interest</span>
           <div class="kpi-icon" style="color: #fbbf24;">💳</div>
         </div>
         <div class="kpi-body">
           <span class="kpi-value" id="kpiLoanVal" style="color: #fbbf24;">$0</span>
-          <span class="kpi-unit" id="kpiInterestVal" style="color: #fde68a;">$0/M</span>
+          <span class="kpi-unit" id="kpiInterestVal" style="color: #fde68a;">$0/mo</span>
         </div>
-        <div class="kpi-subtext" id="kpiLoanSub">Effektivzins: 1.5% p.a.</div>
+        <div class="kpi-subtext" id="kpiLoanSub" data-i18n="kpiLoanSub">Effective Rate: 1.5% p.a.</div>
       </div>
     </section>
 
@@ -205,49 +205,49 @@
       <!-- 2. ALLE LINIEN -->
       <button class="tab-btn" data-tab="tab-table">
         <span>📋</span>
-        <span data-i18n="tabFleet">Alle Linien</span>
+        <span data-i18n="tabFleet">All Lines</span>
         <span class="tab-badge" id="badgeAllLines" style="background: rgba(6, 182, 212, 0.2); color: var(--accent-cyan);">0</span>
       </button>
 
       <!-- 3. FINANZEN -->
       <button class="tab-btn" data-tab="tab-finances">
         <span>🏦</span>
-        <span data-i18n="tabFinances">Finanzen</span>
+        <span data-i18n="tabFinances">Finances</span>
         <span class="tab-badge" id="badgeFinanceTrend" style="background: rgba(56, 189, 248, 0.2); color: #38bdf8;">--/m</span>
       </button>
 
       <!-- 4. FAHRZEUG-BERATER -->
       <button class="tab-btn" data-tab="tab-patterns">
         <span>🧠</span>
-        <span data-i18n="tabPatterns">Fahrzeug-Berater</span>
+        <span data-i18n="tabPatterns">Vehicle Advisor</span>
         <span class="tab-badge badge-danger" id="badgePatternCount">0</span>
       </button>
 
       <!-- 5. DIAGRAMME -->
       <button class="tab-btn" data-tab="tab-wall-charts">
         <span>📈</span>
-        <span data-i18n="tabWall">Diagramme</span>
+        <span data-i18n="tabWall">Charts</span>
         <span class="tab-badge" style="background: rgba(168, 85, 247, 0.2); color: #d8b4fe;">6 Charts</span>
       </button>
 
       <!-- 6. LINIEN-DETAILS -->
       <button class="tab-btn" data-tab="tab-inspector">
         <span>🔬</span>
-        <span data-i18n="tabInspector">Linien-Details</span>
+        <span data-i18n="tabInspector">Line Details</span>
       </button>
 
       <!-- 7. AUTOPILOT & FLOTTEN-MANAGER (LINE MANAGER INTEGRATION) -->
       <button class="tab-btn" data-tab="tab-auto-fleet">
         <span>🤖</span>
-        <span data-i18n="tabAutoFleet">Auto-Flotte & Manager</span>
-        <span class="tab-badge" id="badgeAutoFleet" style="background: rgba(245, 158, 11, 0.2); color: var(--status-amber);">Pausiert</span>
+        <span data-i18n="tabAutoFleet">Auto-Fleet & Manager</span>
+        <span class="tab-badge" id="badgeAutoFleet" style="background: rgba(245, 158, 11, 0.2); color: var(--status-amber);">Paused</span>
       </button>
 
       <!-- 8. SAVEGAME EDITOR (GELD & KREDITE) -->
       <button class="tab-btn" data-tab="tab-savegame-editor">
         <span>💰</span>
-        <span data-i18n="tabSavegameEditor">Savegame-Editor</span>
-        <span class="tab-badge" style="background: rgba(16, 185, 129, 0.22); color: var(--status-emerald); border: 1px solid rgba(16, 185, 129, 0.4);">Geld & Kredite</span>
+        <span data-i18n="tabSavegameEditor">Savegame Editor</span>
+        <span class="tab-badge" data-i18n="tabSavegameBadge" style="background: rgba(16, 185, 129, 0.22); color: var(--status-emerald); border: 1px solid rgba(16, 185, 129, 0.4);">Cash & Loans</span>
       </button>
     </nav>
 
@@ -265,7 +265,7 @@
           <div class="panel-header" style="margin-bottom: 4px; padding-bottom: 4px;">
             <div class="panel-title" style="font-size: 0.95rem;">
               <span>🏦</span>
-              <span>Kontostand &amp; Liquidität</span>
+              <span data-i18n="cockpitChartBalance">Bank Balance &amp; Liquidity</span>
             </div>
             <span class="badge" style="background: rgba(56, 189, 248, 0.15); color: #38bdf8;" id="badgeCockpitBalance">$0</span>
           </div>
@@ -279,9 +279,9 @@
           <div class="panel-header" style="margin-bottom: 4px; padding-bottom: 4px;">
             <div class="panel-title" style="font-size: 0.95rem;">
               <span>💳</span>
-              <span>Kreditsumme &amp; Zinslast</span>
+              <span data-i18n="cockpitChartLoan">Loan Principal &amp; Interest</span>
             </div>
-            <span class="badge" style="background: rgba(244, 63, 94, 0.15); color: var(--status-rose);" id="badgeCockpitLoan">$0 (Zins: $0/M)</span>
+            <span class="badge" style="background: rgba(244, 63, 94, 0.15); color: var(--status-rose);" id="badgeCockpitLoan">$0 (Int: $0/mo)</span>
           </div>
           <div style="height: 110px; width: 100%;">
             <canvas id="chartCockpitLoan"></canvas>
@@ -293,7 +293,7 @@
           <div class="panel-header" style="margin-bottom: 4px; padding-bottom: 4px;">
             <div class="panel-title" style="font-size: 0.95rem;">
               <span>📊</span>
-              <span>Netzwerk-Auslastung (%)</span>
+              <span data-i18n="cockpitChartUtil">Network Utilization (%)</span>
             </div>
             <span class="badge" style="background: rgba(168, 85, 247, 0.15); color: #d8b4fe;" id="badgeCockpitUtil">0%</span>
           </div>
@@ -310,25 +310,25 @@
           <div>
             <div class="panel-title" style="color: #38bdf8; display: flex; align-items: center; gap: 8px;">
               <span>📈</span>
-              <span>Trend- &amp; Veränderungs-Analyse (Signifikante Sprünge &amp; Einbrüche)</span>
+              <span data-i18n="trendSectionTitle">Trend &amp; Shift Analysis (Significant Surges &amp; Drops)</span>
             </div>
-            <div style="font-size: 0.74rem; color: var(--text-dim); margin-top: 2px;">
-              Erkennt echte strukturelle Verschiebungen über 5m/Session-Basis. Normale Taktschwankungen (&lt;20%) werden automatisch gefiltert.
+            <div style="font-size: 0.74rem; color: var(--text-dim); margin-top: 2px;" data-i18n="trendSectionSubtitle">
+              Detects true structural shifts across 5m/session baseline. Normal interval fluctuations (&lt;20%) are filtered automatically.
             </div>
           </div>
           <div style="display: flex; gap: 8px; align-items: center;">
-            <span class="badge" style="background: rgba(56, 189, 248, 0.15); color: #38bdf8; font-weight: 700; border: 1px solid rgba(56, 189, 248, 0.3);" id="badgeTrendFilterStatus">
-              Signalschwelle: &gt; ±20% &amp; &gt; $25k
+            <span class="badge" style="background: rgba(56, 189, 248, 0.15); color: #38bdf8; font-weight: 700; border: 1px solid rgba(56, 189, 248, 0.3);" id="badgeTrendFilterStatus" data-i18n="trendFilterBadge">
+              Signal Threshold: &gt; ±20% &amp; &gt; $25k
             </span>
           </div>
         </div>
 
         <!-- Trend Pulse Summary Bar -->
         <div class="trend-pulse-bar" id="trendPulseSummary">
-          <span class="trend-pulse-pill gain" id="pillGainersCount">🚀 0 Aufsteiger</span>
-          <span class="trend-pulse-pill loss" id="pillDeclinersCount">🔻 0 Absteiger</span>
-          <span class="trend-pulse-pill stable" id="pillStableCount">⚖️ 0 Stabil</span>
-          <span style="font-size: 0.74rem; color: var(--text-muted); margin-left: auto;" id="trendAnalysisStatusText">Netzwerk-Puls: Aktualisiert...</span>
+          <span class="trend-pulse-pill gain" id="pillGainersCount">🚀 0 Gainers</span>
+          <span class="trend-pulse-pill loss" id="pillDeclinersCount">🔻 0 Decliners</span>
+          <span class="trend-pulse-pill stable" id="pillStableCount">⚖️ 0 Stable</span>
+          <span style="font-size: 0.74rem; color: var(--text-muted); margin-left: auto;" id="trendAnalysisStatusText">Network Pulse: Updating...</span>
         </div>
 
         <!-- 2-Column Grid: Aufsteiger vs Absteiger -->
@@ -338,12 +338,12 @@
             <div class="trend-col-header">
               <div class="trend-col-title" style="color: var(--status-emerald);">
                 <span>🚀</span>
-                <span>Stärkste Aufsteiger &amp; Rallyes</span>
+                <span data-i18n="trendColGainers">Strongest Gainers &amp; Rallies</span>
               </div>
-              <span class="badge" style="background: rgba(16, 185, 129, 0.15); color: var(--status-emerald); font-size: 0.72rem; border: 1px solid rgba(16, 185, 129, 0.3);" id="badgeGainerListCount">0 Linien</span>
+              <span class="badge" style="background: rgba(16, 185, 129, 0.15); color: var(--status-emerald); font-size: 0.72rem; border: 1px solid rgba(16, 185, 129, 0.3);" id="badgeGainerListCount">0 Lines</span>
             </div>
             <div id="listTrendGainers" style="display: flex; flex-direction: column; gap: 10px;">
-              <div style="color: var(--text-dim); text-align: center; padding: 18px; font-size: 0.82rem;">Warte auf Trend-Analyse...</div>
+              <div style="color: var(--text-dim); text-align: center; padding: 18px; font-size: 0.82rem;" data-i18n="waitingTrendAnalysis">Waiting for trend analysis...</div>
             </div>
           </div>
 
@@ -352,12 +352,12 @@
             <div class="trend-col-header">
               <div class="trend-col-title" style="color: var(--status-rose);">
                 <span>🔻</span>
-                <span>Kritische Absteiger &amp; Einbrüche</span>
+                <span data-i18n="trendColDecliners">Critical Decliners &amp; Drops</span>
               </div>
-              <span class="badge" style="background: rgba(244, 63, 94, 0.15); color: var(--status-rose); font-size: 0.72rem; border: 1px solid rgba(244, 63, 94, 0.3);" id="badgeDeclinerListCount">0 Linien</span>
+              <span class="badge" style="background: rgba(244, 63, 94, 0.15); color: var(--status-rose); font-size: 0.72rem; border: 1px solid rgba(244, 63, 94, 0.3);" id="badgeDeclinerListCount">0 Lines</span>
             </div>
             <div id="listTrendDecliners" style="display: flex; flex-direction: column; gap: 10px;">
-              <div style="color: var(--text-dim); text-align: center; padding: 18px; font-size: 0.82rem;">Warte auf Trend-Analyse...</div>
+              <div style="color: var(--text-dim); text-align: center; padding: 18px; font-size: 0.82rem;" data-i18n="waitingTrendAnalysis">Waiting for trend analysis...</div>
             </div>
           </div>
         </div>
@@ -370,12 +370,12 @@
           <div class="panel-header">
             <div class="panel-title">
               <span>🏆</span>
-              <span>Top 5 Profitable Linien</span>
+              <span data-i18n="topEarnersTitle">Top 5 Profitable Lines</span>
             </div>
-            <span style="font-size: 0.78rem; color: var(--status-emerald);">Höchster Netto-Cashflow</span>
+            <span style="font-size: 0.78rem; color: var(--status-emerald);" data-i18n="topEarnersSub">Highest Net Cashflow</span>
           </div>
           <div class="rank-list" id="listTopEarners">
-            <div style="color: var(--text-dim); text-align: center; padding: 20px;">Warte auf Daten...</div>
+            <div style="color: var(--text-dim); text-align: center; padding: 20px;" data-i18n="waitingForData">Waiting for data...</div>
           </div>
         </div>
 
@@ -384,12 +384,12 @@
           <div class="panel-header">
             <div class="panel-title" style="color: var(--status-rose);">
               <span>💸</span>
-              <span>Top 5 Verlust-Linien</span>
+              <span data-i18n="topLosersTitle">Top 5 Loss-Making Lines</span>
             </div>
-            <span style="font-size: 0.78rem; color: var(--status-rose);">Höchstes Defizit</span>
+            <span style="font-size: 0.78rem; color: var(--status-rose);" data-i18n="topLosersSub">Highest Deficit</span>
           </div>
           <div class="rank-list" id="listTopLosers">
-            <div style="color: var(--text-dim); text-align: center; padding: 20px;">Warte auf Daten...</div>
+            <div style="color: var(--text-dim); text-align: center; padding: 20px;" data-i18n="waitingForData">Waiting for data...</div>
           </div>
         </div>
       </div>
@@ -398,13 +398,13 @@
       <div class="panel-box" style="margin-top: 10px;" id="panelOperativeWarnings">
         <div class="panel-header" style="flex-wrap: wrap; gap: 10px;">
           <div style="display: flex; align-items: center; gap: 8px;">
-            <button id="btnToggleWarningsPanel" onclick="window.dashboard.toggleWarningsPanel()" class="btn btn-sm btn-glass" style="padding: 4px 9px; font-size: 0.82rem; cursor: pointer; display: flex; align-items: center; gap: 4px;" title="Bereich einklappen / aufklappen">
+            <button id="btnToggleWarningsPanel" onclick="window.dashboard.toggleWarningsPanel()" class="btn btn-sm btn-glass" style="padding: 4px 9px; font-size: 0.82rem; cursor: pointer; display: flex; align-items: center; gap: 4px;" title="Collapse / expand section">
               <span id="iconWarningsPanelToggle">▼</span>
-              <span id="textWarningsPanelToggle" style="font-size: 0.72rem;">Einklappen</span>
+              <span id="textWarningsPanelToggle" style="font-size: 0.72rem;" data-i18n="btnCollapse">Collapse</span>
             </button>
             <div class="panel-title" style="color: var(--status-amber);">
               <span>⚠️</span>
-              <span>Operative Warnungen &amp; Engpässe</span>
+              <span data-i18n="operativeWarningsTitle">Operational Warnings &amp; Bottlenecks</span>
               <span class="tab-badge badge-danger" id="badgeProblemCount">0</span>
             </div>
           </div>
@@ -412,22 +412,22 @@
           <!-- Quick Filters: Cargo/Pax and Cities -->
           <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
             <div class="mode-toggle-group">
-              <button class="mode-toggle-btn active" id="btnWarnFilterAll" onclick="window.dashboard.setWarningTypeFilter('ALL')">Alle</button>
-              <button class="mode-toggle-btn" id="btnWarnFilterPax" onclick="window.dashboard.setWarningTypeFilter('PAX')">🚌 Passagiere</button>
-              <button class="mode-toggle-btn" id="btnWarnFilterCargo" onclick="window.dashboard.setWarningTypeFilter('CARGO')">🚚 Fracht</button>
+              <button class="mode-toggle-btn active" id="btnWarnFilterAll" onclick="window.dashboard.setWarningTypeFilter('ALL')" data-i18n="filterAllShort">All</button>
+              <button class="mode-toggle-btn" id="btnWarnFilterPax" onclick="window.dashboard.setWarningTypeFilter('PAX')" data-i18n="warnFilterPax">🚌 Passengers</button>
+              <button class="mode-toggle-btn" id="btnWarnFilterCargo" onclick="window.dashboard.setWarningTypeFilter('CARGO')" data-i18n="warnFilterCargo">🚚 Cargo</button>
             </div>
 
             <select id="warnCitySelect" onchange="window.dashboard.setWarningCityFilter(this.value)"
                     style="background: rgba(15, 23, 42, 0.8); border: 1px solid var(--border-glass); color: #fff; padding: 4px 10px; border-radius: var(--radius-md); font-size: 0.78rem; font-family: var(--font-display); outline: none; cursor: pointer;">
-              <option value="ALL">🏙️ Alle Städte</option>
+              <option value="ALL" data-i18n="allCitiesOption">🏙️ All Cities</option>
             </select>
           </div>
         </div>
 
         <div id="operativeWarningsBody">
           <div class="problem-grid" id="problemLinesContainer">
-            <div style="color: var(--text-dim); text-align: center; padding: 16px; grid-column: 1 / -1; font-size: 0.84rem;">
-              Alle Routen laufen planmäßig.
+            <div style="color: var(--text-dim); text-align: center; padding: 16px; grid-column: 1 / -1; font-size: 0.84rem;" data-i18n="allRoutesNominal">
+              All routes operating on schedule.
             </div>
           </div>
           <!-- Expand/Collapse Button Bar -->
@@ -439,18 +439,18 @@
       <div class="panel-box" style="margin-top: 10px;" id="warehouseMonitorSection">
         <div class="panel-header" style="flex-wrap: wrap; gap: 10px;">
           <div style="display: flex; align-items: center; gap: 8px;">
-            <button id="btnToggleWarehousePanel" onclick="window.dashboard.toggleWarehousePanel()" class="btn btn-sm btn-glass" style="padding: 4px 9px; font-size: 0.82rem; cursor: pointer; display: flex; align-items: center; gap: 4px;" title="Bereich einklappen / aufklappen">
+            <button id="btnToggleWarehousePanel" onclick="window.dashboard.toggleWarehousePanel()" class="btn btn-sm btn-glass" style="padding: 4px 9px; font-size: 0.82rem; cursor: pointer; display: flex; align-items: center; gap: 4px;" title="Collapse / expand section">
               <span id="iconWarehousePanelToggle">▼</span>
-              <span id="textWarehousePanelToggle" style="font-size: 0.72rem;">Einklappen</span>
+              <span id="textWarehousePanelToggle" style="font-size: 0.72rem;" data-i18n="btnCollapse">Collapse</span>
             </button>
             <div>
               <div class="panel-title" style="color: #38bdf8;">
                 <span>🏬</span>
-                <span>Warenhäuser &amp; Stationen Stau-Monitor</span>
+                <span data-i18n="warehouseMonitorTitle">Warehouses &amp; Stations Congestion Monitor</span>
                 <span class="tab-badge" id="badgeWarehouseCount" style="background: rgba(56, 189, 248, 0.2); color: #38bdf8;">0</span>
               </div>
-              <div style="font-size: 0.72rem; color: var(--text-dim); margin-top: 1px;">
-                Erkennt Überlastung (🔴 Zu klein) und Unterlastung (🟢 Zu groß / kaum Durchsatz)
+              <div style="font-size: 0.72rem; color: var(--text-dim); margin-top: 1px;" data-i18n="warehouseMonitorSub">
+                Detects congestion (🔴 Too small) and underutilization (🟢 Oversized / low throughput)
               </div>
             </div>
           </div>
@@ -459,13 +459,13 @@
           <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
             <div class="cyber-search" style="padding: 3px 8px;">
               <span style="font-size: 0.8rem;">🔍</span>
-              <input type="text" id="warehouseSearchInput" placeholder="Station / Stadt suchen..." oninput="window.dashboard.filterWarehouses()" style="font-size: 0.75rem;">
+              <input type="text" id="warehouseSearchInput" placeholder="Search station / city..." data-i18n-ph="warehouseSearchPh" oninput="window.dashboard.filterWarehouses()" style="font-size: 0.75rem;">
             </div>
             <div class="mode-toggle-group">
-              <button class="mode-toggle-btn active" id="btnWhFilterAll" onclick="window.dashboard.setWarehouseFilter('ALL')">Alle</button>
-              <button class="mode-toggle-btn" id="btnWhFilterSmall" onclick="window.dashboard.setWarehouseFilter('OVERFLOW')">🔴 Zu klein</button>
-              <button class="mode-toggle-btn" id="btnWhFilterLarge" onclick="window.dashboard.setWarehouseFilter('UNDERUTILIZED')">🟢 Zu groß</button>
-              <button class="mode-toggle-btn" id="btnWhFilterCargo" onclick="window.dashboard.setWarehouseFilter('CARGO')">📦 Nur Fracht</button>
+              <button class="mode-toggle-btn active" id="btnWhFilterAll" onclick="window.dashboard.setWarehouseFilter('ALL')" data-i18n="filterAllShort">All</button>
+              <button class="mode-toggle-btn" id="btnWhFilterSmall" onclick="window.dashboard.setWarehouseFilter('OVERFLOW')" data-i18n="whFilterSmall">🔴 Too Small</button>
+              <button class="mode-toggle-btn" id="btnWhFilterLarge" onclick="window.dashboard.setWarehouseFilter('UNDERUTILIZED')" data-i18n="whFilterLarge">🟢 Oversized</button>
+              <button class="mode-toggle-btn" id="btnWhFilterCargo" onclick="window.dashboard.setWarehouseFilter('CARGO')" data-i18n="whFilterCargo">📦 Cargo Only</button>
             </div>
           </div>
         </div>
@@ -475,17 +475,17 @@
             <table class="telemetry-table" id="warehouseTable" style="font-size: 0.82rem;">
               <thead style="position: sticky; top: 0; z-index: 5; background: #0c1222;">
                 <tr>
-                  <th style="min-width: 170px; padding: 6px 12px;">Station / Warenhaus</th>
-                  <th style="width: 100px; padding: 6px 12px;">Typ</th>
-                  <th style="width: 100px; text-align: right; padding: 6px 12px;">Live Wartend</th>
-                  <th style="width: 100px; text-align: right; padding: 6px 12px;">Ø 5m Wartend</th>
-                  <th style="width: 150px; text-align: center; padding: 6px 12px;">Dimensionierung / Status</th>
-                  <th style="min-width: 150px; padding: 6px 12px;">Bedienende Linien</th>
+                  <th style="min-width: 170px; padding: 6px 12px;" data-i18n="whThStation">Station / Warehouse</th>
+                  <th style="width: 100px; padding: 6px 12px;" data-i18n="whThType">Type</th>
+                  <th style="width: 100px; text-align: right; padding: 6px 12px;" data-i18n="whThLiveWait">Live Waiting</th>
+                  <th style="width: 100px; text-align: right; padding: 6px 12px;" data-i18n="whThAvgWait">Ø 5m Waiting</th>
+                  <th style="width: 150px; text-align: center; padding: 6px 12px;" data-i18n="whThStatus">Sizing / Status</th>
+                  <th style="min-width: 150px; padding: 6px 12px;" data-i18n="whThLines">Serving Lines</th>
                 </tr>
               </thead>
               <tbody id="warehouseTableBody">
                 <tr>
-                  <td colspan="6" style="text-align: center; padding: 20px; color: var(--text-dim);">Warte auf Stationsdaten...</td>
+                  <td colspan="6" style="text-align: center; padding: 20px; color: var(--text-dim);" data-i18n="whWaitingData">Waiting for station data...</td>
                 </tr>
               </tbody>
             </table>
@@ -497,23 +497,23 @@
       <div class="panel-box" style="margin-top: 10px; border-left: 4px solid var(--status-emerald);" id="panelFleetTransfers">
         <div class="panel-header">
           <div style="display: flex; align-items: center; gap: 8px;">
-            <button id="btnToggleTransfersPanel" onclick="window.dashboard.toggleTransfersPanel()" class="btn btn-sm btn-glass" style="padding: 4px 9px; font-size: 0.82rem; cursor: pointer; display: flex; align-items: center; gap: 4px;" title="Bereich einklappen / aufklappen">
+            <button id="btnToggleTransfersPanel" onclick="window.dashboard.toggleTransfersPanel()" class="btn btn-sm btn-glass" style="padding: 4px 9px; font-size: 0.82rem; cursor: pointer; display: flex; align-items: center; gap: 4px;" title="Collapse / expand section">
               <span id="iconTransfersPanelToggle">▼</span>
-              <span id="textTransfersPanelToggle" style="font-size: 0.72rem;">Einklappen</span>
+              <span id="textTransfersPanelToggle" style="font-size: 0.72rem;" data-i18n="btnCollapse">Collapse</span>
             </button>
             <div class="panel-title">
               <span>💡</span>
-              <span>Smarte Fahrzeug-Verschiebungen ($0 Investition)</span>
+              <span data-i18n="smartTransfersTitle">Smart Vehicle Transfers ($0 Investment)</span>
             </div>
           </div>
-          <span style="font-size: 0.78rem; color: var(--status-emerald); font-weight: 700;">Effizienz-Optimierer</span>
+          <span style="font-size: 0.78rem; color: var(--status-emerald); font-weight: 700;" data-i18n="smartTransfersBadge">Efficiency Optimizer</span>
         </div>
         <div id="transfersPanelBody">
-          <div style="font-size: 0.74rem; color: var(--text-muted); margin-bottom: 8px;">
-            Erkennt Überkapazitäten auf schwachen Linien (&lt;20% Auslastung) und schlägt gezielte Verschiebungen auf überfüllte Linien mit Stau vor.
+          <div style="font-size: 0.74rem; color: var(--text-muted); margin-bottom: 8px;" data-i18n="smartTransfersSub">
+            Detects excess capacity on underutilized lines (&lt;20% load) and recommends targeted vehicle transfers to congested routes.
           </div>
           <div id="transferSuggestionsContainer" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 10px;">
-            <div style="color: var(--text-dim); padding: 12px; font-size: 0.82rem;">Prüfe Fahrzeugverschiebungen...</div>
+            <div style="color: var(--text-dim); padding: 12px; font-size: 0.82rem;" data-i18n="smartTransfersChecking">Checking vehicle transfers...</div>
           </div>
           <!-- Expand/Collapse Button Bar -->
           <div id="transfersExpandBar" style="text-align: center; padding: 8px 0 2px 0; display: none;"></div>
@@ -576,31 +576,31 @@
           <!-- Display Mode Toggle (Ø Jahr / Ø Monat / Ø Tag / Live / Gesamt) -->
           <div class="mode-toggle-group">
             <button class="mode-toggle-btn active" id="btnTableModeYear" onclick="window.dashboard.setTableMode('year')">
-              <span>👑 Ø Jahr</span>
+              <span data-i18n="viewYear">👑 Ø Year</span>
             </button>
             <button class="mode-toggle-btn" id="btnTableModeMonth" onclick="window.dashboard.setTableMode('month')">
-              <span>🗓️ Ø Monat</span>
+              <span data-i18n="viewMonth">🗓️ Ø Month</span>
             </button>
             <button class="mode-toggle-btn" id="btnTableModeDay" onclick="window.dashboard.setTableMode('day')">
-              <span>☀️ Ø Tag</span>
+              <span data-i18n="viewDay">☀️ Ø Day</span>
             </button>
             <button class="mode-toggle-btn" id="btnTableModeLive" onclick="window.dashboard.setTableMode('live')">
               <span data-i18n="viewLive">⚡ Live</span>
             </button>
             <button class="mode-toggle-btn" id="btnTableModeSession" onclick="window.dashboard.setTableMode('session')">
-              <span data-i18n="viewSession">🌐 Gesamt</span>
+              <span data-i18n="viewSession">🌐 Session</span>
             </button>
           </div>
         </div>
 
         <!-- Carrier Quick Filters -->
         <div style="padding: 10px 18px; display: flex; gap: 8px; flex-wrap: wrap; background: rgba(15, 23, 42, 0.4); border-bottom: 1px solid var(--border-subtle);">
-          <button class="cat-pill active" data-cat="ALL" onclick="window.dashboard.setTableCategory('ALL')">🌐 All Carriers</button>
-          <button class="cat-pill" data-cat="ROAD_CARGO" onclick="window.dashboard.setTableCategory('ROAD_CARGO')">🚚 Road Cargo</button>
-          <button class="cat-pill" data-cat="ROAD_PERSON" onclick="window.dashboard.setTableCategory('ROAD_PERSON')">🚌 Passenger / Transit</button>
-          <button class="cat-pill" data-cat="RAIL" onclick="window.dashboard.setTableCategory('RAIL')">🚆 Railway</button>
-          <button class="cat-pill" data-cat="WATER" onclick="window.dashboard.setTableCategory('WATER')">🚢 Maritime / Ships</button>
-          <button class="cat-pill" data-cat="AIR" onclick="window.dashboard.setTableCategory('AIR')">✈️ Aviation</button>
+          <button class="cat-pill active" data-cat="ALL" onclick="window.dashboard.setTableCategory('ALL')" data-i18n="catAll">🌐 All Carriers</button>
+          <button class="cat-pill" data-cat="ROAD_CARGO" onclick="window.dashboard.setTableCategory('ROAD_CARGO')" data-i18n="catRoadCargo">🚚 Road Cargo</button>
+          <button class="cat-pill" data-cat="ROAD_PERSON" onclick="window.dashboard.setTableCategory('ROAD_PERSON')" data-i18n="catRoadPax">🚌 Passenger / Transit</button>
+          <button class="cat-pill" data-cat="RAIL" onclick="window.dashboard.setTableCategory('RAIL')" data-i18n="catRail">🚆 Railway</button>
+          <button class="cat-pill" data-cat="WATER" onclick="window.dashboard.setTableCategory('WATER')" data-i18n="catWater">🚢 Maritime / Ships</button>
+          <button class="cat-pill" data-cat="AIR" onclick="window.dashboard.setTableCategory('AIR')" data-i18n="catAir">✈️ Aviation</button>
         </div>
 
         <!-- Full Matrix Table with In-Table Sparkline Graphs -->
@@ -716,14 +716,14 @@
             💰
           </div>
           <div>
-            <div style="font-weight: 800; font-size: 1.02rem; color: #fff;">Savegame-Editor für Kontostand (Bargeld) &amp; Bank-Kredite (.sav)</div>
-            <div style="font-size: 0.8rem; color: var(--text-muted);">
-              Gib dir direkt Geld aufs Firmenkonto, passe aktive Kredite (Kreditsumme, Laufzeit in Monaten/Jahren, Zinssatz %) an oder füge neue Kredite ins Savegame ein.
+            <div style="font-weight: 800; font-size: 1.02rem; color: #fff;" data-i18n="finSgeBannerTitle">Savegame Editor for Cash Balance &amp; Bank Loans (.sav)</div>
+            <div style="font-size: 0.8rem; color: var(--text-muted);" data-i18n="finSgeBannerSub">
+              Add cash directly to your company account, customize active loans (principal, duration in months/years, interest rate %) or insert new loans into your savegame.
             </div>
           </div>
         </div>
         <button class="btn btn-primary" style="background: linear-gradient(135deg, #10b981, #059669); border: none; font-weight: 800; padding: 10px 18px;" onclick="window.dashboard.switchTab('tab-savegame-editor')">
-          <span>💰 Savegame-Editor öffnen</span>
+          <span data-i18n="finSgeBannerBtn">💰 Open Savegame Editor</span>
         </button>
       </div>
 
@@ -733,13 +733,13 @@
           <div>
             <div class="panel-title">
               <span>📊</span>
-              <span>Ingame-Zeithorizonte & Perioden-Durchschnitte</span>
+              <span data-i18n="finHorizonsTitle">In-Game Time Horizons &amp; Period Averages</span>
             </div>
-            <div style="font-size: 0.78rem; color: var(--text-muted);">
-              Vergleicht das echte Betriebswachstum über verschiedene Ingame-Zeiträume (Tage, Monate, Jahre) bereinigt um Kredite.
+            <div style="font-size: 0.78rem; color: var(--text-muted);" data-i18n="finHorizonsSub">
+              Compares true operational growth across different in-game periods (days, months, years) adjusted for loan transactions.
             </div>
           </div>
-          <span class="badge" style="background: rgba(56, 189, 248, 0.15); color: #38bdf8;">Kreditbereinigt</span>
+          <span class="badge" style="background: rgba(56, 189, 248, 0.15); color: #38bdf8;" data-i18n="finHorizonsBadge">Loan-Adjusted</span>
         </div>
         <div class="horizon-grid" id="financeHorizonGrid">
           <!-- Dynamically populated by JS: Gesamt, 1 Jahr, 1 Monat, 7 Tage, Live -->
@@ -752,12 +752,12 @@
           <div>
             <div class="panel-title">
               <span>📈</span>
-              <span>Treasury Balance History & Burn Trend</span>
+              <span data-i18n="finTreasuryChartTitle">Treasury Balance History &amp; Burn Trend</span>
             </div>
-            <div style="font-size: 0.78rem; color: var(--text-muted);">Real-time historical curve of player bank balance and slope projection</div>
+            <div style="font-size: 0.78rem; color: var(--text-muted);" data-i18n="finTreasuryChartSub">Real-time historical curve of player bank balance and slope projection</div>
           </div>
           <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
-            <span id="treasuryHistoryStatusPill" style="font-family: var(--font-mono); font-size: 0.74rem; color: var(--accent-cyan); background: rgba(6, 182, 212, 0.1); border: 1px solid rgba(6, 182, 212, 0.25); padding: 3px 8px; border-radius: 4px;">
+            <span id="treasuryHistoryStatusPill" style="font-family: var(--font-mono); font-size: 0.74rem; color: var(--accent-cyan); background: rgba(6, 182, 212, 0.1); border: 1px solid rgba(6, 182, 212, 0.25); padding: 3px 8px; border-radius: 4px;" data-i18n="finAutoSavedPill">
               💾 Auto-saved to disk
             </span>
             <div class="mode-toggle-group">
@@ -778,22 +778,22 @@
         <div class="panel-header">
           <div class="panel-title">
             <span>💡</span>
-            <span>Finanz-Architektur: Operativer Netto-Saldo vs. Reale Kontostand-Änderung</span>
+            <span data-i18n="finArchTitle">Financial Architecture: Operating Net Balance vs. Real Bank Balance Change</span>
           </div>
-          <span class="badge" style="background: rgba(6, 182, 212, 0.2); color: var(--accent-cyan); border: 1px solid rgba(6, 182, 212, 0.35);">Abrechnungs-Transparenz</span>
+          <span class="badge" style="background: rgba(6, 182, 212, 0.2); color: var(--accent-cyan); border: 1px solid rgba(6, 182, 212, 0.35);" data-i18n="finArchBadge">Accounting Transparency</span>
         </div>
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; margin-top: 10px;">
           <div style="background: rgba(0,0,0,0.3); padding: 14px 18px; border-radius: var(--radius-md); border: 1px solid rgba(255,255,255,0.06);">
             <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
               <span style="font-size: 1.3rem;">💰</span>
-              <strong style="color: var(--status-emerald); font-size: 0.96rem;">Operativer Netto-Saldo / Min</strong>
+              <strong style="color: var(--status-emerald); font-size: 0.96rem;" data-i18n="finArchLeftTitle">Operating Net Balance / Min</strong>
             </div>
             <div style="font-size: 0.82rem; color: #cbd5e1; line-height: 1.55;">
-              Berechnet sich <strong>ausschließlich aus dem laufenden Fahrbetrieb</strong>:<br>
-              <span style="font-family: var(--font-mono); color: var(--accent-cyan);">+ Einnahmen (Tickets & Frachtauszahlungen)</span><br>
-              <span style="font-family: var(--font-mono); color: var(--status-rose);">- Laufende Fahrzeug-Betriebskosten (Opex)</span><br>
-              <div style="margin-top: 8px; font-size: 0.78rem; color: var(--text-dim); border-top: 1px solid rgba(255,255,255,0.05); padding-top: 6px;">
-                👉 <em>Zeigt rein das operative Ergebnis deiner Strecken, unbeeinflusst von Baukosten oder Krediten.</em>
+              <span data-i18n="finArchLeftDesc">Calculated <strong>exclusively from active transport operations</strong>:</span><br>
+              <span style="font-family: var(--font-mono); color: var(--accent-cyan);" data-i18n="finArchLeftPlus">+ Revenue (Tickets &amp; Cargo Payouts)</span><br>
+              <span style="font-family: var(--font-mono); color: var(--status-rose);" data-i18n="finArchLeftMinus">- Ongoing Vehicle Operating Costs (Opex)</span><br>
+              <div style="margin-top: 8px; font-size: 0.78rem; color: var(--text-dim); border-top: 1px solid rgba(255,255,255,0.05); padding-top: 6px;" data-i18n="finArchLeftFoot">
+                👉 <em>Shows the pure operational result of your routes, unaffected by construction costs or loans.</em>
               </div>
             </div>
           </div>
@@ -801,16 +801,15 @@
           <div style="background: rgba(0,0,0,0.3); padding: 14px 18px; border-radius: var(--radius-md); border: 1px solid rgba(255,255,255,0.06);">
             <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
               <span style="font-size: 1.3rem;">🏦</span>
-              <strong style="color: #38bdf8; font-size: 0.96rem;">Reale Kontostand-Änderung / Min (Liquiditäts-Rate)</strong>
+              <strong style="color: #38bdf8; font-size: 0.96rem;" data-i18n="finArchRightTitle">Real Bank Balance Change / Min (Liquidity Rate)</strong>
             </div>
             <div style="font-size: 0.82rem; color: #cbd5e1; line-height: 1.55;">
-              Berechnet sich aus der <strong>echten Veränderung deines Bankguthabens</strong>.<br>
-              Hier fließen neben den Ticket-Erlösen zusätzlich ein:<br>
-              <span style="font-family: var(--font-mono); color: #fbbf24;">• Fahrzeugkäufe & -verkäufe im Depot</span><br>
-              <span style="font-family: var(--font-mono); color: #fbbf24;">• Infrastruktur-, Gleis- & Haltestellenbau</span><br>
-              <span style="font-family: var(--font-mono); color: #fbbf24;">• Kreditzinsen (1.5% p.a. monatlich) & Tilgungen</span><br>
-              <div style="margin-top: 8px; font-size: 0.78rem; color: var(--text-dim); border-top: 1px solid rgba(255,255,255,0.05); padding-top: 6px;">
-                👉 <em>Zeigt, wie viel Geld tatsächlich auf deinem Firmenkonto zunimmt oder abfließt.</em>
+              <span data-i18n="finArchRightDesc">Calculated from the <strong>actual change of your bank balance</strong>.<br>In addition to ticket revenue, this also includes:</span><br>
+              <span style="font-family: var(--font-mono); color: #fbbf24;" data-i18n="finArchRightB1">• Vehicle purchases &amp; sales in depots</span><br>
+              <span style="font-family: var(--font-mono); color: #fbbf24;" data-i18n="finArchRightB2">• Infrastructure, track &amp; station construction</span><br>
+              <span style="font-family: var(--font-mono); color: #fbbf24;" data-i18n="finArchRightB3">• Loan interest (1.5% p.a. monthly) &amp; repayments</span><br>
+              <div style="margin-top: 8px; font-size: 0.78rem; color: var(--text-dim); border-top: 1px solid rgba(255,255,255,0.05); padding-top: 6px;" data-i18n="finArchRightFoot">
+                👉 <em>Shows how much cash is actually flowing into or out of your company account.</em>
               </div>
             </div>
           </div>
@@ -822,12 +821,12 @@
         <div class="panel-header">
           <div class="panel-title">
             <span>🩺</span>
-            <span data-i18n="advisoriesTitle">AI Financial Optimization & Immediate Fixes</span>
+            <span data-i18n="advisoriesTitle">AI Financial Optimization &amp; Immediate Fixes</span>
           </div>
-          <span style="font-size: 0.78rem; color: var(--accent-cyan);">Automated Accounting Intelligence</span>
+          <span style="font-size: 0.78rem; color: var(--accent-cyan);" data-i18n="advisoriesBadge">Automated Accounting Intelligence</span>
         </div>
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px;" id="financialAdvisoryContainer">
-          <div style="color: var(--text-dim); padding: 20px;">Analyzing financial structure...</div>
+          <div style="color: var(--text-dim); padding: 20px;" data-i18n="analyzingFinStructure">Analyzing financial structure...</div>
         </div>
       </div>
 
@@ -837,35 +836,35 @@
           <div>
             <div class="panel-title">
               <span>📊</span>
-              <span>Jahresverlauf · Finanzen</span>
+              <span data-i18n="fhTitle">Yearly History · Finances</span>
             </div>
-            <div style="font-size: 0.78rem; color: var(--text-muted);">Einnahmen, Ausgaben, Kontostand &amp; Schulden pro Spieljahr – direkt aus dem Firmenjournal</div>
+            <div style="font-size: 0.78rem; color: var(--text-muted);" data-i18n="fhSubtitle">Revenue, Expenses, Balance &amp; Debt per game year – directly from the company journal</div>
           </div>
           <div class="fh-span-control">
-            <label for="financeHistorySpan">Zeitraum</label>
+            <label for="financeHistorySpan" data-i18n="fhSpanLabel">Time Span</label>
             <input type="range" id="financeHistorySpan" min="3" max="45" value="45" step="1"
               oninput="window.FinanceHistory && window.FinanceHistory.setSpan(this.value)">
             <span id="financeHistorySpanLabel">–</span>
           </div>
         </div>
-        <div id="financeHistoryEmpty" class="fh-empty" style="display: none;">
-          Noch keine Jahresdaten vom Spiel empfangen – Mod neu installieren (<code>install_mod.bat</code>) und Spielstand neu laden.
+        <div id="financeHistoryEmpty" class="fh-empty" style="display: none;" data-i18n="fhEmptyMsg">
+          No yearly journal data received from the game yet – reinstall the mod (<code>install_mod.bat</code>) and reload your savegame.
         </div>
         <div class="fh-grid" id="financeHistoryGrid">
           <div class="fh-card">
-            <div class="fh-card-title">Einnahmen &amp; Ausgaben</div>
+            <div class="fh-card-title" data-i18n="fhCardRevExp">Revenue &amp; Expenses</div>
             <div class="fh-canvas"><canvas id="chartFinRevExp"></canvas></div>
           </div>
           <div class="fh-card">
-            <div class="fh-card-title">Kontostand</div>
+            <div class="fh-card-title" data-i18n="fhCardBalance">Bank Balance</div>
             <div class="fh-canvas"><canvas id="chartFinBalance"></canvas></div>
           </div>
           <div class="fh-card">
-            <div class="fh-card-title">Schulden &amp; Liquidität</div>
+            <div class="fh-card-title" data-i18n="fhCardDebt">Debt &amp; Liquidity</div>
             <div class="fh-canvas"><canvas id="chartFinDebt"></canvas></div>
           </div>
           <div class="fh-card">
-            <div class="fh-card-title">Ergebnis nach Verkehrsträger</div>
+            <div class="fh-card-title" data-i18n="fhCardCarrier">Result by Carrier</div>
             <div class="fh-canvas"><canvas id="chartFinCarrier"></canvas></div>
           </div>
         </div>
@@ -884,9 +883,9 @@
             </div>
           </div>
           <div class="mode-toggle-group">
-            <button class="mode-toggle-btn active" onclick="window.FinanceHistory.setTableSpan(4, this)">4 J.</button>
-            <button class="mode-toggle-btn" onclick="window.FinanceHistory.setTableSpan(8, this)">8 J.</button>
-            <button class="mode-toggle-btn" onclick="window.FinanceHistory.setTableSpan(999, this)">Alle</button>
+            <button class="mode-toggle-btn active" onclick="window.FinanceHistory.setTableSpan(4, this)" data-i18n="fhBtn4Y">4 Yrs</button>
+            <button class="mode-toggle-btn" onclick="window.FinanceHistory.setTableSpan(8, this)" data-i18n="fhBtn8Y">8 Yrs</button>
+            <button class="mode-toggle-btn" onclick="window.FinanceHistory.setTableSpan(999, this)" data-i18n="filterAllShort">All</button>
           </div>
         </div>
 
@@ -926,24 +925,24 @@
           <div>
             <div style="display: flex; align-items: center; gap: 10px;">
               <span style="font-size: 1.4rem;">📈</span>
-              <h2 style="font-size: 1.2rem; font-weight: 700; color: #fff; margin: 0;" data-i18n="wallAnalyticsTitle">Linien- & Netzwerk-Analytics</h2>
-              <span id="badgeWallYearsCount" class="tab-badge" style="background: rgba(16, 185, 129, 0.2); color: var(--status-emerald); font-weight: 700;">Alle In-Game Jahre (Unbegrenzt)</span>
+              <h2 style="font-size: 1.2rem; font-weight: 700; color: #fff; margin: 0;" data-i18n="wallAnalyticsTitle">Line &amp; Network Analytics</h2>
+              <span id="badgeWallYearsCount" class="tab-badge" style="background: rgba(16, 185, 129, 0.2); color: var(--status-emerald); font-weight: 700;">All In-Game Years (Unlimited)</span>
             </div>
             <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 3px;" data-i18n="wallAnalyticsSubtitle">
-              Verlauf von Profit, Auslastung, Volumen & Rückstau über alle In-Game Jahre, Monate & Ticks für alle Träger (Land, Wasser, Luft)
+              Profit, utilization, volume &amp; backlog history across all in-game years, months &amp; ticks for all carriers (Land, Water, Air)
             </div>
           </div>
 
           <!-- Quick Line Focus Selector & Details Button -->
           <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
             <div style="display: flex; align-items: center; gap: 6px;">
-              <span style="font-size: 0.82rem; color: var(--accent-cyan); font-weight: 600;">🔍 Linien-Fokus:</span>
+              <span style="font-size: 0.82rem; color: var(--accent-cyan); font-weight: 600;" data-i18n="wallLineFocusLabel">🔍 Line Focus:</span>
               <select id="wallLineFocusSelect" style="background: rgba(15, 23, 42, 0.85); border: 1px solid var(--border-glass); border-radius: var(--radius-md); padding: 7px 12px; color: #fff; font-size: 0.82rem; max-width: 260px;" onchange="window.dashboard.setWallLineFocus(this.value)">
-                <option value="ALL" selected>🌟 Alle Linien (Gesamtnetzwerk)</option>
+                <option value="ALL" selected data-i18n="wallAllLinesOption">🌟 All Lines (Entire Network)</option>
               </select>
             </div>
-            <button class="route-chart-pill" id="btnOpenFocusedLine" onclick="window.dashboard.openSelectedWallLineDetails()" style="color: var(--accent-cyan); border-color: rgba(6,182,212,0.4); display: none;">
-              🔬 Im Detail-Inspektor öffnen
+            <button class="route-chart-pill" id="btnOpenFocusedLine" onclick="window.dashboard.openSelectedWallLineDetails()" style="color: var(--accent-cyan); border-color: rgba(6,182,212,0.4); display: none;" data-i18n="wallOpenInspectorBtn">
+              🔬 Open in Detail Inspector
             </button>
           </div>
         </div>
@@ -952,34 +951,34 @@
         <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; padding-top: 14px; border-top: 1px solid rgba(148, 163, 184, 0.1);">
           <!-- 1. Carrier Filter (Träger) -->
           <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-            <span style="font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); font-weight: 700;">Träger:</span>
+            <span style="font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); font-weight: 700;" data-i18n="wallCarrierLabel">Carrier:</span>
             <div class="horizon-pills" style="margin: 0;">
-              <button class="horizon-pill active" id="btnWallCarrierAll" onclick="window.dashboard.setWallCarrierFilter('ALL')">🌐 Alle Träger</button>
-              <button class="horizon-pill" id="btnWallCarrierRoad" onclick="window.dashboard.setWallCarrierFilter('ROAD')">🚚 Straße (Lkw & Bus)</button>
-              <button class="horizon-pill" id="btnWallCarrierRail" onclick="window.dashboard.setWallCarrierFilter('RAIL')">🚂 Schiene (Züge)</button>
-              <button class="horizon-pill" id="btnWallCarrierWater" onclick="window.dashboard.setWallCarrierFilter('WATER')">🚢 Wasser (Schiffe)</button>
-              <button class="horizon-pill" id="btnWallCarrierAir" onclick="window.dashboard.setWallCarrierFilter('AIR')">✈️ Luft (Flugzeuge)</button>
+              <button class="horizon-pill active" id="btnWallCarrierAll" onclick="window.dashboard.setWallCarrierFilter('ALL')" data-i18n="wallCarrierAll">🌐 All Carriers</button>
+              <button class="horizon-pill" id="btnWallCarrierRoad" onclick="window.dashboard.setWallCarrierFilter('ROAD')" data-i18n="wallCarrierRoad">🚚 Road (Truck &amp; Bus)</button>
+              <button class="horizon-pill" id="btnWallCarrierRail" onclick="window.dashboard.setWallCarrierFilter('RAIL')" data-i18n="wallCarrierRail">🚂 Rail (Trains)</button>
+              <button class="horizon-pill" id="btnWallCarrierWater" onclick="window.dashboard.setWallCarrierFilter('WATER')" data-i18n="wallCarrierWater">🚢 Water (Ships)</button>
+              <button class="horizon-pill" id="btnWallCarrierAir" onclick="window.dashboard.setWallCarrierFilter('AIR')" data-i18n="wallCarrierAir">✈️ Air (Aircraft)</button>
             </div>
           </div>
 
           <!-- 2. Time Horizon (Zeithorizont: Jahr, Monat, Live) -->
           <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-            <span style="font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); font-weight: 700;">Zeithorizont:</span>
+            <span style="font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); font-weight: 700;" data-i18n="wallHorizonLabel">Time Horizon:</span>
             <div class="horizon-pills" style="margin: 0;">
-              <button class="horizon-pill active" id="btnWallHorizonYear" onclick="window.dashboard.setWallHorizonMode('year')">📅 In-Game Jahre</button>
-              <button class="horizon-pill" id="btnWallHorizonMonth" onclick="window.dashboard.setWallHorizonMode('month')">🗓️ In-Game Monate</button>
-              <button class="horizon-pill" id="btnWallHorizonLive" onclick="window.dashboard.setWallHorizonMode('live')">⚡ Live-Verlauf (Ticks)</button>
+              <button class="horizon-pill active" id="btnWallHorizonYear" onclick="window.dashboard.setWallHorizonMode('year')" data-i18n="wallHorizonYear">📅 In-Game Years</button>
+              <button class="horizon-pill" id="btnWallHorizonMonth" onclick="window.dashboard.setWallHorizonMode('month')" data-i18n="wallHorizonMonth">🗓️ In-Game Months</button>
+              <button class="horizon-pill" id="btnWallHorizonLive" onclick="window.dashboard.setWallHorizonMode('live')" data-i18n="wallHorizonLive">⚡ Live History (Ticks)</button>
             </div>
           </div>
 
           <!-- 3. Span / Range Selector -->
           <div style="display: flex; align-items: center; gap: 8px;" id="wallSpanContainer">
-            <span style="font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); font-weight: 700;">Spanne:</span>
+            <span style="font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); font-weight: 700;" data-i18n="wallSpanLabel">Span:</span>
             <div class="horizon-pills" style="margin: 0;" id="wallSpanPills">
-              <button class="horizon-pill" id="btnWallSpan10" onclick="window.dashboard.setWallSpan('10')">10 J</button>
-              <button class="horizon-pill" id="btnWallSpan25" onclick="window.dashboard.setWallSpan('25')">25 J</button>
-              <button class="horizon-pill" id="btnWallSpan50" onclick="window.dashboard.setWallSpan('50')">50 J</button>
-              <button class="horizon-pill active" id="btnWallSpanAll" onclick="window.dashboard.setWallSpan('all')">Alle Jahre (Unbegrenzt)</button>
+              <button class="horizon-pill" id="btnWallSpan10" onclick="window.dashboard.setWallSpan('10')" data-i18n="wallSpan10">10 Y</button>
+              <button class="horizon-pill" id="btnWallSpan25" onclick="window.dashboard.setWallSpan('25')" data-i18n="wallSpan25">25 Y</button>
+              <button class="horizon-pill" id="btnWallSpan50" onclick="window.dashboard.setWallSpan('50')" data-i18n="wallSpan50">50 Y</button>
+              <button class="horizon-pill active" id="btnWallSpanAll" onclick="window.dashboard.setWallSpan('all')" data-i18n="wallSpanAll">All Years (Unlimited)</button>
             </div>
           </div>
         </div>
@@ -988,24 +987,24 @@
       <!-- Live KPI Summary Bar for Selected Carrier & Horizon -->
       <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 20px;">
         <div class="panel-box" style="padding: 14px 18px; border-left: 3px solid #38bdf8;">
-          <div style="font-size: 0.76rem; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.05em; font-weight: 700;">Gewinn / Cashflow</div>
+          <div style="font-size: 0.76rem; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.05em; font-weight: 700;" data-i18n="wallKpiProfitTitle">Profit / Cashflow</div>
           <div style="font-size: 1.4rem; font-weight: 800; color: #fff; margin-top: 4px; font-family: var(--font-mono);" id="kpiWallProfit">--</div>
-          <div style="font-size: 0.74rem; color: var(--status-emerald); margin-top: 2px;" id="kpiWallProfitSub">Aktueller Träger-Saldo</div>
+          <div style="font-size: 0.74rem; color: var(--status-emerald); margin-top: 2px;" id="kpiWallProfitSub" data-i18n="wallKpiProfitSub">Current Carrier Balance</div>
         </div>
         <div class="panel-box" style="padding: 14px 18px; border-left: 3px solid #10b981;">
-          <div style="font-size: 0.76rem; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.05em; font-weight: 700;">Flotten-Auslastung</div>
+          <div style="font-size: 0.76rem; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.05em; font-weight: 700;" data-i18n="wallKpiUtilTitle">Fleet Utilization</div>
           <div style="font-size: 1.4rem; font-weight: 800; color: #10b981; margin-top: 4px; font-family: var(--font-mono);" id="kpiWallUtil">--%</div>
-          <div style="font-size: 0.74rem; color: var(--text-muted); margin-top: 2px;" id="kpiWallUtilSub">Durchschnitt über Zeitraum</div>
+          <div style="font-size: 0.74rem; color: var(--text-muted); margin-top: 2px;" id="kpiWallUtilSub" data-i18n="wallKpiUtilSub">Average over period</div>
         </div>
         <div class="panel-box" style="padding: 14px 18px; border-left: 3px solid #06b6d4;">
-          <div style="font-size: 0.76rem; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.05em; font-weight: 700;">Transportvolumen</div>
+          <div style="font-size: 0.76rem; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.05em; font-weight: 700;" data-i18n="wallKpiVolTitle">Transport Volume</div>
           <div style="font-size: 1.4rem; font-weight: 800; color: #06b6d4; margin-top: 4px; font-family: var(--font-mono);" id="kpiWallVolume">--</div>
-          <div style="font-size: 0.74rem; color: var(--text-muted); margin-top: 2px;" id="kpiWallVolumeSub">Beförderte Fracht & Pax</div>
+          <div style="font-size: 0.74rem; color: var(--text-muted); margin-top: 2px;" id="kpiWallVolumeSub" data-i18n="wallKpiVolSub">Carried Cargo &amp; Pax</div>
         </div>
         <div class="panel-box" style="padding: 14px 18px; border-left: 3px solid #f59e0b;">
-          <div style="font-size: 0.76rem; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.05em; font-weight: 700;">Warteschlangen / Stau</div>
+          <div style="font-size: 0.76rem; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.05em; font-weight: 700;" data-i18n="wallKpiWaitTitle">Queues / Backlog</div>
           <div style="font-size: 1.4rem; font-weight: 800; color: #f59e0b; margin-top: 4px; font-family: var(--font-mono);" id="kpiWallWaiting">--</div>
-          <div style="font-size: 0.74rem; color: var(--text-muted); margin-top: 2px;" id="kpiWallWaitingSub">Wartende Einheiten an Stationen</div>
+          <div style="font-size: 0.74rem; color: var(--text-muted); margin-top: 2px;" id="kpiWallWaitingSub" data-i18n="wallKpiWaitSub">Waiting units at stations</div>
         </div>
       </div>
 
@@ -1014,8 +1013,8 @@
         <!-- 1. Profit / Cashflow über Zeit -->
         <div class="chart-card-wall">
           <div class="panel-header" style="margin-bottom: 8px;">
-            <div class="panel-title" style="color: #38bdf8;"><span>💰</span> <span id="titleChartWallProfit">Profit aller Linien über Zeit</span></div>
-            <span style="font-size: 0.75rem; color: var(--text-muted);" id="subChartWallProfit">Land, Wasser, Luft & Gesamt</span>
+            <div class="panel-title" style="color: #38bdf8;"><span>💰</span> <span id="titleChartWallProfit" data-i18n="wallChart1Title">Profit of All Lines Over Time</span></div>
+            <span style="font-size: 0.75rem; color: var(--text-muted);" id="subChartWallProfit" data-i18n="wallChart1Sub">Land, Water, Air &amp; Total</span>
           </div>
           <div class="chart-canvas-wrapper"><canvas id="chartWallProfit"></canvas></div>
         </div>
@@ -1023,8 +1022,8 @@
         <!-- 2. Flotten-Auslastung (%) über Zeit -->
         <div class="chart-card-wall">
           <div class="panel-header" style="margin-bottom: 8px;">
-            <div class="panel-title" style="color: #10b981;"><span>📊</span> <span id="titleChartWallUtil">Flotten-Auslastung (%) über Zeit</span></div>
-            <span style="font-size: 0.75rem; color: var(--text-muted);" id="subChartWallUtil">Effizienz nach Trägern</span>
+            <div class="panel-title" style="color: #10b981;"><span>📊</span> <span id="titleChartWallUtil" data-i18n="wallChart2Title">Fleet Utilization (%) Over Time</span></div>
+            <span style="font-size: 0.75rem; color: var(--text-muted);" id="subChartWallUtil" data-i18n="wallChart2Sub">Efficiency by Carrier</span>
           </div>
           <div class="chart-canvas-wrapper"><canvas id="chartWallUtil"></canvas></div>
         </div>
@@ -1032,8 +1031,8 @@
         <!-- 3. Transportvolumen & Netzkapazität -->
         <div class="chart-card-wall">
           <div class="panel-header" style="margin-bottom: 8px;">
-            <div class="panel-title" style="color: #06b6d4;"><span>📦</span> <span id="titleChartWallVolume">Transportvolumen vs. Kapazität</span></div>
-            <span style="font-size: 0.75rem; color: var(--text-muted);" id="subChartWallVolume">Beförderte Fracht & Passagiere</span>
+            <div class="panel-title" style="color: #06b6d4;"><span>📦</span> <span id="titleChartWallVolume" data-i18n="wallChart3Title">Transport Volume vs. Capacity</span></div>
+            <span style="font-size: 0.75rem; color: var(--text-muted);" id="subChartWallVolume" data-i18n="wallChart3Sub">Carried Cargo &amp; Passengers</span>
           </div>
           <div class="chart-canvas-wrapper"><canvas id="chartWallVolume"></canvas></div>
         </div>
@@ -1041,8 +1040,8 @@
         <!-- 4. Wartende Fracht & Passagiere (Rückstau) -->
         <div class="chart-card-wall">
           <div class="panel-header" style="margin-bottom: 8px;">
-            <div class="panel-title" style="color: #f59e0b;"><span>👥</span> <span id="titleChartWallWaiting">Wartende Fracht & Passagiere</span></div>
-            <span style="font-size: 0.75rem; color: var(--text-muted);" id="subChartWallWaiting">Rückstau & Überlastungswellen</span>
+            <div class="panel-title" style="color: #f59e0b;"><span>👥</span> <span id="titleChartWallWaiting" data-i18n="wallChart4Title">Waiting Cargo &amp; Passengers</span></div>
+            <span style="font-size: 0.75rem; color: var(--text-muted);" id="subChartWallWaiting" data-i18n="wallChart4Sub">Backlog &amp; Congestion Waves</span>
           </div>
           <div class="chart-canvas-wrapper"><canvas id="chartWallWaiting"></canvas></div>
         </div>
@@ -1050,8 +1049,8 @@
         <!-- 5. Reisegeschwindigkeit (km/h) -->
         <div class="chart-card-wall">
           <div class="panel-header" style="margin-bottom: 8px;">
-            <div class="panel-title" style="color: #a855f7;"><span>⚡</span> <span id="titleChartWallSpeed">Durchschnitts-Geschwindigkeit (km/h)</span></div>
-            <span style="font-size: 0.75rem; color: var(--text-muted);" id="subChartWallSpeed">Verkehrsfluss & Stauüberwachung</span>
+            <div class="panel-title" style="color: #a855f7;"><span>⚡</span> <span id="titleChartWallSpeed" data-i18n="wallChart5Title">Average Speed (km/h)</span></div>
+            <span style="font-size: 0.75rem; color: var(--text-muted);" id="subChartWallSpeed" data-i18n="wallChart5Sub">Traffic Flow &amp; Congestion Monitor</span>
           </div>
           <div class="chart-canvas-wrapper"><canvas id="chartWallSpeed"></canvas></div>
         </div>
@@ -1059,8 +1058,8 @@
         <!-- 6. Top Linien Ranking / Performance -->
         <div class="chart-card-wall">
           <div class="panel-header" style="margin-bottom: 8px;">
-            <div class="panel-title"><span>🏆</span> <span id="titleChartWallTop5">Top Linien Performance-Vergleich</span></div>
-            <span style="font-size: 0.75rem; color: var(--text-muted);" id="subChartWallTop5">Verlauf der stärksten Linien</span>
+            <div class="panel-title"><span>🏆</span> <span id="titleChartWallTop5" data-i18n="wallChart6Title">Top Lines Performance Comparison</span></div>
+            <span style="font-size: 0.75rem; color: var(--text-muted);" id="subChartWallTop5" data-i18n="wallChart6Sub">History of Strongest Lines</span>
           </div>
           <div class="chart-canvas-wrapper"><canvas id="chartWallTop5"></canvas></div>
         </div>
@@ -1076,12 +1075,12 @@
         <div class="panel-header">
           <div class="panel-title">
             <span>🧠</span>
-            <span>Route Patterns & Anomalies</span>
+            <span data-i18n="patternsTitle">Route Patterns &amp; Anomalies</span>
           </div>
-          <span style="font-size: 0.78rem; color: var(--accent-cyan);">Automated Analysis</span>
+          <span style="font-size: 0.78rem; color: var(--accent-cyan);" data-i18n="patternsBadge">Automated Analysis</span>
         </div>
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px;" id="patternCardsContainer">
-          <div style="color: var(--text-dim); padding: 20px;">Scanning network patterns...</div>
+          <div style="color: var(--text-dim); padding: 20px;" data-i18n="scanningPatterns">Scanning network patterns...</div>
         </div>
       </div>
 
@@ -1089,28 +1088,28 @@
         <div class="panel-header">
           <div class="panel-title">
             <span>🔮</span>
-            <span>Trend Projections (5m / 30m / 1h)</span>
+            <span data-i18n="projectionsTitle">Trend Projections (5m / 30m / 1h)</span>
           </div>
-          <span style="font-size: 0.78rem; color: var(--text-muted);">Ordered by 1h projection</span>
+          <span style="font-size: 0.78rem; color: var(--text-muted);" data-i18n="projectionsSub">Ordered by 1h projection</span>
         </div>
         <div class="full-table-wrapper" style="max-height: 480px;">
           <table class="telemetry-table" id="projectionsTable">
             <thead>
               <tr>
-                <th>Route Corridor</th>
-                <th>Type</th>
-                <th>1m Rate</th>
-                <th>5m Proj</th>
-                <th>10m Proj</th>
-                <th>30m Proj</th>
-                <th>1h Proj</th>
-                <th>Pattern</th>
-                <th>Recommendation</th>
+                <th data-i18n="projThRoute">Route Corridor</th>
+                <th data-i18n="projThType">Type</th>
+                <th data-i18n="projTh1m">1m Rate</th>
+                <th data-i18n="projTh5m">5m Proj</th>
+                <th data-i18n="projTh10m">10m Proj</th>
+                <th data-i18n="projTh30m">30m Proj</th>
+                <th data-i18n="projTh1h">1h Proj</th>
+                <th data-i18n="projThPattern">Pattern</th>
+                <th data-i18n="projThRec">Recommendation</th>
               </tr>
             </thead>
             <tbody id="projectionsTableBody">
               <tr>
-                <td colspan="9" style="text-align: center; padding: 30px; color: var(--text-dim);">Loading forecasts...</td>
+                <td colspan="9" style="text-align: center; padding: 30px; color: var(--text-dim);" data-i18n="loadingForecasts">Loading forecasts...</td>
               </tr>
             </tbody>
           </table>
@@ -1127,14 +1126,14 @@
         <div class="panel-header">
           <div class="panel-title">
             <span>🔬</span>
-            <span>Route Deep-Dive Inspector</span>
+            <span data-i18n="inspectorHeaderTitle">Route Deep-Dive Inspector</span>
           </div>
           <select id="selectInspectorRoute" style="background: rgba(15, 23, 42, 0.8); border: 1px solid var(--border-glass); border-radius: var(--radius-md); padding: 6px 12px; color: #fff; font-size: 0.85rem;" onchange="window.dashboard.selectRoute(this.value)">
-            <option value="">Select a route to inspect...</option>
+            <option value="" data-i18n="inspectorSelectPrompt">Select a route to inspect...</option>
           </select>
         </div>
         <div id="inspectorDetailsContent" style="padding: 10px 0;">
-          <div style="color: var(--text-dim); text-align: center; padding: 40px;">Select a route above or click 'Inspect' in the fleet matrix.</div>
+          <div style="color: var(--text-dim); text-align: center; padding: 40px;" data-i18n="inspectorEmptyPrompt">Select a route above or click 'Inspect' in the fleet matrix.</div>
         </div>
       </div>
     </main>
@@ -1152,22 +1151,22 @@
           </div>
           <div>
             <div style="display: flex; align-items: center; gap: 8px;">
-              <h2 style="font-size: 1.25rem; font-weight: 800; color: #fff; margin: 0;">Flotten-Autopilot & Automatischer Fahrzeugmanager</h2>
-              <span class="badge" style="background: rgba(16, 185, 129, 0.25); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.4); font-size: 0.72rem; padding: 2px 8px; border-radius: 12px;">Cayde Line Manager & Line Manager Plus Integration</span>
+              <h2 style="font-size: 1.25rem; font-weight: 800; color: #fff; margin: 0;" data-i18n="afBannerTitle">Fleet Autopilot &amp; Automated Vehicle Manager</h2>
+              <span class="badge" style="background: rgba(16, 185, 129, 0.25); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.4); font-size: 0.72rem; padding: 2px 8px; border-radius: 12px;" data-i18n="afBannerBadge">Cayde Line Manager &amp; Line Manager Plus Integration</span>
             </div>
-            <div style="font-size: 0.82rem; color: var(--text-muted); margin-top: 4px;">
-              Intelligenter Algorithmus: Erkennt überfüllte Linien, kauft selbstständig passende Fahrzeuge im nächsten Depot und überholt abgenutzte Flotten ohne Spielunterbrechung.
+            <div style="font-size: 0.82rem; color: var(--text-muted); margin-top: 4px;" data-i18n="afBannerSub">
+              Intelligent algorithm: Detects congested lines, automatically buys matching vehicles at the nearest depot, and overhauls worn fleets without interrupting gameplay.
             </div>
           </div>
         </div>
         <div style="display: flex; align-items: center; gap: 12px;">
           <div style="text-align: right;">
-            <div style="font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700;">Autopilot Status</div>
-            <div id="fleetAutopilotStatusText" style="font-size: 0.95rem; font-weight: 800; color: var(--status-amber); font-family: var(--font-mono);">⏸️ PAUSIERT (Ab Werk)</div>
+            <div style="font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700;" data-i18n="afStatusLabel">Autopilot Status</div>
+            <div id="fleetAutopilotStatusText" style="font-size: 0.95rem; font-weight: 800; color: var(--status-amber); font-family: var(--font-mono);">⏸️ PAUSED (Default)</div>
           </div>
           <button class="btn btn-primary" id="btnToggleGlobalAutopilot" onclick="window.dashboard.toggleAutopilotMaster()" style="padding: 10px 18px; background: linear-gradient(135deg, rgba(16, 185, 129, 0.3), rgba(16, 185, 129, 0.15)); border-color: rgba(16, 185, 129, 0.4); color: #34d399;">
             <span id="btnToggleGlobalAutopilotIcon">▶️</span>
-            <span id="btnToggleGlobalAutopilotText">Autopilot aktivieren</span>
+            <span id="btnToggleGlobalAutopilotText">Enable Autopilot</span>
           </button>
         </div>
       </div>
@@ -1177,22 +1176,22 @@
         <div style="display: flex; align-items: center; gap: 10px;">
           <span style="font-size: 1.1rem;">🎯</span>
           <div>
-            <div style="font-size: 0.88rem; font-weight: 700; color: #fff;">Autopilot Betriebsmodi & Sofort-Voreinstellungen</div>
-            <div style="font-size: 0.76rem; color: var(--text-dim);">Aktiviere oder kombiniere Kaufen, Schieben, Überholen und Verkaufen unabhängig voneinander</div>
+            <div style="font-size: 0.88rem; font-weight: 700; color: #fff;" data-i18n="afPresetsTitle">Autopilot Operating Modes &amp; Instant Presets</div>
+            <div style="font-size: 0.76rem; color: var(--text-dim);" data-i18n="afPresetsSub">Enable or combine Buying, Shifting, Overhauling, and Selling independently</div>
           </div>
         </div>
         <div style="display: flex; gap: 8px; flex-wrap: wrap;">
           <button class="btn btn-sm btn-glass" onclick="window.dashboard.setAutopilotPreset('shift_only')" style="font-size: 0.78rem; border-color: rgba(6, 182, 212, 0.4);">
-            <span>🔁 Nur Schieben ($0 Invest)</span>
+            <span data-i18n="afPresetShift">🔁 Shift Only ($0 Invest)</span>
           </button>
           <button class="btn btn-sm btn-glass" onclick="window.dashboard.setAutopilotPreset('buy_only')" style="font-size: 0.78rem; border-color: rgba(56, 189, 248, 0.4);">
-            <span>🛒 Nur Kaufen</span>
+            <span data-i18n="afPresetBuy">🛒 Buy Only</span>
           </button>
           <button class="btn btn-sm btn-glass" onclick="window.dashboard.setAutopilotPreset('with_sell')" style="font-size: 0.78rem; border-color: rgba(244, 63, 94, 0.4);">
-            <span>❌ Auch Verkaufen</span>
+            <span data-i18n="afPresetSell">❌ Include Selling</span>
           </button>
           <button class="btn btn-sm btn-primary" onclick="window.dashboard.setAutopilotPreset('full_auto')" style="font-size: 0.78rem;">
-            <span>🚀 Vollautomatik (Alle 4)</span>
+            <span data-i18n="afPresetFull">🚀 Full Auto (All 4)</span>
           </button>
         </div>
       </div>
@@ -1204,37 +1203,37 @@
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
             <div style="display: flex; align-items: center; gap: 8px;">
               <span style="font-size: 1.3rem;">🛒</span>
-              <h3 style="font-size: 1rem; font-weight: 700; color: #fff; margin: 0;">Auto-Kauf</h3>
+              <h3 style="font-size: 1rem; font-weight: 700; color: #fff; margin: 0;" data-i18n="afCardBuyTitle">Auto-Buy</h3>
             </div>
             <input type="checkbox" id="chkAutoBuy" checked onchange="window.dashboard.updateFleetConfig()" style="width: 20px; height: 20px; accent-color: var(--accent-cyan); cursor: pointer;">
           </div>
-          <p style="font-size: 0.78rem; color: var(--text-dim); margin-bottom: 12px; line-height: 1.4;">
-            Kauft bei wiederholter Überlastung (&ge; 90% Auslastung / &ge; 45 Wartende) automatisch ein passendes Fahrzeug im Depot.
+          <p style="font-size: 0.78rem; color: var(--text-dim); margin-bottom: 12px; line-height: 1.4;" data-i18n="afCardBuyDesc">
+            Automatically buys a matching vehicle at the depot when repeated congestion occurs (&ge; 90% load / &ge; 45 waiting).
           </p>
           <div style="background: rgba(0,0,0,0.25); border-radius: 8px; padding: 10px; margin-bottom: 10px;">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-              <span style="font-size: 0.78rem; color: var(--text-muted);">Max. Fzg / Linie:</span>
+              <span style="font-size: 0.78rem; color: var(--text-muted);" data-i18n="afMaxVehLabel">Max Veh / Line:</span>
               <select id="selMaxVehicles" onchange="window.dashboard.updateFleetConfig()" style="background: #0f172a; border: 1px solid var(--border-glass); border-radius: 6px; padding: 3px 6px; color: #fff; font-size: 0.8rem;">
-                <option value="5">5 Fahrzeuge</option>
-                <option value="10">10 Fahrzeuge</option>
-                <option value="15" selected>15 Fahrzeuge</option>
-                <option value="20">20 Fahrzeuge</option>
-                <option value="30">30 Fahrzeuge</option>
-                <option value="50">50 Fahrzeuge</option>
+                <option value="5" data-i18n="afOpt5Veh">5 Vehicles</option>
+                <option value="10" data-i18n="afOpt10Veh">10 Vehicles</option>
+                <option value="15" selected data-i18n="afOpt15Veh">15 Vehicles</option>
+                <option value="20" data-i18n="afOpt20Veh">20 Vehicles</option>
+                <option value="30" data-i18n="afOpt30Veh">30 Vehicles</option>
+                <option value="50" data-i18n="afOpt50Veh">50 Vehicles</option>
               </select>
             </div>
             <div style="display: flex; justify-content: space-between; align-items: center;">
-              <span style="font-size: 0.78rem; color: var(--text-muted);">Puffer-Guthaben:</span>
+              <span style="font-size: 0.78rem; color: var(--text-muted);" data-i18n="afMinBufferLabel">Safety Cash Buffer:</span>
               <select id="selMinBalanceBuffer" onchange="window.dashboard.updateFleetConfig()" style="background: #0f172a; border: 1px solid var(--border-glass); border-radius: 6px; padding: 3px 6px; color: #fff; font-size: 0.8rem;">
                 <option value="50000">$50,000</option>
                 <option value="100000">$100,000</option>
-                <option value="150000" selected>$150,000 (Sicher)</option>
+                <option value="150000" selected data-i18n="afOpt150kSafe">$150,000 (Safe)</option>
                 <option value="300000">$300,000</option>
               </select>
             </div>
           </div>
           <div style="font-size: 0.72rem; color: var(--status-emerald); display: flex; align-items: center; gap: 4px;">
-            <span>🛡️</span> <span>Stau-Wächter & Flap-Guard aktiv</span>
+            <span>🛡️</span> <span data-i18n="afCardBuyFoot">Traffic Guard &amp; Flap-Guard active</span>
           </div>
         </div>
 
@@ -1243,25 +1242,25 @@
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
             <div style="display: flex; align-items: center; gap: 8px;">
               <span style="font-size: 1.3rem;">✨</span>
-              <h3 style="font-size: 1rem; font-weight: 700; color: #fff; margin: 0;">Auto-Modernisieren</h3>
+              <h3 style="font-size: 1rem; font-weight: 700; color: #fff; margin: 0;" data-i18n="afCardRepTitle">Auto-Modernize</h3>
             </div>
             <input type="checkbox" id="chkAutoReplace" checked onchange="window.dashboard.updateFleetConfig()" style="width: 20px; height: 20px; accent-color: var(--accent-cyan); cursor: pointer;">
           </div>
-          <p style="font-size: 0.78rem; color: var(--text-dim); margin-bottom: 12px; line-height: 1.4;">
-            Modernisiert verschlissene Fahrzeuge direkt auf der Strecke. Der Zustand springt sofort auf 100% ohne Depotfahrt (Zero-Lag).
+          <p style="font-size: 0.78rem; color: var(--text-dim); margin-bottom: 12px; line-height: 1.4;" data-i18n="afCardRepDesc">
+            Modernizes worn vehicles directly on the route. Condition jumps immediately to 100% without depot trips (Zero-Lag).
           </p>
           <div style="background: rgba(0,0,0,0.25); border-radius: 8px; padding: 10px; margin-bottom: 10px;">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-              <span style="font-size: 0.78rem; color: var(--text-muted);">Auslöse-Schwelle:</span>
-              <span style="font-size: 0.78rem; color: var(--status-rose); font-weight: 700;">Zustand &lt; 25% / +10% Kosten</span>
+              <span style="font-size: 0.78rem; color: var(--text-muted);" data-i18n="afTriggerLabel">Trigger Threshold:</span>
+              <span style="font-size: 0.78rem; color: var(--status-rose); font-weight: 700;" data-i18n="afTriggerVal">Cond. &lt; 25% / +10% Cost</span>
             </div>
             <div style="display: flex; justify-content: space-between; align-items: center;">
-              <span style="font-size: 0.78rem; color: var(--text-muted);">Methode:</span>
+              <span style="font-size: 0.78rem; color: var(--text-muted);" data-i18n="afMethodLabel">Method:</span>
               <span style="font-size: 0.78rem; color: var(--accent-cyan); font-weight: 700;">In-Place Modernize</span>
             </div>
           </div>
           <div style="font-size: 0.72rem; color: var(--accent-cyan); display: flex; align-items: center; gap: 4px;">
-            <span>⚡</span> <span>Spart unnötige Wartungsstrafen</span>
+            <span>⚡</span> <span data-i18n="afCardRepFoot">Eliminates aging maintenance penalties</span>
           </div>
         </div>
 
@@ -1270,25 +1269,25 @@
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
             <div style="display: flex; align-items: center; gap: 8px;">
               <span style="font-size: 1.3rem;">🔁</span>
-              <h3 style="font-size: 1rem; font-weight: 700; color: #fff; margin: 0;">Auto-Schieben</h3>
+              <h3 style="font-size: 1rem; font-weight: 700; color: #fff; margin: 0;" data-i18n="afCardShiftTitle">Auto-Shift</h3>
             </div>
             <input type="checkbox" id="chkAutoShift" onchange="window.dashboard.updateFleetConfig()" style="width: 20px; height: 20px; accent-color: var(--accent-cyan); cursor: pointer;">
           </div>
-          <p style="font-size: 0.78rem; color: var(--text-dim); margin-bottom: 12px; line-height: 1.4;">
-            Schiebt überschüssige Fahrzeuge von Spenderlinien mit Unterlastung zu Engpasslinien ($0 Budgetkosten).
+          <p style="font-size: 0.78rem; color: var(--text-dim); margin-bottom: 12px; line-height: 1.4;" data-i18n="afCardShiftDesc">
+            Shifts surplus vehicles from underutilized donor lines to bottleneck routes ($0 budget cost).
           </p>
           <div style="background: rgba(0,0,0,0.25); border-radius: 8px; padding: 10px; margin-bottom: 10px;">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-              <span style="font-size: 0.78rem; color: var(--text-muted);">Spender-Kriterium:</span>
-              <span style="font-size: 0.78rem; color: #38bdf8; font-weight: 700;">&ge; 2 Fzg &amp; &lt; 15% Last</span>
+              <span style="font-size: 0.78rem; color: var(--text-muted);" data-i18n="afDonorLabel">Donor Criterion:</span>
+              <span style="font-size: 0.78rem; color: #38bdf8; font-weight: 700;" data-i18n="afDonorVal">&ge; 2 Veh &amp; &lt; 15% Load</span>
             </div>
             <div style="display: flex; justify-content: space-between; align-items: center;">
-              <span style="font-size: 0.78rem; color: var(--text-muted);">Sicherheit:</span>
-              <span style="font-size: 0.78rem; color: var(--status-emerald); font-weight: 700;">Strenges Typ-Matching</span>
+              <span style="font-size: 0.78rem; color: var(--text-muted);" data-i18n="afSafetyLabel">Safety:</span>
+              <span style="font-size: 0.78rem; color: var(--status-emerald); font-weight: 700;" data-i18n="afSafetyVal">Strict Type Matching</span>
             </div>
           </div>
           <div style="font-size: 0.72rem; color: var(--accent-cyan); display: flex; align-items: center; gap: 4px;">
-            <span>✨</span> <span>Maximale Ressourceneffizienz ohne Neukauf</span>
+            <span>✨</span> <span data-i18n="afCardShiftFoot">Maximum resource efficiency without capex</span>
           </div>
         </div>
 
@@ -1297,25 +1296,25 @@
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
             <div style="display: flex; align-items: center; gap: 8px;">
               <span style="font-size: 1.3rem;">❌</span>
-              <h3 style="font-size: 1rem; font-weight: 700; color: #fff; margin: 0;">Auto-Verkauf</h3>
+              <h3 style="font-size: 1rem; font-weight: 700; color: #fff; margin: 0;" data-i18n="afCardSellTitle">Auto-Sell</h3>
             </div>
             <input type="checkbox" id="chkAutoSell" onchange="window.dashboard.updateFleetConfig()" style="width: 20px; height: 20px; accent-color: var(--accent-cyan); cursor: pointer;">
           </div>
-          <p style="font-size: 0.78rem; color: var(--text-dim); margin-bottom: 12px; line-height: 1.4;">
-            Verkauft schrittweise überschüssige Fahrzeuge auf Geisterlinien (0% Last &amp; 0 Wartende über mehrere Ticks).
+          <p style="font-size: 0.78rem; color: var(--text-dim); margin-bottom: 12px; line-height: 1.4;" data-i18n="afCardSellDesc">
+            Gradually sells surplus vehicles on ghost lines (0% load &amp; 0 waiting across multiple ticks).
           </p>
           <div style="background: rgba(0,0,0,0.25); border-radius: 8px; padding: 10px; margin-bottom: 10px;">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-              <span style="font-size: 0.78rem; color: var(--text-muted);">Mindestflotte:</span>
-              <span style="font-size: 0.78rem; color: #cbd5e1; font-weight: 700;">Erst ab &ge; 3 Fahrzeugen</span>
+              <span style="font-size: 0.78rem; color: var(--text-muted);" data-i18n="afMinFleetLabel">Minimum Fleet:</span>
+              <span style="font-size: 0.78rem; color: #cbd5e1; font-weight: 700;" data-i18n="afMinFleetVal">Only from &ge; 3 Vehicles</span>
             </div>
             <div style="display: flex; justify-content: space-between; align-items: center;">
-              <span style="font-size: 0.78rem; color: var(--text-muted);">Schutz:</span>
-              <span style="font-size: 0.78rem; color: var(--status-emerald); font-weight: 700;">Kein Totalabzug</span>
+              <span style="font-size: 0.78rem; color: var(--text-muted);" data-i18n="afProtLabel">Protection:</span>
+              <span style="font-size: 0.78rem; color: var(--status-emerald); font-weight: 700;" data-i18n="afProtVal">Never empties a line</span>
             </div>
           </div>
           <div style="font-size: 0.72rem; color: var(--status-amber); display: flex; align-items: center; gap: 4px;">
-            <span>📉</span> <span>Stoppt Geldverbrennung auf toten Strecken</span>
+            <span>📉</span> <span data-i18n="afCardSellFoot">Stops cash burn on dead routes</span>
           </div>
         </div>
       </div>
@@ -1325,19 +1324,19 @@
         <div style="display: flex; align-items: center; gap: 10px; min-width: 240px;">
           <span style="font-size: 1.3rem;">⚡</span>
           <div>
-            <div style="font-size: 0.95rem; font-weight: 700; color: #fff;">1-Klick Manuelle Sofort-Aktion</div>
-            <div style="font-size: 0.78rem; color: var(--text-dim);">Fahrzeug sofort auf spezifische Linie ordern oder modernisieren</div>
+            <div style="font-size: 0.95rem; font-weight: 700; color: #fff;" data-i18n="afQuickTitle">1-Click Manual Instant Action</div>
+            <div style="font-size: 0.78rem; color: var(--text-dim);" data-i18n="afQuickSub">Order or modernize a vehicle immediately on a specific line</div>
           </div>
         </div>
         <div style="display: flex; align-items: center; gap: 10px; flex-grow: 1; max-width: 600px;">
           <select id="selQuickActionLine" style="flex-grow: 1; background: #0f172a; border: 1px solid var(--border-glass); border-radius: 6px; padding: 8px 12px; color: #fff; font-size: 0.85rem;">
-            <option value="">Linie für Schnellaktion wählen...</option>
+            <option value="" data-i18n="afQuickSelectOption">Select line for quick action...</option>
           </select>
           <button class="btn btn-sm btn-primary" onclick="window.dashboard.triggerManualBuy()" style="white-space: nowrap; height: 36px;">
-            <span>+ 🚗 1 Fzg kaufen</span>
+            <span data-i18n="afQuickBuyBtn">+ 🚗 Buy 1 Vehicle</span>
           </button>
           <button class="btn btn-sm btn-outline" onclick="window.dashboard.triggerManualOverhaul()" style="white-space: nowrap; height: 36px; border-color: rgba(168, 85, 247, 0.4); color: #d8b4fe;">
-            <span>✨ Modernisieren</span>
+            <span data-i18n="afQuickModBtn">✨ Modernize</span>
           </button>
         </div>
       </div>
@@ -1351,17 +1350,17 @@
             </div>
             <div>
               <div style="display: flex; align-items: center; gap: 8px;">
-                <h3 style="font-size: 1.15rem; font-weight: 800; color: #fff; margin: 0;">Flotten-Modernisierungs- &amp; Modellwechsel-Center</h3>
-                <span id="badgeModernizeSwapCount" class="badge" style="background: rgba(168, 85, 247, 0.2); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.4); font-size: 0.74rem;">0 Linien</span>
+                <h3 style="font-size: 1.15rem; font-weight: 800; color: #fff; margin: 0;" data-i18n="afModCenterTitle">Fleet Modernization &amp; Model Upgrade Center</h3>
+                <span id="badgeModernizeSwapCount" class="badge" style="background: rgba(168, 85, 247, 0.2); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.4); font-size: 0.74rem;">0 Lines</span>
               </div>
-              <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 2px;">
-                Erkennt veraltete &amp; verschlissene Flotten. Modernisiere Fahrzeuge linienweise per 1-Klick oder modernisiere die gesamte Flotte synchron ohne Depot-Wartezeit.
+              <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 2px;" data-i18n="afModCenterSub">
+                Detects outdated &amp; worn fleets. Modernize vehicles per line with 1 click or upgrade the entire fleet synchronously without depot downtime.
               </div>
             </div>
           </div>
           <div>
             <button id="btnSwapAllLines" class="btn btn-sm" onclick="window.dashboard.triggerSwapAllLines()" style="background: linear-gradient(135deg, #9333ea, #7c3aed); border: 1px solid rgba(192, 132, 252, 0.5); color: #fff; font-weight: 700; padding: 8px 16px; box-shadow: 0 0 15px rgba(168, 85, 247, 0.3);">
-              <span>⚡ Alle Linien auf einmal modernisieren</span>
+              <span data-i18n="afModAllBtn">⚡ Modernize All Lines at Once</span>
             </button>
           </div>
         </div>
@@ -1370,19 +1369,19 @@
           <table class="telemetry-table" style="width: 100%;">
             <thead>
               <tr>
-                <th>Linie &amp; Verkehrsmittel</th>
-                <th style="width: 260px;">Fahrzeug-Modell &amp; Modernisierungs-Ziel</th>
-                <th style="width: 100px;">Flotte</th>
-                <th style="width: 140px;">Flottenzustand</th>
-                <th style="width: 150px;">Unterhalts-Zuschlag</th>
-                <th style="width: 140px;">Einsparpotenzial</th>
-                <th style="width: 190px; text-align: right;">Modernisierungs-Aktion</th>
+                <th data-i18n="afModThLine">Line &amp; Carrier</th>
+                <th style="width: 260px;" data-i18n="afModThModel">Vehicle Model &amp; Modernization Target</th>
+                <th style="width: 100px;" data-i18n="afModThFleet">Fleet</th>
+                <th style="width: 140px;" data-i18n="afModThCond">Fleet Condition</th>
+                <th style="width: 150px;" data-i18n="afModThPenalty">Maintenance Surcharge</th>
+                <th style="width: 140px;" data-i18n="afModThSavings">Savings Potential</th>
+                <th style="width: 190px; text-align: right;" data-i18n="afModThAction">Modernization Action</th>
               </tr>
             </thead>
             <tbody id="fleetModernizationBody">
               <tr>
-                <td colspan="7" style="text-align: center; color: var(--text-dim); padding: 26px;">
-                  Lade Flottendaten zur Modernisierungsprüfung...
+                <td colspan="7" style="text-align: center; color: var(--text-dim); padding: 26px;" data-i18n="afModLoading">
+                  Loading fleet data for modernization check...
                 </td>
               </tr>
             </tbody>
@@ -1399,17 +1398,17 @@
             </div>
             <div>
               <div style="display: flex; align-items: center; gap: 8px;">
-                <h3 style="font-size: 1.15rem; font-weight: 800; color: #fff; margin: 0;">Geschlossene Wirkungsanalyse & Erfolgs-Monitor</h3>
-                <span class="badge" style="background: rgba(16, 185, 129, 0.2); color: var(--status-emerald); border: 1px solid rgba(16, 185, 129, 0.35); font-size: 0.72rem;">Multi-Zeitfenster & Stau-Wächter aktiv</span>
+                <h3 style="font-size: 1.15rem; font-weight: 800; color: #fff; margin: 0;" data-i18n="afEvalTitle">Closed-Loop Impact Analysis &amp; Success Monitor</h3>
+                <span class="badge" style="background: rgba(16, 185, 129, 0.2); color: var(--status-emerald); border: 1px solid rgba(16, 185, 129, 0.35); font-size: 0.72rem;" data-i18n="afEvalBadge1">Multi-Window &amp; Traffic Guard active</span>
               </div>
-              <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 2px;">
-                Analysiert kontinuierlich, ob durchgeführte Aktionen (Kauf, Umverteilung, Überholung) den Stau tatsächlich aufgelöst haben oder ob externer Ampel-/Signalstau vorliegt.
+              <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 2px;" data-i18n="afEvalSub">
+                Continuously analyzes whether executed actions (Buy, Shift, Overhaul) actually resolved congestion or if external traffic/signal bottlenecks exist.
               </div>
             </div>
           </div>
           <div style="display: flex; gap: 8px;">
-            <span class="badge" style="background: rgba(56, 189, 248, 0.15); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.3); font-size: 0.76rem;">
-              🛡️ Anti-Ping-Pong aktiv (Kein Kreislauf-Verschieben)
+            <span class="badge" style="background: rgba(56, 189, 248, 0.15); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.3); font-size: 0.76rem;" data-i18n="afEvalBadge2">
+              🛡️ Anti-Ping-Pong active (No circular shifting)
             </span>
           </div>
         </div>
@@ -1418,19 +1417,19 @@
           <table class="telemetry-table" style="width: 100%;">
             <thead>
               <tr>
-                <th style="width: 110px;">Zeit / Datum</th>
-                <th style="width: 110px;">Aktion</th>
-                <th>Linie & Zweck</th>
-                <th style="width: 150px;">Vorher (Baseline)</th>
-                <th style="width: 150px;">Aktuell</th>
-                <th style="width: 140px;">Bewertung</th>
-                <th>Wirkungs-Analyse</th>
+                <th style="width: 110px;" data-i18n="afEvalThTime">Time / Date</th>
+                <th style="width: 110px;" data-i18n="afEvalThAction">Action</th>
+                <th data-i18n="afEvalThLine">Line &amp; Purpose</th>
+                <th style="width: 150px;" data-i18n="afEvalThBefore">Before (Baseline)</th>
+                <th style="width: 150px;" data-i18n="afEvalThCurrent">Current</th>
+                <th style="width: 140px;" data-i18n="afEvalThRating">Rating</th>
+                <th data-i18n="afEvalThImpact">Impact Analysis</th>
               </tr>
             </thead>
             <tbody id="fleetActionEvaluationBody">
               <tr>
-                <td colspan="7" style="text-align: center; color: var(--text-dim); padding: 30px;">
-                  Noch keine Aktionen zur Wirkungsprüfung aufgezeichnet. Sobald der Autopilot oder eine 1-Klick-Aktion ausgeführt wird, erscheint hier die automatisierte Erfolgsanalyse.
+                <td colspan="7" style="text-align: center; color: var(--text-dim); padding: 30px;" data-i18n="afEvalEmpty">
+                  No actions recorded for impact analysis yet. Automated outcome evaluation will appear here once Autopilot or a 1-click action is executed.
                 </td>
               </tr>
             </tbody>
@@ -1444,12 +1443,12 @@
           <div style="display: flex; align-items: center; gap: 10px;">
             <span style="font-size: 1.3rem;">📜</span>
             <div>
-              <h3 style="font-size: 1.1rem; font-weight: 700; color: #fff; margin: 0;">Echtzeit-Aktionsprotokoll (Line Manager Log)</h3>
-              <div style="font-size: 0.78rem; color: var(--text-muted);">Automatisch und manuell durchgeführte Fahrzeugkäufe, Modernisierungen & Überholungen</div>
+              <h3 style="font-size: 1.1rem; font-weight: 700; color: #fff; margin: 0;" data-i18n="afLogTitle">Real-Time Action Log (Line Manager Log)</h3>
+              <div style="font-size: 0.78rem; color: var(--text-muted);" data-i18n="afLogSub">Automatically and manually executed vehicle purchases, modernizations &amp; overhauls</div>
             </div>
           </div>
           <button class="btn btn-sm btn-glass" onclick="window.dashboard.refreshFleetLog()">
-            <span>🔄</span> <span>Aktualisieren</span>
+            <span>🔄</span> <span data-i18n="btnRefresh">Refresh</span>
           </button>
         </div>
 
@@ -1457,18 +1456,18 @@
           <table class="telemetry-table" style="width: 100%;">
             <thead>
               <tr>
-                <th style="width: 110px;">Zeit</th>
-                <th style="width: 140px;">Aktionstyp</th>
-                <th>Linie / Route</th>
-                <th style="width: 110px;">Fahrzeug-ID</th>
-                <th>Begründung & Auslöser</th>
-                <th style="width: 100px; text-align: right;">Status</th>
+                <th style="width: 110px;" data-i18n="afLogThTime">Time</th>
+                <th style="width: 140px;" data-i18n="afLogThType">Action Type</th>
+                <th data-i18n="afLogThLine">Line / Route</th>
+                <th style="width: 110px;" data-i18n="afLogThVeh">Vehicle ID</th>
+                <th data-i18n="afLogThReason">Reason &amp; Trigger</th>
+                <th style="width: 100px; text-align: right;" data-i18n="afLogThStatus">Status</th>
               </tr>
             </thead>
             <tbody id="fleetActionLogBody">
               <tr>
-                <td colspan="6" style="text-align: center; padding: 28px; color: var(--text-dim);">
-                  Noch keine automatischen Aktionen registriert. Der Autopilot scannt das Spiel alle 6 Sekunden.
+                <td colspan="6" style="text-align: center; padding: 28px; color: var(--text-dim);" data-i18n="afLogEmpty">
+                  No automated actions registered yet. Autopilot scans the game every 6 seconds.
                 </td>
               </tr>
             </tbody>
@@ -1490,29 +1489,29 @@
             </div>
             <div>
               <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-                <h2 style="font-size: 1.3rem; font-weight: 800; color: #fff; margin: 0;">Transport Fever 3 — Savegame-Editor (Geld &amp; Kredite)</h2>
-                <span class="badge" style="background: rgba(16, 185, 129, 0.2); color: var(--status-emerald); border: 1px solid rgba(16, 185, 129, 0.4);">Zstandard (.sav) Direkt-Patcher</span>
+                <h2 style="font-size: 1.3rem; font-weight: 800; color: #fff; margin: 0;" data-i18n="sgeMainTitle">Transport Fever 3 — Savegame Editor (Cash &amp; Loans)</h2>
+                <span class="badge" style="background: rgba(16, 185, 129, 0.2); color: var(--status-emerald); border: 1px solid rgba(16, 185, 129, 0.4);" data-i18n="sgeMainBadge">Zstandard (.sav) Direct Patcher</span>
               </div>
               <div style="font-size: 0.82rem; color: var(--text-muted); margin-top: 4px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-                <span>Savegame-Ordner: <code id="sgeSaveDirLabel" style="color: var(--accent-cyan);">Automatische Erkennung (Steam / AppData / Alle Laufwerke)...</code></span>
+                <span><span data-i18n="sgeSaveFolderLabel">Savegame Folder:</span> <code id="sgeSaveDirLabel" style="color: var(--accent-cyan);">Auto-detection (Steam / AppData / All Drives)...</code></span>
                 <button type="button" class="btn btn-sm btn-glass" style="font-size: 0.72rem; padding: 2px 8px;" onclick="window.savegameEditor.toggleFolderPanel()">
-                  <span>📁 Ordner ändern / PC scannen</span>
+                  <span data-i18n="sgeChangeFolderBtn">📁 Change Folder / Scan PC</span>
                 </button>
               </div>
             </div>
           </div>
 
           <div style="display: flex; align-items: center; gap: 14px; flex-wrap: wrap;">
-            <label style="display: flex; align-items: center; gap: 6px; font-size: 0.8rem; color: var(--status-emerald); font-weight: 600; cursor: pointer; background: rgba(16, 185, 129, 0.12); padding: 5px 10px; border-radius: 6px; border: 1px solid rgba(16, 185, 129, 0.35);" title="Wenn aktiviert, wird vor dem Überschreiben automatisch eine _backup.sav Kopie angelegt">
+            <label style="display: flex; align-items: center; gap: 6px; font-size: 0.8rem; color: var(--status-emerald); font-weight: 600; cursor: pointer; background: rgba(16, 185, 129, 0.12); padding: 5px 10px; border-radius: 6px; border: 1px solid rgba(16, 185, 129, 0.35);" title="When enabled, a _backup.sav copy is created automatically before overwriting">
               <input type="checkbox" id="sgeChkCreateBackup" checked onchange="window.savegameEditor.toggleBackupSetting(this)">
-              <span>🛡️ Auto-Backup (<code>_backup.sav</code>) aktiv</span>
+              <span data-i18n="sgeAutoBackupLabel">🛡️ Auto-Backup (<code>_backup.sav</code>) active</span>
             </label>
             <label style="display: flex; align-items: center; gap: 6px; font-size: 0.8rem; color: #cbd5e1; cursor: pointer;">
               <input type="checkbox" id="sgeChkHideAutosaves" onchange="window.savegameEditor.toggleFilterAutosaves(this)">
-              <span>Autosaves &amp; Backups ausblenden</span>
+              <span data-i18n="sgeHideAutosavesLabel">Hide Autosaves &amp; Backups</span>
             </label>
             <button type="button" class="btn btn-sm btn-glass" onclick="window.savegameEditor.refreshList()">
-              <span>🔄</span> <span>Neu einlesen</span>
+              <span>🔄</span> <span data-i18n="sgeRefreshBtn">Reload List</span>
             </button>
           </div>
         </div>
@@ -1520,34 +1519,34 @@
         <!-- Collapsible Folder Selection & Deep PC Scan Panel -->
         <div id="sgeFolderSettingsBox" style="display: none; margin-bottom: 16px; padding: 14px 16px; border-radius: 10px; background: rgba(7, 10, 18, 0.85); border: 1px solid rgba(56, 189, 248, 0.35);">
           <div style="font-weight: 700; color: #38bdf8; font-size: 0.86rem; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
-            <span>📂 Universelle Savegame-Ordner-Auswahl (Funktioniert auf jedem PC &amp; jedem Laufwerk)</span>
+            <span data-i18n="sgeFolderBoxTitle">📂 Universal Savegame Folder Selector (Works on any PC &amp; drive)</span>
             <div style="display: flex; gap: 8px;">
               <button type="button" class="btn btn-sm btn-glass" style="font-size: 0.74rem; color: #fbbf24; border-color: rgba(251, 191, 36, 0.4);" onclick="window.savegameEditor.cleanupBackups()">
-                <span>🧹 Alte _backup.sav Dateien löschen</span>
+                <span data-i18n="sgeCleanupBtn">🧹 Delete old _backup.sav files</span>
               </button>
               <button type="button" class="btn btn-sm btn-glass" style="font-size: 0.74rem; color: var(--accent-cyan); border-color: rgba(6, 182, 212, 0.4);" onclick="window.savegameEditor.scanEntirePc()">
-                <span>🔍 Ganzen PC nach .sav durchsuchen</span>
+                <span data-i18n="sgeScanPcBtn">🔍 Scan entire PC for .sav files</span>
               </button>
             </div>
           </div>
           <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; align-items: end;">
             <div>
-              <label style="display: block; font-size: 0.74rem; color: var(--text-muted); margin-bottom: 4px;">Gefundene TF3 Savegame-Ordner auf diesem PC:</label>
+              <label style="display: block; font-size: 0.74rem; color: var(--text-muted); margin-bottom: 4px;" data-i18n="sgeDiscoveredLabel">Discovered TF3 savegame folders on this PC:</label>
               <select id="sgeSelectDiscoveredDir" onchange="window.savegameEditor.selectDiscoveredFolder(this.value)"
                 style="width: 100%; background: rgba(15, 23, 42, 0.95); border: 1px solid var(--border-glass); border-radius: 6px; padding: 8px 10px; color: #fff; font-family: var(--font-mono); font-size: 0.82rem;">
-                <option value="">Automatisch erkannte Ordner...</option>
+                <option value="" data-i18n="sgeAutoDetectedOpt">Auto-detected folders...</option>
               </select>
             </div>
             <div style="display: flex; gap: 8px; align-items: end;">
               <div style="flex: 1;">
-                <label style="display: block; font-size: 0.74rem; color: var(--text-muted); margin-bottom: 4px;">Oder eigenen Ordnerpfad eingeben (z.B. D:\Steam\userdata\...):</label>
-                <input type="text" id="sgeInputCustomDir" placeholder="Pfad zum Savegame-Ordner einfügen..."
+                <label style="display: block; font-size: 0.74rem; color: var(--text-muted); margin-bottom: 4px;" data-i18n="sgeCustomDirLabel">Or enter custom folder path (e.g. D:\Steam\userdata\...):</label>
+                <input type="text" id="sgeInputCustomDir" placeholder="Paste path to savegame folder..." data-i18n-ph="sgeCustomDirPh"
                   style="width: 100%; background: rgba(15, 23, 42, 0.95); border: 1px solid var(--border-glass); border-radius: 6px; padding: 8px 10px; color: #fff; font-family: var(--font-mono); font-size: 0.82rem;">
               </div>
               <button type="button" class="btn btn-sm btn-primary" style="height: 35px; padding: 0 14px;" onclick="window.savegameEditor.applyCustomFolder()">
-                <span>✓ Ordner setzen</span>
+                <span data-i18n="sgeSetFolderBtn">✓ Set Folder</span>
               </button>
-              <button type="button" class="btn btn-sm btn-glass" style="height: 35px; padding: 0 10px;" title="Auf automatische Erkennung zurücksetzen" onclick="window.savegameEditor.resetCustomFolder()">
+              <button type="button" class="btn btn-sm btn-glass" style="height: 35px; padding: 0 10px;" title="Reset to automatic detection" onclick="window.savegameEditor.resetCustomFolder()">
                 <span>Auto</span>
               </button>
             </div>
@@ -1556,17 +1555,17 @@
 
         <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
           <div style="flex: 1; min-width: 280px;">
-            <label style="display: block; font-size: 0.76rem; text-transform: uppercase; color: var(--text-muted); margin-bottom: 5px; font-weight: 700;">
-              📂 Spielstand (.sav) auswählen:
+            <label style="display: block; font-size: 0.76rem; text-transform: uppercase; color: var(--text-muted); margin-bottom: 5px; font-weight: 700;" data-i18n="sgeSelectFileLabel">
+              📂 Select Savegame (.sav):
             </label>
             <select id="sgeSelectFile" onchange="window.savegameEditor.inspectSelected()"
               style="width: 100%; background: rgba(7, 10, 18, 0.92); border: 1px solid rgba(16, 185, 129, 0.45); border-radius: 8px; padding: 10px 14px; color: #fff; font-family: var(--font-mono); font-size: 0.92rem; font-weight: 600;">
-              <option value="">Bitte warten — Savegames werden geladen...</option>
+              <option value="" data-i18n="sgeLoadingSavesOpt">Please wait — Loading savegames...</option>
             </select>
           </div>
           <div style="padding-top: 20px;">
             <button type="button" class="btn btn-primary" style="height: 41px; padding: 0 18px;" onclick="window.savegameEditor.inspectSelected()">
-              <span>🔍 Spielstand analysieren</span>
+              <span data-i18n="sgeAnalyzeBtn">🔍 Analyze Savegame</span>
             </button>
           </div>
         </div>
@@ -1578,27 +1577,27 @@
       <!-- Current Savegame Financial Summary Cards -->
       <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; margin-bottom: 18px;">
         <div class="panel-box" style="background: rgba(14, 21, 37, 0.85); border-left: 4px solid var(--status-emerald);">
-          <div style="font-size: 0.75rem; text-transform: uppercase; color: var(--text-dim); margin-bottom: 4px;">Aktueller Kontostand (Bargeld)</div>
+          <div style="font-size: 0.75rem; text-transform: uppercase; color: var(--text-dim); margin-bottom: 4px;" data-i18n="sgeKpiBalTitle">Current Bank Balance (Cash)</div>
           <div style="font-size: 1.75rem; font-weight: 800; font-family: var(--font-mono); color: var(--status-emerald);" id="sgeKpiBalance">$0</div>
-          <div style="font-size: 0.76rem; color: var(--text-muted); margin-top: 6px;">In Header, Company &amp; ECS Account</div>
+          <div style="font-size: 0.76rem; color: var(--text-muted); margin-top: 6px;" data-i18n="sgeKpiBalSub">In Header, Company &amp; ECS Account</div>
         </div>
 
         <div class="panel-box" style="background: rgba(14, 21, 37, 0.85); border-left: 4px solid #fbbf24;">
-          <div style="font-size: 0.75rem; text-transform: uppercase; color: var(--text-dim); margin-bottom: 4px;">Aktuelle Kreditschulden (Gesamt)</div>
+          <div style="font-size: 0.75rem; text-transform: uppercase; color: var(--text-dim); margin-bottom: 4px;" data-i18n="sgeKpiLoanTitle">Current Loan Debt (Total)</div>
           <div style="font-size: 1.75rem; font-weight: 800; font-family: var(--font-mono); color: #fbbf24;" id="sgeKpiLoan">$0</div>
-          <div style="font-size: 0.76rem; color: var(--text-muted); margin-top: 6px;">Offene Tilgungssumme (Account.loan)</div>
+          <div style="font-size: 0.76rem; color: var(--text-muted); margin-top: 6px;" data-i18n="sgeKpiLoanSub">Remaining Principal (Account.loan)</div>
         </div>
 
         <div class="panel-box" style="background: rgba(14, 21, 37, 0.85); border-left: 4px solid var(--status-rose);">
-          <div style="font-size: 0.75rem; text-transform: uppercase; color: var(--text-dim); margin-bottom: 4px;">Jährliche Kreditrate (Tilgung + Zins)</div>
-          <div style="font-size: 1.55rem; font-weight: 800; font-family: var(--font-mono); color: var(--status-rose);" id="sgeKpiAnnual">$0 / Jahr</div>
-          <div style="font-size: 0.76rem; color: var(--text-muted); margin-top: 6px;" id="sgeKpiAnnualSub">Tilgung: $0/J • Zinsen: $0/J</div>
+          <div style="font-size: 0.75rem; text-transform: uppercase; color: var(--text-dim); margin-bottom: 4px;" data-i18n="sgeKpiAnnTitle">Annual Loan Payment (Principal + Int.)</div>
+          <div style="font-size: 1.55rem; font-weight: 800; font-family: var(--font-mono); color: var(--status-rose);" id="sgeKpiAnnual">$0 / Year</div>
+          <div style="font-size: 0.76rem; color: var(--text-muted); margin-top: 6px;" id="sgeKpiAnnualSub">Principal: $0/yr • Interest: $0/yr</div>
         </div>
 
         <div class="panel-box" style="background: rgba(14, 21, 37, 0.85); border-left: 4px solid #38bdf8;">
-          <div style="font-size: 0.75rem; text-transform: uppercase; color: var(--text-dim); margin-bottom: 4px;">Unternehmenswert</div>
+          <div style="font-size: 0.75rem; text-transform: uppercase; color: var(--text-dim); margin-bottom: 4px;" data-i18n="sgeKpiCompTitle">Company Value</div>
           <div style="font-size: 1.55rem; font-weight: 800; font-family: var(--font-mono); color: #38bdf8;" id="sgeKpiCompanyVal">$0</div>
-          <div style="font-size: 0.76rem; color: var(--text-muted); margin-top: 6px;" id="sgeKpiFileMeta">Einwohner: 0</div>
+          <div style="font-size: 0.76rem; color: var(--text-muted); margin-top: 6px;" id="sgeKpiFileMeta">Population: 0</div>
         </div>
       </div>
 
@@ -1608,9 +1607,9 @@
           <div style="display: flex; align-items: center; gap: 10px;">
             <span style="font-size: 1.4rem;">💵</span>
             <div>
-              <h3 style="font-size: 1.1rem; font-weight: 800; color: #fff; margin: 0;">1. Kontostand (Bargeld) festlegen oder erhöhen</h3>
-              <div style="font-size: 0.78rem; color: var(--text-muted);">
-                Setzt dein Bankguthaben synchron an allen 3 Speicherstellen im Savegame (Header, Firmen-Bilanz &amp; ECS-Account).
+              <h3 style="font-size: 1.1rem; font-weight: 800; color: #fff; margin: 0;" data-i18n="sgeSec1Title">1. Set or Increase Cash Balance</h3>
+              <div style="font-size: 0.78rem; color: var(--text-muted);" data-i18n="sgeSec1Sub">
+                Updates your bank balance synchronously across all 3 savegame locations (Header, Company Score &amp; ECS Account).
               </div>
             </div>
           </div>
@@ -1619,8 +1618,8 @@
 
         <div style="display: grid; grid-template-columns: minmax(260px, 1fr) 2fr; gap: 18px; align-items: end;">
           <div>
-            <label style="display: block; font-size: 0.78rem; color: var(--text-muted); margin-bottom: 6px; font-weight: 600;">
-              Neuer Kontostand in Dollar ($):
+            <label style="display: block; font-size: 0.78rem; color: var(--text-muted); margin-bottom: 6px; font-weight: 600;" data-i18n="sgeNewBalLabel">
+              New Cash Balance in Dollars ($):
             </label>
             <input type="number" id="sgeInputNewBalance" step="1000000" value="5000000"
               oninput="window.savegameEditor.updateBalancePreview()"
@@ -1629,21 +1628,21 @@
 
           <div style="display: flex; flex-direction: column; gap: 8px;">
             <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
-              <span style="font-size: 0.75rem; color: var(--text-dim); width: 110px;">Festsetzen auf:</span>
-              <button type="button" class="btn btn-sm btn-glass" onclick="window.savegameEditor.setBalancePreset(5000000)">$5 Mio</button>
-              <button type="button" class="btn btn-sm btn-glass" onclick="window.savegameEditor.setBalancePreset(25000000)">$25 Mio</button>
-              <button type="button" class="btn btn-sm btn-glass" onclick="window.savegameEditor.setBalancePreset(50000000)">$50 Mio</button>
-              <button type="button" class="btn btn-sm btn-glass" onclick="window.savegameEditor.setBalancePreset(100000000)">$100 Mio</button>
-              <button type="button" class="btn btn-sm btn-glass" onclick="window.savegameEditor.setBalancePreset(250000000)">$250 Mio</button>
-              <button type="button" class="btn btn-sm btn-glass" onclick="window.savegameEditor.setBalancePreset(500000000)">$500 Mio</button>
-              <button type="button" class="btn btn-sm btn-glass" onclick="window.savegameEditor.setBalancePreset(1000000000)">$1 Mrd</button>
+              <span style="font-size: 0.75rem; color: var(--text-dim); width: 110px;" data-i18n="sgeSetToLabel">Set exact to:</span>
+              <button type="button" class="btn btn-sm btn-glass" onclick="window.savegameEditor.setBalancePreset(5000000)">$5M</button>
+              <button type="button" class="btn btn-sm btn-glass" onclick="window.savegameEditor.setBalancePreset(25000000)">$25M</button>
+              <button type="button" class="btn btn-sm btn-glass" onclick="window.savegameEditor.setBalancePreset(50000000)">$50M</button>
+              <button type="button" class="btn btn-sm btn-glass" onclick="window.savegameEditor.setBalancePreset(100000000)">$100M</button>
+              <button type="button" class="btn btn-sm btn-glass" onclick="window.savegameEditor.setBalancePreset(250000000)">$250M</button>
+              <button type="button" class="btn btn-sm btn-glass" onclick="window.savegameEditor.setBalancePreset(500000000)">$500M</button>
+              <button type="button" class="btn btn-sm btn-glass" onclick="window.savegameEditor.setBalancePreset(1000000000)">$1B</button>
             </div>
             <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
-              <span style="font-size: 0.75rem; color: var(--text-dim); width: 110px;">Dazu addieren:</span>
-              <button type="button" class="btn btn-sm" style="background: rgba(16, 185, 129, 0.18); color: var(--status-emerald); border: 1px solid rgba(16, 185, 129, 0.35);" onclick="window.savegameEditor.addBalanceDelta(5000000)">+$5 Mio</button>
-              <button type="button" class="btn btn-sm" style="background: rgba(16, 185, 129, 0.18); color: var(--status-emerald); border: 1px solid rgba(16, 185, 129, 0.35);" onclick="window.savegameEditor.addBalanceDelta(10000000)">+$10 Mio</button>
-              <button type="button" class="btn btn-sm" style="background: rgba(16, 185, 129, 0.18); color: var(--status-emerald); border: 1px solid rgba(16, 185, 129, 0.35);" onclick="window.savegameEditor.addBalanceDelta(50000000)">+$50 Mio</button>
-              <button type="button" class="btn btn-sm" style="background: rgba(16, 185, 129, 0.18); color: var(--status-emerald); border: 1px solid rgba(16, 185, 129, 0.35);" onclick="window.savegameEditor.addBalanceDelta(100000000)">+$100 Mio</button>
+              <span style="font-size: 0.75rem; color: var(--text-dim); width: 110px;" data-i18n="sgeAddDeltaLabel">Add to balance:</span>
+              <button type="button" class="btn btn-sm" style="background: rgba(16, 185, 129, 0.18); color: var(--status-emerald); border: 1px solid rgba(16, 185, 129, 0.35);" onclick="window.savegameEditor.addBalanceDelta(5000000)">+$5M</button>
+              <button type="button" class="btn btn-sm" style="background: rgba(16, 185, 129, 0.18); color: var(--status-emerald); border: 1px solid rgba(16, 185, 129, 0.35);" onclick="window.savegameEditor.addBalanceDelta(10000000)">+$10M</button>
+              <button type="button" class="btn btn-sm" style="background: rgba(16, 185, 129, 0.18); color: var(--status-emerald); border: 1px solid rgba(16, 185, 129, 0.35);" onclick="window.savegameEditor.addBalanceDelta(50000000)">+$50M</button>
+              <button type="button" class="btn btn-sm" style="background: rgba(16, 185, 129, 0.18); color: var(--status-emerald); border: 1px solid rgba(16, 185, 129, 0.35);" onclick="window.savegameEditor.addBalanceDelta(100000000)">+$100M</button>
             </div>
           </div>
         </div>
@@ -1659,16 +1658,16 @@
               <span style="font-size: 1.4rem;">💳</span>
               <div>
                 <div style="display: flex; align-items: center; gap: 8px;">
-                  <h3 style="font-size: 1.08rem; font-weight: 800; color: #fff; margin: 0;">2. Aktive Kredite (obtainedLoans)</h3>
-                  <span class="badge" id="sgeObtainedCountBadge" style="background: rgba(251, 191, 36, 0.2); color: #fbbf24;">0 aktiv</span>
+                  <h3 style="font-size: 1.08rem; font-weight: 800; color: #fff; margin: 0;" data-i18n="sgeSec2Title">2. Active Loans (obtainedLoans)</h3>
+                  <span class="badge" id="sgeObtainedCountBadge" style="background: rgba(251, 191, 36, 0.2); color: #fbbf24;">0 active</span>
                 </div>
-                <div style="font-size: 0.78rem; color: var(--text-muted);">
-                  Bearbeite Kreditsumme, Laufzeit (Monate) und Zinssatz (%) deiner laufenden Kredite.
+                <div style="font-size: 0.78rem; color: var(--text-muted);" data-i18n="sgeSec2Sub">
+                  Edit principal amount, duration (months), and interest rate (%) of your active loans.
                 </div>
               </div>
             </div>
             <button type="button" id="sgeBtnClearAllLoans" class="btn btn-sm" style="display: none; background: rgba(16, 185, 129, 0.2); color: var(--status-emerald); border: 1px solid rgba(16, 185, 129, 0.4); font-weight: 700;" onclick="window.savegameEditor.clearAllActiveLoans()">
-              <span>✨ Alle Kredite sofort tilgen ($0 Schulden)</span>
+              <span data-i18n="sgeClearLoansBtn">✨ Pay Off All Loans Immediately ($0 Debt)</span>
             </button>
           </div>
 
@@ -1679,21 +1678,21 @@
           <!-- Add New Active Loan Directly into Savegame -->
           <div style="margin-top: 16px; padding: 14px 16px; border-radius: 10px; background: rgba(251, 191, 36, 0.07); border: 1px solid rgba(251, 191, 36, 0.3);">
             <div style="font-weight: 700; color: #fde68a; font-size: 0.9rem; margin-bottom: 8px; display: flex; align-items: center; gap: 6px;">
-              <span>➕</span> <span>Neuen aktiven Kredit direkt ins Savegame einfügen</span>
+              <span>➕</span> <span data-i18n="sgeAddLoanBoxTitle">Insert New Active Loan Directly into Savegame</span>
             </div>
             <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 10px;">
               <div>
-                <label style="display: block; font-size: 0.72rem; color: var(--text-muted); margin-bottom: 3px;">Kreditsumme ($)</label>
+                <label style="display: block; font-size: 0.72rem; color: var(--text-muted); margin-bottom: 3px;" data-i18n="sgeLoanAmountLabel">Loan Amount ($)</label>
                 <input type="number" id="sgeNewLoanAmount" value="100000000" step="5000000" min="500000"
                   style="width: 100%; background: rgba(7, 10, 18, 0.9); border: 1px solid var(--border-glass); border-radius: 6px; padding: 7px 9px; color: #fff; font-family: var(--font-mono); font-weight: 700;">
               </div>
               <div>
-                <label style="display: block; font-size: 0.72rem; color: var(--text-muted); margin-bottom: 3px;">Laufzeit (Monate)</label>
+                <label style="display: block; font-size: 0.72rem; color: var(--text-muted); margin-bottom: 3px;" data-i18n="sgeLoanDurLabel">Duration (Months)</label>
                 <input type="number" id="sgeNewLoanDuration" value="120" step="12" min="12" max="1200"
                   style="width: 100%; background: rgba(7, 10, 18, 0.9); border: 1px solid var(--border-glass); border-radius: 6px; padding: 7px 9px; color: #fff; font-family: var(--font-mono); font-weight: 700;">
               </div>
               <div>
-                <label style="display: block; font-size: 0.72rem; color: var(--text-muted); margin-bottom: 3px;">Zinssatz (% p.a.)</label>
+                <label style="display: block; font-size: 0.72rem; color: var(--text-muted); margin-bottom: 3px;" data-i18n="sgeLoanIntLabel">Interest Rate (% p.a.)</label>
                 <input type="number" id="sgeNewLoanInterest" value="3.5" step="0.5" min="0" max="25"
                   style="width: 100%; background: rgba(7, 10, 18, 0.9); border: 1px solid var(--border-glass); border-radius: 6px; padding: 7px 9px; color: #fbbf24; font-family: var(--font-mono); font-weight: 700;">
               </div>
@@ -1701,10 +1700,10 @@
             <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
               <label style="display: flex; align-items: center; gap: 6px; font-size: 0.8rem; color: #cbd5e1; cursor: pointer;">
                 <input type="checkbox" id="sgeNewLoanCreditBalance" checked>
-                <span>Kreditsumme gleichzeitig auf den Kontostand auszahlen (+$)</span>
+                <span data-i18n="sgeLoanPayoutChk">Also credit loan amount to cash balance (+$)</span>
               </label>
               <button type="button" class="btn btn-sm btn-primary" style="background: linear-gradient(135deg, #f59e0b, #d97706); border: none; font-weight: 700;" onclick="window.savegameEditor.addNewActiveLoan()">
-                <span>➕ Kredit jetzt einfügen &amp; speichern</span>
+                <span data-i18n="sgeAddLoanBtn">➕ Insert Loan &amp; Save Now</span>
               </button>
             </div>
           </div>
@@ -1716,14 +1715,14 @@
             <div style="display: flex; align-items: center; gap: 10px;">
               <span style="font-size: 1.4rem;">🏦</span>
               <div>
-                <h3 style="font-size: 1.08rem; font-weight: 800; color: #fff; margin: 0;">3. Bank-Kreditangebote im Spiel (availableLoans)</h3>
-                <div style="font-size: 0.78rem; color: var(--text-muted);">
-                  Passe die 4 Angebote an, die dir die Bank im Spiel-Menü zur Aufnahme anbietet.
+                <h3 style="font-size: 1.08rem; font-weight: 800; color: #fff; margin: 0;" data-i18n="sgeSec3Title">3. In-Game Bank Loan Offers (availableLoans)</h3>
+                <div style="font-size: 0.78rem; color: var(--text-muted);" data-i18n="sgeSec3Sub">
+                  Customize the 4 loan offers presented by the bank in the in-game menu.
                 </div>
               </div>
             </div>
             <button type="button" class="btn btn-sm btn-glass" style="border-color: rgba(56, 189, 248, 0.4); color: #38bdf8;" onclick="window.savegameEditor.applyTopBankOffersPreset()">
-              <span>💎 Top-Angebote setzen ($25M–$250M, 1% Zins)</span>
+              <span data-i18n="sgeTopOffersBtn">💎 Set Top Offers ($25M–$250M, 1% Interest)</span>
             </button>
           </div>
 
@@ -1738,17 +1737,17 @@
       <div class="panel-box" style="padding: 20px; border: 1px solid rgba(16, 185, 129, 0.45); background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(15, 23, 42, 0.95));">
         <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
           <div style="display: flex; flex-direction: column; gap: 8px;">
-            <div style="font-weight: 800; color: #fff; font-size: 1rem;">💾 4. Speicher-Modus wählen &amp; Savegame patchen</div>
+            <div style="font-weight: 800; color: #fff; font-size: 1rem;" data-i18n="sgeSec4Title">💾 4. Choose Save Mode &amp; Patch Savegame</div>
             <div style="display: flex; align-items: center; gap: 18px; flex-wrap: wrap;">
               <label style="display: flex; align-items: center; gap: 6px; font-size: 0.86rem; color: #e2e8f0; cursor: pointer;">
                 <input type="radio" name="sgeSaveMode" value="overwrite" checked>
-                <span><strong>Original überschreiben</strong> <span id="sgeOverwriteBackupHint" style="color: var(--status-emerald); font-size: 0.8rem;">(mit Auto-Backup <code>_backup.sav</code>)</span></span>
+                <span><strong data-i18n="sgeOverwriteLabel">Overwrite original</strong> <span id="sgeOverwriteBackupHint" style="color: var(--status-emerald); font-size: 0.8rem;" data-i18n="sgeOverwriteHint">(with auto-backup <code>_backup.sav</code>)</span></span>
               </label>
               <label style="display: flex; align-items: center; gap: 6px; font-size: 0.86rem; color: #e2e8f0; cursor: pointer;">
                 <input type="radio" name="sgeSaveMode" value="newfile">
-                <span><strong>Als neues Savegame speichern:</strong></span>
+                <span><strong data-i18n="sgeNewFileLabel">Save as new savegame:</strong></span>
               </label>
-              <input type="text" id="sgeInputTargetFilename" placeholder="MeinSpielstand_Kredit.sav"
+              <input type="text" id="sgeInputTargetFilename" placeholder="MySavegame_Loan.sav" data-i18n-ph="sgeNewFilePh"
                 onfocus="document.querySelector('input[name=sgeSaveMode][value=newfile]').checked = true;"
                 style="background: rgba(7, 10, 18, 0.9); border: 1px solid var(--border-glass); border-radius: 6px; padding: 7px 12px; color: #fff; font-family: var(--font-mono); font-size: 0.86rem; width: 260px;">
             </div>
@@ -1757,7 +1756,7 @@
           <button type="button" id="sgeBtnSaveMain" class="btn btn-primary"
             style="background: linear-gradient(135deg, #10b981, #059669); border: none; height: 48px; padding: 0 28px; font-size: 1rem; font-weight: 800; box-shadow: 0 6px 20px rgba(16, 185, 129, 0.35);"
             onclick="window.savegameEditor.saveAllChanges()">
-            <span>💾 Alle Änderungen jetzt ins Savegame schreiben</span>
+            <span data-i18n="sgeSaveAllBtn">💾 Write All Changes to Savegame Now</span>
           </button>
         </div>
       </div>
@@ -1833,9 +1832,9 @@
       </div>
       
       <div class="cyber-modal-tabs">
-        <button class="modal-tab-btn active btn-tab-green" id="modalTabAll" onclick="window.dashboard.setAdvisorModalTab('ALL')">🌐 All Recommendations</button>
-        <button class="modal-tab-btn" id="modalTabPax" onclick="window.dashboard.setAdvisorModalTab('PAX')">🚌 Passenger Routes (ÖPNV / Transit)</button>
-        <button class="modal-tab-btn" id="modalTabCargo" onclick="window.dashboard.setAdvisorModalTab('CARGO')">🚚 Cargo Routes (Freight & Logistics)</button>
+        <button class="modal-tab-btn active btn-tab-green" id="modalTabAll" onclick="window.dashboard.setAdvisorModalTab('ALL')" data-i18n="modalTabAll">🌐 All Recommendations</button>
+        <button class="modal-tab-btn" id="modalTabPax" onclick="window.dashboard.setAdvisorModalTab('PAX')" data-i18n="modalTabPax">🚌 Passenger Routes (Transit)</button>
+        <button class="modal-tab-btn" id="modalTabCargo" onclick="window.dashboard.setAdvisorModalTab('CARGO')" data-i18n="modalTabCargo">🚚 Cargo Routes (Freight &amp; Logistics)</button>
       </div>
 
       <div class="cyber-modal-body" id="fleetAdvisorList">
@@ -1847,9 +1846,9 @@
   <!-- Toast Notification Container -->
   <div id="dashboardToastContainer" style="position: fixed; bottom: 24px; right: 24px; z-index: 9999; display: flex; flex-direction: column; gap: 8px;"></div>
 
-  <!-- App Script (Bypassing cache with version 4.9) -->
-  <script src="js/finance-history.js?v=1.0"></script>
-  <script src="js/savegame-editor.js?v=1.2"></script>
-  <script src="js/dashboard.js?v=4.9"></script>
+  <!-- App Script (Bypassing cache with version 5.0) -->
+  <script src="js/finance-history.js?v=1.1"></script>
+  <script src="js/savegame-editor.js?v=1.3"></script>
+  <script src="js/dashboard.js?v=5.0"></script>
 </body>
 </html>

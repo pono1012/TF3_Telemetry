@@ -10,8 +10,6 @@
   // --- Internationalization (Bilingual EN/DE) ---
   const I18N = {
     en: {
-      appTitle: "TF3 QUANTUM TELEMETRY",
-      appSubtitle: "TACTICAL OPERATIONS & FINANCIAL INTELLIGENCE DIRECT FROM C++ ENGINE",
       appTitle: "TF3 Telemetry",
       appSubtitle: "Fleet & Financial Operations",
       statusLabel: "STATUS:",
@@ -22,20 +20,84 @@
       tabWall: "Charts",
       tabPatterns: "Vehicle Advisor",
       tabInspector: "Line Details",
+      tabAutoFleet: "Auto-Fleet & Line Manager",
       tabSavegameEditor: "Savegame Editor",
+      tabSavegameBadge: "Money & Loans",
       resetBtn: "Reset",
       mobileBtn: "Mobile",
 
+      // Horizon & Averaging Mode Bar
+      horizonBarLabel: "📅 <strong>In-Game Timeframe</strong> <span style=\"color: var(--text-dim); font-size: 0.72rem; text-transform: none; font-weight: 500;\">(which period is averaged?):</span>",
+      horizonBtnAll: "🌐 All-Time Avg",
+      horizonBtnAllTitle: "Average across all recorded in-game years",
+      horizonBtnYear: "🗓️ 1 Year Avg",
+      horizonBtnYearTitle: "Average of the last 365 in-game days",
+      horizonBtnMonth: "📅 1 Month Avg",
+      horizonBtnMonthTitle: "Average of the last 30 in-game days",
+      horizonBtnWeek: "📆 7 Days Avg",
+      horizonBtnWeekTitle: "Average of the last 7 in-game days",
+      horizonBtnLive: "⚡ Live (60s)",
+      horizonBtnLiveTitle: "Real-time 60-second snapshot",
+      unitBarLabel: "💰 <strong>Display Unit:</strong>",
+      unitBtnYear: "/ Year",
+      unitBtnMonth: "/ Month",
+      unitBtnDay: "/ Day",
+      unitBtnMin: "/ Min",
+
       // Top Macro KPIs
       treasuryTitle: "Bank Balance",
-      nettoTitle: "Net Rate / Min",
+      nettoTitle: "Net Profit (All-Time Avg)",
       revTitle: "Revenue / Min",
       revSub: "Ticket sales & freight delivery revenue",
-      costsTitle: "Fleet Costs / Min",
+      costsTitle: "Fleet Costs",
       utilTitle: "Fleet Utilization",
+      kpiPaxTitle: "👥 Passengers (Public Transit)",
+      kpiCargoTitle: "📦 Freight & Logistics",
+      kpiLoanTitle: "🏦 Loan & Interest",
+      kpiLoanSub: "Interest: 1.5% p.a. (~$150k/yr)",
       citiesLabel: "🏙️ Corridor Cities:",
 
-      // Fleet Matrix Toolbar
+      // Tab 1: Executive Dashboard
+      cockpitChartBalance: "💰 Bank Balance Trend",
+      cockpitChartLoan: "🏦 Loan & Monthly Interest",
+      cockpitChartUtil: "📊 Network Utilization (%)",
+      trendSectionTitle: "Significant Line Trend Analysis (Gainers & Decliners)",
+      trendSectionSubtitle: "Multi-window comparison (Recent vs. 5m Baseline) — only real, strong shifts (>20% / >$25k) are reported",
+      trendFilterBadge: "🎯 Smart Threshold Filter Active",
+      trendColGainers: "Strong Gainers (Improving)",
+      trendColDecliners: "Strong Decliners (Deteriorating)",
+      waitingTrendAnalysis: "Waiting for trend analysis...",
+      topEarnersTitle: "Top 5 Most Profitable Lines",
+      topEarnersSub: "Highest profit in selected timeframe",
+      topLosersTitle: "Top 5 Loss-Making Lines",
+      topLosersSub: "Lines with deficit (Action required!)",
+      waitingForData: "Waiting for data...",
+      btnCollapse: "Collapse",
+      operativeWarningsTitle: "Operational Line Warnings",
+      filterAllShort: "All",
+      warnFilterPax: "🚌 Passenger",
+      warnFilterCargo: "🚚 Cargo",
+      allCitiesOption: "🏙️ All Cities",
+      allRoutesNominal: "All routes operating within nominal parameters.",
+      warehouseMonitorTitle: "Station & Warehouse Capacity Monitor",
+      warehouseMonitorSub: "Detects whether stations/warehouses are too small (congestion!) or oversized",
+      warehouseSearchPh: "Search station or city...",
+      whFilterSmall: "🔴 Too Small (Congested)",
+      whFilterLarge: "🟢 Oversized (Empty)",
+      whFilterCargo: "📦 Warehouses Only",
+      whThStation: "Station / Warehouse",
+      whThType: "Type",
+      whThLiveWait: "Waiting (Live)",
+      whThAvgWait: "5m Avg",
+      whThStatus: "Capacity Status",
+      whThLines: "Connected Lines",
+      whWaitingData: "Waiting for station data from game...",
+      smartTransfersTitle: "Smart Fleet Reassignment ($0 Investment)",
+      smartTransfersBadge: "Zero-Cost Optimization",
+      smartTransfersSub: "Withdraws vehicles from underutilized lines (<25%) and reassigns them to congested lines with identical cargo",
+      smartTransfersChecking: "Checking network for free vehicle transfer opportunities...",
+
+      // Tab 2: Fleet Matrix Toolbar
       searchPlaceholder: "Search routes, cargo, towns, vehicles...",
       filterAll: "All Lines",
       filterSwap: "Vehicle Swaps",
@@ -46,9 +108,18 @@
       btnFleetAdvisor: "Vehicle Advisor",
       fleetAdvisorTitle: "Vehicle Modernization & Replacement",
       fleetAdvisorSubtitle: "Vehicle upgrade suggestions with separate Passenger and Cargo categories",
+      viewYear: "🗓️ / Year",
+      viewMonth: "📅 / Month",
+      viewDay: "📆 / Day",
       viewLive: "⚡ Live",
       view5m: "⏱️ 5m Avg",
       viewSession: "🌐 Session",
+      catAll: "🌐 All",
+      catRoadCargo: "🚚 Road Cargo",
+      catRoadPax: "🚌 Public Transit",
+      catRail: "🚆 Rail",
+      catWater: "🚢 Water",
+      catAir: "✈️ Aviation",
 
       // Table Headers
       thStatus: "Status",
@@ -56,20 +127,253 @@
       thCarrier: "Type & Fleet",
       thLoadCap: "Load / Capacity",
       thUtilGraph: "Utilization & Trend",
-      thCashflow: "Cashflow / Min",
+      thCashflow: "Cashflow",
       thFreq: "Interval",
       thMaint: "Condition & Penalties",
       thBacklog: "Waiting",
       thInspect: "Details",
 
-      // Finances Tab
+      // Tab 3: Finances Tab
       treasuryHeading: "Liquid Cash Reserves",
       burnRate: "Net Change / Min",
       creditLoan: "Bank Loan & Interest",
       ytdEarnings: "Fiscal Year Result",
+      finSgeBannerTitle: "Direct Savegame Money & Loan Editor (.sav)",
+      finSgeBannerSub: "Directly adjust bank balance (e.g. $500M), active loans, loan duration in months, or interest rate (% p.a.) in the savegame!",
+      finSgeBannerBtn: "Open Savegame Editor ➔",
+      finHorizonsTitle: "Profit & Balance Across All In-Game Timeframes",
+      finHorizonsSub: "Compare how your transport empire performs across the entire recording, 1 year, 1 month, 7 days, and live",
+      finHorizonsBadge: "Auto-Saved to Disk",
+      finTreasuryChartTitle: "Bank Balance History (Proportional Scaling)",
+      finTreasuryChartSub: "Proportional time scaling — recorded points are automatically persisted",
+      finAutoSavedPill: "💾 Auto-saved",
+      finArchTitle: "Financial Architecture: Why \"All Lines Profit\" and \"Bank Balance Change\" Differ",
+      finArchBadge: "Accounting Info",
+      finArchLeftTitle: "1. Operating Line Cashflow (Vehicles Only)",
+      finArchLeftDesc: "In the <strong>All Lines</strong> and <strong>Charts</strong> tabs, you see the pure operating profit of your routes:",
+      finArchLeftPlus: "Ticket revenue & freight delivery payouts upon arrival",
+      finArchLeftMinus: "Running vehicle costs & vehicle maintenance",
+      finArchLeftFoot: "➔ Shows whether your vehicles and routes themselves operate profitably.",
+      finArchRightTitle: "2. Bank Balance Change (Total Company Cashflow)",
+      finArchRightDesc: "Your <strong>Bank Balance</strong> also pays for all <strong>company-wide overheads & capex</strong> not assigned to any single line:",
+      finArchRightB1: "🏗️ <strong>Infrastructure & Property Upkeep:</strong> Warehouses (~$4.5M/yr), stations, depots, roads & tracks (~$14M+/yr)",
+      finArchRightB2: "🏦 <strong>Loan Interest:</strong> Ongoing interest payments to the bank",
+      finArchRightB3: "🔨 <strong>Construction & Capex:</strong> New vehicles, road/track construction & station upgrades",
+      finArchRightFoot: "➔ Therefore, your bank balance can shrink during heavy infrastructure expansion even when all lines are profitable!",
       advisoriesTitle: "Financial Tips",
-      journalTitle: "Accounting Journal (4-Year Balance)",
-      journalSub: "Accounting items directly from Transport Fever 3"
+      advisoriesBadge: "Recommendations",
+      analyzingFinStructure: "Analyzing financial structure...",
+      fhTitle: "Financial History (All Years)",
+      fhSubtitle: "4 charts + expandable accounting journal directly from the game",
+      fhSpanLabel: "Timeframe:",
+      fhBtn4Y: "4Y",
+      fhBtn8Y: "8Y",
+      fhEmptyMsg: "No yearly data received from the game yet. Reinstall the mod (<code>install_mod.bat</code>) and reload the savegame.",
+      fhCardRevExp: "Revenue vs. Expenses",
+      fhCardBalance: "Account Balance",
+      fhCardDebt: "Debt",
+      fhCardCarrier: "Profit by Carrier",
+      journalTitle: "Accounting Journal (Earnings Details)",
+      journalSub: "Click a category (Road, Rail, Water, Air, Investments) to expand sub-items",
+
+      // Tab 4: Wall of Charts
+      wallAnalyticsTitle: "Lines & Network Analytics (In-Game Years & Months)",
+      wallAnalyticsSubtitle: "Complete historical performance across all in-game years, months, and carriers",
+      wallLineFocusLabel: "🔍 Line Focus:",
+      wallAllLinesOption: "🌟 All Lines (Entire Network)",
+      wallOpenInspectorBtn: "➔ Open in Line Details",
+      wallCarrierLabel: "Carrier:",
+      wallCarrierAll: "🌐 All",
+      wallCarrierRoad: "🚚 Road (Truck/Bus)",
+      wallCarrierRail: "🚂 Rail (Train)",
+      wallCarrierWater: "🚢 Water (Ship)",
+      wallCarrierAir: "✈️ Air (Plane)",
+      wallHorizonLabel: "Timeframe:",
+      wallHorizonYear: "📅 In-Game Years",
+      wallHorizonMonth: "🗓️ In-Game Months",
+      wallHorizonLive: "⚡ Live Ticks",
+      wallSpanLabel: "Span:",
+      wallSpan10: "10Y",
+      wallSpan25: "25Y",
+      wallSpan50: "50Y",
+      wallSpanAll: "All",
+      wallKpiProfitTitle: "Operating Profit (Period)",
+      wallKpiProfitSub: "All Carriers Balance",
+      wallKpiUtilTitle: "Avg Fleet Utilization",
+      wallKpiUtilSub: "Weighted Network Efficiency",
+      wallKpiVolTitle: "Transported Load / Capacity",
+      wallKpiVolSub: "Active Cargo + Passengers",
+      wallKpiWaitTitle: "Waiting Cargo & Passengers",
+      wallKpiWaitSub: "Total Station Backlog",
+      wallChart1Title: "All Lines Profit & Carrier Breakdown",
+      wallChart1Sub: "Operating profit by carrier over in-game years",
+      wallChart2Title: "Fleet Utilization (%) Over Time",
+      wallChart2Sub: "Efficiency comparison: Road, Rail, Water, Air & Total",
+      wallChart3Title: "Transport Volume vs. Network Capacity",
+      wallChart3Sub: "Actual transported units vs. total fleet capacity",
+      wallChart4Title: "Waiting Cargo & Passengers (Backlog)",
+      wallChart4Sub: "Station congestion & backlog trend over time",
+      wallChart5Title: "Average Fleet Speed (km/h)",
+      wallChart5Sub: "Traffic flow & congestion monitoring across all routes",
+      wallChart6Title: "Top Lines Performance Comparison",
+      wallChart6Sub: "Historical earnings progression of the strongest routes",
+
+      // Tab 5: Vehicle Advisor & Patterns
+      patternsTitle: "Optimization Suggestions & Warnings",
+      patternsBadge: "Recommendations",
+      scanningPatterns: "Scanning telemetry for inefficiencies...",
+      projectionsTitle: "Profit Projections (5m to 60m)",
+      projectionsSub: "Expected profit based on current line performance",
+      projThRoute: "Route",
+      projThType: "Type",
+      projTh1m: "1m Avg Rate",
+      projTh5m: "5m Projection",
+      projTh10m: "10m Projection",
+      projTh30m: "30m Projection",
+      projTh1h: "1h Projection",
+      projThPattern: "Detected Pattern",
+      projThRec: "Recommended Action",
+      loadingForecasts: "Loading forecasts...",
+
+      // Tab 6: Route Inspector
+      inspectorHeaderTitle: "Line Details & Vehicles",
+      inspectorSelectPrompt: "Select a line...",
+      inspectorEmptyPrompt: "Select a line from the dropdown above or click a line in the table.",
+
+      // Tab 7: Auto-Fleet & Line Manager
+      afBannerTitle: "Auto-Fleet & Dynamic Line Manager",
+      afBannerBadge: "In-Game Engine Control",
+      afBannerSub: "Fully automatic vehicle purchasing on congestion, maintenance overhaul for aging vehicles (<40% condition), and 1-click vehicle transfers between lines.",
+      afStatusLabel: "Autopilot Status",
+      afPresetsTitle: "Quick-Select Mode:",
+      afPresetsSub: "Choose what the autopilot should execute:",
+      afPresetShift: "🔁 Shift Only ($0)",
+      afPresetBuy: "🛒 Buy Only",
+      afPresetSell: "📉 Also Sell (Empty Runs)",
+      afPresetFull: "🚀 Full Auto (All 4)",
+      afCardBuyTitle: "1. Auto-Buy (Expansion)",
+      afCardBuyDesc: "Automatically buys a matching duplicate vehicle when a line has persistent backlog (>45 waiting) and high utilization (>75%).",
+      afMaxVehLabel: "Max Vehicles per Line:",
+      afOpt5Veh: "5 Vehicles",
+      afOpt10Veh: "10 Vehicles",
+      afOpt15Veh: "15 Vehicles",
+      afOpt25Veh: "25 Vehicles",
+      afOpt50Veh: "50 Vehicles",
+      afMinBufferLabel: "Minimum Bank Balance Buffer:",
+      afOpt150kSafe: "$150k (Safe)",
+      afCardBuyFoot: "✓ Clones active vehicle model of the line",
+      afCardRepTitle: "2. Auto-Overhaul (100% Condition)",
+      afCardRepDesc: "Automatically replaces worn-out vehicles (<40% condition or ≥10% cost penalty) 1:1 with a brand-new duplicate.",
+      afTriggerLabel: "Trigger Threshold:",
+      afTriggerVal: "< 40% Condition / +10% Penalty",
+      afMethodLabel: "Method:",
+      afCardRepFoot: "✓ Eliminates maintenance penalty surcharges",
+      afCardShiftTitle: "3. Auto-Shift ($0 Reassign)",
+      afCardShiftDesc: "Automatically withdraws vehicles from empty donor lines (<25% load) and reassigns them to congested lines with the same vehicle type.",
+      afDonorLabel: "Donor Protection:",
+      afDonorVal: "At least 2 vehicles remain on donor line",
+      afSafetyLabel: "Safety:",
+      afSafetyVal: "Anti-Ping-Pong & 3m Cooldown",
+      afCardShiftFoot: "✓ $0 Capex (sells donor & buys on target line)",
+      afCardSellTitle: "4. Auto-Sell (Downsize)",
+      afCardSellDesc: "Automatically sells 1 surplus vehicle on chronic ghost lines (<15% utilization, <5 waiting, negative cashflow).",
+      afMinFleetLabel: "Minimum Fleet:",
+      afMinFleetVal: "Never sells the last vehicle (≥ 2 vehicles)",
+      afProtLabel: "Protection:",
+      afProtVal: "Multi-window verification (1m & 5m Avg)",
+      afCardSellFoot: "✓ Permanently saves running vehicle costs",
+      afQuickTitle: "Manual 1-Click Line Control",
+      afQuickSub: "Select any line to immediately buy a duplicate vehicle in-game or overhaul the oldest vehicle.",
+      afQuickSelectOption: "Select route for quick action...",
+      afQuickBuyBtn: "+1 Vehicle Buy Now",
+      afQuickModBtn: "Modernize Oldest Vehicle",
+      afModCenterTitle: "1-Click Fleet Modernization & Vehicle Replacement",
+      afModCenterSub: "Replaces aged vehicles on a line in-game with brand-new units (100% condition, 0% maintenance penalty) via automatic buy & sell",
+      afModAllBtn: "⚡ Modernize All Recommended Lines at Once",
+      afModThLine: "Line / Route",
+      afModThModel: "Current Model ➔ Target",
+      afModThFleet: "Fleet",
+      afModThCond: "Avg Condition",
+      afModThPenalty: "Penalty Surcharge",
+      afModThSavings: "Savings / Mo",
+      afModThAction: "1-Click Execution",
+      afModLoading: "Loading modernization candidates...",
+      afEvalTitle: "Impact Verification & Traffic Guard (Before / After Analysis)",
+      afEvalBadge1: "Anti-Jam Protection Active",
+      afEvalSub: "Every action is automatically verified after execution: Did waiting backlog drop? Did utilization improve? Or did adding vehicles cause a traffic jam?",
+      afEvalBadge2: "100% Rule-Based & Verified",
+      afEvalThTime: "Time",
+      afEvalThAction: "Action",
+      afEvalThLine: "Line / Route",
+      afEvalThBefore: "Before (Baseline)",
+      afEvalThCurrent: "Current (Live)",
+      afEvalThRating: "Rating",
+      afEvalThImpact: "Measured Impact & Traffic Status",
+      afEvalEmpty: "No action evaluations recorded yet. As soon as the autopilot or a 1-click action runs, the automated impact analysis will appear here.",
+      afLogTitle: "Executed Fleet Actions (Live Protocol)",
+      afLogSub: "Every automatic and manual vehicle transaction with timestamp and reason",
+      btnRefresh: "Refresh",
+      afLogThTime: "Time / Game Date",
+      afLogThType: "Action Type",
+      afLogThLine: "Line",
+      afLogThVeh: "Vehicle",
+      afLogThReason: "Reason / Trigger",
+      afLogThStatus: "Status",
+      afLogEmpty: "No automatic actions recorded yet. Autopilot scans the simulation every 6 seconds.",
+
+      // Tab 8: Savegame Editor
+      sgeMainTitle: "Transport Fever 3 — Savegame Money & Loan Editor",
+      sgeMainBadge: "Direct .sav Binary Patcher (Zstd)",
+      sgeSaveFolderLabel: "📂 Savegame Folder:",
+      sgeChangeFolderBtn: "⚙️ Change Folder / Scan PC",
+      sgeAutoBackupLabel: "🛡️ Create Auto-Backup (<code>_backup.sav</code>)",
+      sgeHideAutosavesLabel: "Hide Autosaves & Backups",
+      sgeRefreshBtn: "🔄 Refresh List",
+      sgeFolderBoxTitle: "📂 Configure Savegame Directory (Works on Any PC)",
+      sgeCleanupBtn: "🧹 Delete Old _backup.sav Files",
+      sgeScanPcBtn: "🔍 Scan Entire PC for TF3 Savegames",
+      sgeDiscoveredLabel: "Automatically Discovered Savegame Folders on This PC:",
+      sgeAutoDetectedOpt: "Auto-detected...",
+      sgeCustomDirLabel: "Or Enter Custom Folder Path:",
+      sgeCustomDirPh: "e.g. C:\\Users\\...\\AppData\\Roaming\\Transport Fever 3\\save",
+      sgeSetFolderBtn: "✓ Set Folder",
+      sgeSelectFileLabel: "📂 Select Savegame (.sav):",
+      sgeLoadingSavesOpt: "Loading savegames...",
+      sgeAnalyzeBtn: "🔍 Re-Analyze",
+      sgeKpiBalTitle: "💰 Current Bank Balance",
+      sgeKpiBalSub: "Liquid Cash (Double + Int64)",
+      sgeKpiLoanTitle: "🏦 Active Loan Debt",
+      sgeKpiLoanSub: "Sum of all active loans (obtainedLoans)",
+      sgeKpiAnnTitle: "📉 Annual Loan Burden",
+      sgeKpiCompTitle: "🏢 Company Value",
+      sgeSec1Title: "1. Edit Bank Balance / Liquid Cash",
+      sgeSec1Sub: "Synchronously patches the binary double balance and all matching int64 journal counters in the savegame.",
+      sgeNewBalLabel: "New Bank Balance ($):",
+      sgeSetToLabel: "Set directly to:",
+      sgeAddDeltaLabel: "Add / Subtract to current balance:",
+      sgeSec2Title: "2. Edit Active Loans (Repayment, Interest & Duration)",
+      sgeSec2Sub: "Directly change loan amount, duration in months (more months = lower annual repayment!), or interest rate (% p.a.).",
+      sgeClearLoansBtn: "🗑️ Clear All Active Loans ($0 Debt)",
+      sgeAddLoanBoxTitle: "➕ Insert New Active Loan Directly into Savegame",
+      sgeLoanAmountLabel: "Loan Amount ($)",
+      sgeLoanDurLabel: "Duration (Months, 120 = 10 Yrs)",
+      sgeLoanIntLabel: "Interest Rate (% p.a.)",
+      sgeLoanPayoutChk: "Also credit loan amount to bank balance (+Cash)",
+      sgeAddLoanBtn: "➕ Insert Loan Now",
+      sgeSec3Title: "3. Customize Bank Loan Offers (Available in Game)",
+      sgeSec3Sub: "Customize the 4 loan offers that the bank offers you in-game under Finances (Amount, Duration & Interest Rate).",
+      sgeTopOffersBtn: "✨ Set All Offers to Top Conditions",
+      sgeSec4Title: "4. Write Changes to Savegame (.sav)",
+      sgeOverwriteLabel: "Overwrite original savegame",
+      sgeOverwriteHint: "(with auto-backup <code>_backup.sav</code>)",
+      sgeNewFileLabel: "Save as new savegame file:",
+      sgeNewFilePh: "e.g. Saratoga_Springs_Rich.sav",
+      sgeSaveAllBtn: "💾 Write & Compress Savegame Now",
+
+      // Modal Tabs
+      modalTabAll: "🌐 All Suggestions",
+      modalTabPax: "🚌 Passenger / Transit Only",
+      modalTabCargo: "🚚 Freight / Cargo Only"
     },
     de: {
       appTitle: "TF3 Telemetrie",
@@ -82,20 +386,84 @@
       tabWall: "Diagramme",
       tabPatterns: "Fahrzeug-Berater",
       tabInspector: "Linien-Details",
+      tabAutoFleet: "Auto-Flotte & Linien-Manager",
       tabSavegameEditor: "Savegame-Editor",
+      tabSavegameBadge: "Geld & Kredite",
       resetBtn: "Zurücksetzen",
       mobileBtn: "Tablet / Mobil",
 
+      // Horizon & Averaging Mode Bar
+      horizonBarLabel: "📅 <strong>Ingame-Zeitraum</strong> <span style=\"color: var(--text-dim); font-size: 0.72rem; text-transform: none; font-weight: 500;\">(welcher Zeitraum wird gemittelt?):</span>",
+      horizonBtnAll: "🌐 Gesamt-Schnitt",
+      horizonBtnAllTitle: "Durchschnitt über alle aufgezeichneten Ingame-Jahre",
+      horizonBtnYear: "🗓️ 1 Jahr Ø",
+      horizonBtnYearTitle: "Durchschnitt des letzten Ingame-Jahres (365 Tage)",
+      horizonBtnMonth: "📅 1 Monat Ø",
+      horizonBtnMonthTitle: "Durchschnitt des letzten Ingame-Monats (30 Tage)",
+      horizonBtnWeek: "📆 7 Tage Ø",
+      horizonBtnWeekTitle: "Durchschnitt der letzten 7 Ingame-Tage",
+      horizonBtnLive: "⚡ Live (60s)",
+      horizonBtnLiveTitle: "Echtzeit 60-Sekunden Momentaufnahme",
+      unitBarLabel: "💰 <strong>Einheit:</strong>",
+      unitBtnYear: "/ Jahr",
+      unitBtnMonth: "/ Monat",
+      unitBtnDay: "/ Tag",
+      unitBtnMin: "/ Min",
+
       // Top Macro KPIs
       treasuryTitle: "Kontostand",
-      nettoTitle: "Netto-Saldo / Min",
+      nettoTitle: "Netto-Saldo (Gesamt Ø)",
       revTitle: "Einnahmen / Min",
       revSub: "Summe aller verbuchten Fahrgelder & Frachterlöse",
-      costsTitle: "Flottenkosten / Min",
+      costsTitle: "Flottenkosten",
       utilTitle: "Flotten-Auslastung",
+      kpiPaxTitle: "👥 Personenverkehr (ÖPNV)",
+      kpiCargoTitle: "📦 Güterverkehr & Logistik",
+      kpiLoanTitle: "🏦 Kredit & Zinslast",
+      kpiLoanSub: "Zins: 1.5% p.a. (~$150k/J)",
       citiesLabel: "🏙️ Städte-Korridore:",
 
-      // Fleet Matrix Toolbar
+      // Tab 1: Executive Dashboard
+      cockpitChartBalance: "💰 Kontostand Verlauf",
+      cockpitChartLoan: "🏦 Kredit & Zinsen / Monat",
+      cockpitChartUtil: "📊 Netzwerk-Auslastung (%)",
+      trendSectionTitle: "Signifikante Linien-Trendanalyse (Aufsteiger & Absteiger)",
+      trendSectionSubtitle: "Mehr-Fenster-Vergleich (Aktuell vs. 5m-Basis) – nur echte, starke Veränderungen (>20% / >$25k) werden gemeldet",
+      trendFilterBadge: "🎯 Smart-Schwellenwert-Filter aktiv",
+      trendColGainers: "Starke Aufsteiger (Verbessert)",
+      trendColDecliners: "Starke Absteiger (Verschlechtert)",
+      waitingTrendAnalysis: "Warte auf Trend-Analyse...",
+      topEarnersTitle: "Top 5 Profitabelste Linien",
+      topEarnersSub: "Höchster Gewinn im gewählten Zeitraum",
+      topLosersTitle: "Top 5 Verlust-Linien",
+      topLosersSub: "Linien mit Defizit (Handlungsbedarf!)",
+      waitingForData: "Warte auf Daten...",
+      btnCollapse: "Einklappen",
+      operativeWarningsTitle: "Operative Linien-Warnungen",
+      filterAllShort: "Alle",
+      warnFilterPax: "🚌 Personen",
+      warnFilterCargo: "🚚 Güter",
+      allCitiesOption: "🏙️ Alle Städte",
+      allRoutesNominal: "Alle Linien arbeiten im grünen Bereich.",
+      warehouseMonitorTitle: "Warenhaus- & Stations-Kapazitäts-Monitor",
+      warehouseMonitorSub: "Erkennt ob Stationen/Warenhäuser zu klein (Stau!) oder überdimensioniert sind",
+      warehouseSearchPh: "Station oder Stadt suchen...",
+      whFilterSmall: "🔴 Zu klein (Stau)",
+      whFilterLarge: "🟢 Zu groß (Leer)",
+      whFilterCargo: "📦 Nur Warenhäuser",
+      whThStation: "Station / Warenhaus",
+      whThType: "Typ",
+      whThLiveWait: "Wartend (Live)",
+      whThAvgWait: "5m Schnitt",
+      whThStatus: "Kapazitäts-Status",
+      whThLines: "Angebundene Linien",
+      whWaitingData: "Warte auf Stationsdaten vom Spiel...",
+      smartTransfersTitle: "Intelligente Fahrzeug-Umverteilung ($0 Investition)",
+      smartTransfersBadge: "Null-Kosten-Optimierung",
+      smartTransfersSub: "Zieht Fahrzeuge von unausgelasteten Linien (<25%) ab und weist sie überlasteten Linien mit gleicher Fracht zu",
+      smartTransfersChecking: "Prüfe Netzwerk auf kostenlose Fahrzeug-Verschiebungen...",
+
+      // Tab 2: Fleet Matrix Toolbar
       searchPlaceholder: "Linien, Fracht, Städte oder Fahrzeuge suchen...",
       filterAll: "Alle Linien",
       filterSwap: "Fahrzeugwechsel",
@@ -106,9 +474,18 @@
       btnFleetAdvisor: "Fahrzeug-Berater",
       fleetAdvisorTitle: "Fahrzeug-Modernisierung & Tausch-Empfehlungen",
       fleetAdvisorSubtitle: "Fahrzeug-Empfehlungen mit getrennter Passagier- und Güter-Auswahl",
+      viewYear: "🗓️ / Jahr",
+      viewMonth: "📅 / Monat",
+      viewDay: "📆 / Tag",
       viewLive: "⚡ Live",
       view5m: "⏱️ 5m Schnitt",
       viewSession: "🌐 Gesamtschnitt",
+      catAll: "🌐 Alle",
+      catRoadCargo: "🚚 LKW / Güter",
+      catRoadPax: "🚌 ÖPNV / Bus & Tram",
+      catRail: "🚆 Schiene",
+      catWater: "🚢 Wasser",
+      catAir: "✈️ Luftfahrt",
 
       // Table Headers
       thStatus: "Status",
@@ -116,24 +493,295 @@
       thCarrier: "Typ & Fuhrpark",
       thLoadCap: "Ladung / Kapazität",
       thUtilGraph: "Auslastung & Verlauf",
-      thCashflow: "Cashflow / Min",
+      thCashflow: "Cashflow",
       thFreq: "Takt",
       thMaint: "Zustand & Strafaufschlag",
       thBacklog: "Wartende",
       thInspect: "Details",
 
-      // Finances Tab
+      // Tab 3: Finances Tab
       treasuryHeading: "Barvermögen & Kontostand",
       burnRate: "Netto-Veränderung / Min",
       creditLoan: "Kreditstand & Zinsen",
       ytdEarnings: "Jahresergebnis",
+      finSgeBannerTitle: "Direkter Savegame Geld- & Kredit-Editor (.sav)",
+      finSgeBannerSub: "Kontostand (z. B. $500M), aktive Kredite, Kreditlaufzeit in Monaten oder Zinssatz (% p.a.) direkt im Spielstand anpassen!",
+      finSgeBannerBtn: "Zum Savegame-Editor ➔",
+      finHorizonsTitle: "Gewinn & Bilanz über alle Ingame-Zeiträume",
+      finHorizonsSub: "Vergleiche wie dein Imperium über die gesamte Aufzeichnung, 1 Jahr, 1 Monat, 7 Tage und Live abschneidet",
+      finHorizonsBadge: "Automatisch auf Festplatte gespeichert",
+      finTreasuryChartTitle: "Kontostand-Verlauf (Proportionale Skalierung)",
+      finTreasuryChartSub: "Proportionale Zeitskalierung – Aufgezeichnete Punkte werden automatisch gesichert",
+      finAutoSavedPill: "💾 Automatisch gespeichert",
+      finArchTitle: "Finanz-Architektur: Warum weichen \"Linien-Gewinn\" und \"Kontostand-Veränderung\" voneinander ab?",
+      finArchBadge: "Buchhaltungs-Info",
+      finArchLeftTitle: "1. Operativer Linien-Cashflow (Nur Fahrzeuge)",
+      finArchLeftDesc: "In der <strong>Linien-Tabelle</strong> und im <strong>Diagramme-Tab</strong> siehst du das reine operative Ergebnis deiner Linien:",
+      finArchLeftPlus: "Fahrgelder & Fracht-Auszahlungen bei Ankunft",
+      finArchLeftMinus: "Laufende Fahrzeug-Betriebskosten & Fahrzeug-Wartung",
+      finArchLeftFoot: "➔ Zeigt dir, ob deine Fahrzeuge selbst profitabel fahren.",
+      finArchRightTitle: "2. Kontostand-Veränderung (Gesamtes Unternehmen)",
+      finArchRightDesc: "Dein <strong>Bankkonto</strong> bezahlt zusätzlich alle <strong>allgemeinen Unternehmens-Fixkosten & Investitionen</strong>, die keiner einzelnen Linie gehören:",
+      finArchRightB1: "🏗️ <strong>Infrastruktur- & Gebäude-Unterhalt:</strong> Warenhäuser (~$4.5M/J), Bahnhöfe, Depots, Straßen & Gleise (~$14M+/J)",
+      finArchRightB2: "🏦 <strong>Kreditzinsen:</strong> Laufende Zinszahlungen an die Bank",
+      finArchRightB3: "🔨 <strong>Baukosten & Investitionen:</strong> Neue Fahrzeuge, Straßenbau & Stationsausbau",
+      finArchRightFoot: "➔ Deshalb kann der Kontostand bei hohem Infrastruktur-Ausbau sinken, obwohl alle Linien im Plus fahren!",
       advisoriesTitle: "Finanz-Hinweise",
-      journalTitle: "Buchungsjournal (4-Jahres-Bilanz)",
-      journalSub: "Buchungsposten direkt aus Transport Fever 3"
+      advisoriesBadge: "Empfehlungen",
+      analyzingFinStructure: "Analysiere Finanzstruktur...",
+      fhTitle: "Finanz-Historie (Alle Jahre)",
+      fhSubtitle: "4 Diagramme + aufklappbares Buchungsjournal direkt aus dem Spiel",
+      fhSpanLabel: "Zeitraum:",
+      fhBtn4Y: "4J",
+      fhBtn8Y: "8J",
+      fhEmptyMsg: "Noch keine Jahresdaten vom Spiel empfangen. Mod neu installieren (<code>install_mod.bat</code>) und Spielstand neu laden.",
+      fhCardRevExp: "Einnahmen vs. Ausgaben",
+      fhCardBalance: "Kontostand",
+      fhCardDebt: "Schulden",
+      fhCardCarrier: "Ergebnis nach Sparte",
+      journalTitle: "Buchungsjournal (Ergebnis-Details)",
+      journalSub: "Klick auf eine Kategorie (Straße, Schiene, Wasser, Luft, Investitionen) klappt die Einzelposten auf",
+
+      // Tab 4: Wall of Charts
+      wallAnalyticsTitle: "Linien- & Netzwerk-Analytics (In-Game Jahre & Monate)",
+      wallAnalyticsSubtitle: "Vollständige historische Auswertung über alle In-Game-Jahre, Monate und Transportträger",
+      wallLineFocusLabel: "🔍 Linien-Fokus:",
+      wallAllLinesOption: "🌟 Alle Linien (Gesamtnetzwerk)",
+      wallOpenInspectorBtn: "➔ In Linien-Details öffnen",
+      wallCarrierLabel: "Träger:",
+      wallCarrierAll: "🌐 Alle",
+      wallCarrierRoad: "🚚 Straße (Lkw/Bus)",
+      wallCarrierRail: "🚂 Schiene (Zug)",
+      wallCarrierWater: "🚢 Wasser (Schiff)",
+      wallCarrierAir: "✈️ Luft (Flugzeug)",
+      wallHorizonLabel: "Zeithorizont:",
+      wallHorizonYear: "📅 In-Game Jahre",
+      wallHorizonMonth: "🗓️ In-Game Monate",
+      wallHorizonLive: "⚡ Live Ticks",
+      wallSpanLabel: "Spanne:",
+      wallSpan10: "10J",
+      wallSpan25: "25J",
+      wallSpan50: "50J",
+      wallSpanAll: "Alle",
+      wallKpiProfitTitle: "Operativer Gewinn (Periode)",
+      wallKpiProfitSub: "Alle Träger Saldo",
+      wallKpiUtilTitle: "Ø Flotten-Auslastung",
+      wallKpiUtilSub: "Gewichtete Netzeffizienz",
+      wallKpiVolTitle: "Beförderte Last / Kapazität",
+      wallKpiVolSub: "Aktive Fracht + Passagiere",
+      wallKpiWaitTitle: "Wartende Fracht & PAX",
+      wallKpiWaitSub: "Gesamter Rückstau an Stationen",
+      wallChart1Title: "Profit aller Linien & Träger-Aufteilung",
+      wallChart1Sub: "Operativer Gewinn nach Land, Wasser & Luft über In-Game Jahre",
+      wallChart2Title: "Flotten-Auslastung (%) über Zeit",
+      wallChart2Sub: "Effizienz-Vergleich Land, Wasser, Luft & Gesamtnetz",
+      wallChart3Title: "Transportvolumen vs. Netzkapazität",
+      wallChart3Sub: "Tatsächlich bewegte Fracht & Passagiere im Verhältnis zur Kapazität",
+      wallChart4Title: "Wartende Fracht & Passagiere (Rückstau)",
+      wallChart4Sub: "Stations-Überlastung und Stau-Entwicklung über Zeit",
+      wallChart5Title: "Durchschnitts-Geschwindigkeit (km/h)",
+      wallChart5Sub: "Verkehrsfluss & Stau-Überwachung über alle Linien",
+      wallChart6Title: "Top Linien Performance-Vergleich",
+      wallChart6Sub: "Ertragsverlauf der stärksten Linien über Zeit",
+
+      // Tab 5: Vehicle Advisor & Patterns
+      patternsTitle: "Optimierungsvorschläge & Warnungen",
+      patternsBadge: "Empfehlungen",
+      scanningPatterns: "Suche nach Ineffizienzen...",
+      projectionsTitle: "Gewinn-Prognose (5m bis 60m)",
+      projectionsSub: "Erwarteter Gewinn basierend auf der aktuellen Linien-Leistung",
+      projThRoute: "Linie",
+      projThType: "Typ",
+      projTh1m: "1m Schnitt",
+      projTh5m: "5m Prognose",
+      projTh10m: "10m Prognose",
+      projTh30m: "30m Prognose",
+      projTh1h: "1h Prognose",
+      projThPattern: "Muster",
+      projThRec: "Empfehlung",
+      loadingForecasts: "Lade Prognosen...",
+
+      // Tab 6: Route Inspector
+      inspectorHeaderTitle: "Linien-Details & Fahrzeuge",
+      inspectorSelectPrompt: "Linie auswählen...",
+      inspectorEmptyPrompt: "Wähle oben eine Linie aus oder klicke in der Tabelle auf eine Linie.",
+
+      // Tab 7: Auto-Fleet & Line Manager
+      afBannerTitle: "Auto-Flotten & Dynamischer Linien-Manager",
+      afBannerBadge: "In-Game Engine Steuerung",
+      afBannerSub: "Vollautomatischer Fahrzeugkauf bei Überlastung, Wartungs-Überholung bei Alterung (<40% Zustand) und 1-Klick Fahrzeug-Verschiebung zwischen Linien.",
+      afStatusLabel: "Autopilot Status",
+      afPresetsTitle: "Modus-Schnellwahl:",
+      afPresetsSub: "Wähle, was der Autopilot ausführen soll:",
+      afPresetShift: "🔁 Nur Schieben ($0)",
+      afPresetBuy: "🛒 Nur Kaufen",
+      afPresetSell: "📉 Auch Verkaufen (Leerfahrten)",
+      afPresetFull: "🚀 Vollautomatik (Alle 4)",
+      afCardBuyTitle: "1. Auto-Nachkauf (Kaufen)",
+      afCardBuyDesc: "Kauft automatisch ein passendes Duplikat-Fahrzeug nach, wenn eine Linie dauerhaft Stau (>45 Wartende) und hohe Auslastung (>75%) hat.",
+      afMaxVehLabel: "Max. Fahrzeuge pro Linie:",
+      afOpt5Veh: "5 Fahrzeuge",
+      afOpt10Veh: "10 Fahrzeuge",
+      afOpt15Veh: "15 Fahrzeuge",
+      afOpt25Veh: "25 Fahrzeuge",
+      afOpt50Veh: "50 Fahrzeuge",
+      afMinBufferLabel: "Mindest-Kontostand Puffer:",
+      afOpt150kSafe: "$150k (Sicher)",
+      afCardBuyFoot: "✓ Klont aktives Fahrzeugmodell der Linie",
+      afCardRepTitle: "2. Auto-Erneuerung (100% Zustand)",
+      afCardRepDesc: "Ersetzt abgenutzte Fahrzeuge (<40% Zustand oder ≥10% Strafkosten) automatisch 1:1 durch ein fabrikneues Duplikat.",
+      afTriggerLabel: "Auslöse-Schwelle:",
+      afTriggerVal: "< 40% Zustand / +10% Strafe",
+      afMethodLabel: "Methode:",
+      afCardRepFoot: "✓ Beseitigt Wartungs-Strafaufschläge",
+      afCardShiftTitle: "3. Auto-Schieben ($0 Umverteilen)",
+      afCardShiftDesc: "Zieht Fahrzeuge von leeren Spenderlinien (<25% Last) automatisch ab und setzt sie auf überlastete Linien mit gleichem Fahrzeugtyp.",
+      afDonorLabel: "Spender-Schutz:",
+      afDonorVal: "Mind. 2 Fahrzeuge bleiben auf Spenderlinie",
+      afSafetyLabel: "Sicherheit:",
+      afSafetyVal: "Anti-Ping-Pong & 3 Min. Cooldown",
+      afCardShiftFoot: "✓ $0 Investitionskosten (Verkauf & Kauf)",
+      afCardSellTitle: "4. Auto-Verkauf (Abbau)",
+      afCardSellDesc: "Verkauft automatisch 1 überflüssiges Fahrzeug auf chronischen Geisterlinien (<15% Auslastung, <5 Wartende, negativer Cashflow).",
+      afMinFleetLabel: "Mindest-Flotte:",
+      afMinFleetVal: "Verkauft nie das letzte Fahrzeug (≥ 2 Fzg)",
+      afProtLabel: "Schutz:",
+      afProtVal: "Mehr-Fenster-Prüfung (1m & 5m Schnitt)",
+      afCardSellFoot: "✓ Spart laufende Betriebskosten dauerhaft",
+      afQuickTitle: "Manuelle 1-Klick Linien-Steuerung",
+      afQuickSub: "Wähle eine beliebige Linie aus, um sofort im Spiel ein Duplikat-Fahrzeug zu kaufen oder das älteste Fahrzeug zu überholen.",
+      afQuickSelectOption: "Linie für Schnellaktion wählen...",
+      afQuickBuyBtn: "+1 Fahrzeug jetzt kaufen",
+      afQuickModBtn: "Ältestes Fahrzeug modernisieren",
+      afModCenterTitle: "1-Klick Flotten-Modernisierung & Fahrzeug-Austausch",
+      afModCenterSub: "Ersetzt veraltete Fahrzeuge einer Linie im Spiel durch fabrikneue Einheiten (100% Zustand, 0% Strafkosten) per automatischem Kauf & Verkauf",
+      afModAllBtn: "⚡ Alle empfohlenen Linien auf einmal modernisieren",
+      afModThLine: "Linie / Route",
+      afModThModel: "Aktuelles Modell ➔ Ziel",
+      afModThFleet: "Flotte",
+      afModThCond: "Ø Zustand",
+      afModThPenalty: "Strafaufschlag",
+      afModThSavings: "Ersparnis / Mo",
+      afModThAction: "1-Klick Ausführung",
+      afModLoading: "Lade Modernisierungs-Kandidaten...",
+      afEvalTitle: "Wirkungs-Kontrolle & Stau-Wächter (Vorher / Nachher Analyse)",
+      afEvalBadge1: "Anti-Stau-Schutz aktiv",
+      afEvalSub: "Jede Aktion wird nach Ausführung automatisch überprüft: Ist der Rückstau gesunken? Hat sich die Auslastung verbessert? Oder hat das Zufügen von Fahrzeugen einen Stau ausgelöst?",
+      afEvalBadge2: "100% Regelbasiert & Verifiziert",
+      afEvalThTime: "Zeitpunkt",
+      afEvalThAction: "Aktion",
+      afEvalThLine: "Linie / Route",
+      afEvalThBefore: "Vorher (Baseline)",
+      afEvalThCurrent: "Aktuell (Live)",
+      afEvalThRating: "Bewertung",
+      afEvalThImpact: "Gemessene Wirkung & Verkehrs-Status",
+      afEvalEmpty: "Noch keine Aktionen zur Wirkungsprüfung aufgezeichnet. Sobald der Autopilot oder eine 1-Klick-Aktion ausgeführt wird, erscheint hier die automatisierte Erfolgsanalyse.",
+      afLogTitle: "Ausgeführte Flotten-Aktionen (Live-Protokoll)",
+      afLogSub: "Jede automatische und manuelle Fahrzeug-Transaktion mit Zeitstempel und Begründung",
+      btnRefresh: "Aktualisieren",
+      afLogThTime: "Zeit / Spieldatum",
+      afLogThType: "Aktionstyp",
+      afLogThLine: "Linie",
+      afLogThVeh: "Fahrzeug",
+      afLogThReason: "Begründung / Auslöser",
+      afLogThStatus: "Status",
+      afLogEmpty: "Noch keine automatischen Aktionen registriert. Der Autopilot scannt das Spiel alle 6 Sekunden.",
+
+      // Tab 8: Savegame Editor
+      sgeMainTitle: "Transport Fever 3 — Savegame Geld- & Kredit-Editor",
+      sgeMainBadge: "Direkter .sav Binär-Patcher (Zstd)",
+      sgeSaveFolderLabel: "📂 Savegame-Ordner:",
+      sgeChangeFolderBtn: "⚙️ Ordner ändern / PC scannen",
+      sgeAutoBackupLabel: "🛡️ Auto-Backup (<code>_backup.sav</code>) erstellen",
+      sgeHideAutosavesLabel: "Autosaves & Backups ausblenden",
+      sgeRefreshBtn: "🔄 Liste aktualisieren",
+      sgeFolderBoxTitle: "📂 Savegame-Verzeichnis konfigurieren (Funktioniert auf jedem PC)",
+      sgeCleanupBtn: "🧹 Alte _backup.sav Dateien löschen",
+      sgeScanPcBtn: "🔍 Ganzen PC nach TF3 Savegames durchsuchen",
+      sgeDiscoveredLabel: "Automatisch gefundene Savegame-Ordner auf diesem PC:",
+      sgeAutoDetectedOpt: "Automatisch erkannt...",
+      sgeCustomDirLabel: "Oder eigenen Ordnerpfad eingeben:",
+      sgeCustomDirPh: "z. B. C:\\Users\\...\\AppData\\Roaming\\Transport Fever 3\\save",
+      sgeSetFolderBtn: "✓ Ordner setzen",
+      sgeSelectFileLabel: "📂 Spielstand (.sav) auswählen:",
+      sgeLoadingSavesOpt: "Lade Savegames...",
+      sgeAnalyzeBtn: "🔍 Neu analysieren",
+      sgeKpiBalTitle: "💰 Aktueller Kontostand",
+      sgeKpiBalSub: "Verfügbares Bargeld (Double + Int64)",
+      sgeKpiLoanTitle: "🏦 Aktive Kreditschuld",
+      sgeKpiLoanSub: "Summe aller laufenden Kredite (obtainedLoans)",
+      sgeKpiAnnTitle: "📉 Jährliche Kreditbelastung",
+      sgeKpiCompTitle: "🏢 Unternehmenswert",
+      sgeSec1Title: "1. Kontostand / Bargeld bearbeiten",
+      sgeSec1Sub: "Patcht synchron den binären Double-Kontostand sowie alle zugehörigen Int64-Journalzähler im Savegame.",
+      sgeNewBalLabel: "Neuer Kontostand ($):",
+      sgeSetToLabel: "Direkt setzen auf:",
+      sgeAddDeltaLabel: "Zum aktuellen Stand addieren / abziehen:",
+      sgeSec2Title: "2. Aktive Kredite bearbeiten (Tilgung, Zinsen & Laufzeit)",
+      sgeSec2Sub: "Ändere direkt die Kreditsumme, die Laufzeit in Monaten (mehr Monate = geringere jährliche Tilgung!) oder den Zinssatz (% p.a.).",
+      sgeClearLoansBtn: "🗑️ Alle aktiven Kredite tilgen ($0 Schulden)",
+      sgeAddLoanBoxTitle: "➕ Neuen aktiven Kredit direkt ins Savegame einfügen",
+      sgeLoanAmountLabel: "Kreditsumme ($)",
+      sgeLoanDurLabel: "Laufzeit (Monate, 120 = 10 J.)",
+      sgeLoanIntLabel: "Zinssatz (% p.a.)",
+      sgeLoanPayoutChk: "Kreditsumme gleichzeitig dem Kontostand gutschreiben (+Bargeld)",
+      sgeAddLoanBtn: "➕ Kredit jetzt einfügen",
+      sgeSec3Title: "3. Bank-Kreditangebote anpassen (Im Spiel verfügbar)",
+      sgeSec3Sub: "Passe die 4 Kreditangebote an, die dir die Bank im Spiel unter Finanzen anbietet (Betrag, Laufzeit & Zinssatz).",
+      sgeTopOffersBtn: "✨ Alle Angebote auf Top-Konditionen setzen",
+      sgeSec4Title: "4. Änderungen ins Savegame (.sav) schreiben",
+      sgeOverwriteLabel: "Original-Savegame überschreiben",
+      sgeOverwriteHint: "(mit Auto-Backup <code>_backup.sav</code>)",
+      sgeNewFileLabel: "Als neue Savegame-Datei speichern:",
+      sgeNewFilePh: "z.B. Saratoga_Springs_Rich.sav",
+      sgeSaveAllBtn: "💾 Savegame jetzt schreiben & komprimieren",
+
+      // Modal Tabs
+      modalTabAll: "🌐 Alle Empfehlungen",
+      modalTabPax: "🚌 Nur Personenverkehr (ÖPNV)",
+      modalTabCargo: "🚚 Nur Güterverkehr (Fracht)"
     }
   };
 
   let currentLang = localStorage.getItem('tf3_telemetry_lang') || 'en';
+
+  function translateServerText(str) {
+    if (!str || currentLang === 'de') return str;
+    return String(str)
+      .replace(/\(Personen-Terminal\)/g, '(Passenger Terminal)')
+      .replace(/\(Warenhaus \/ Güter\)/g, '(Warehouse / Cargo)')
+      .replace(/\bPassagiere\b/g, 'Passengers')
+      .replace(/\bFracht\b/g, 'Cargo')
+      .replace(/\bGüter-Fahrzeug\b/g, 'Cargo Vehicle')
+      .replace(/\bPersonenfahrzeug\b/g, 'Passenger Vehicle')
+      .replace(/\bPersonenbus\b/g, 'Passenger Bus')
+      .replace(/\bLKW\b/g, 'Truck')
+      .replace(/1 Fahrzeug verschieben:/g, 'Reassign 1 vehicle:')
+      .replace(/Autopilot: Kauf wegen Überlastung/g, 'Autopilot: Purchased due to congestion')
+      .replace(/Autopilot: Erneuerung wegen Verschleiß/g, 'Autopilot: Overhauled due to wear')
+      .replace(/Autopilot: Verkauf wegen Leerfahrt/g, 'Autopilot: Sold due to empty runs')
+      .replace(/Autopilot: Umverteilung von/g, 'Autopilot: Reassigned from')
+      .replace(/Manuelle 1-Klick Aktion:/g, 'Manual 1-Click Action:')
+      .replace(/Manuelle 1-Klick Überholung/g, 'Manual 1-Click Overhaul')
+      .replace(/Manueller 1-Klick Nachkauf/g, 'Manual 1-Click Purchase')
+      .replace(/Manuelle 1-Klick Umverteilung von/g, 'Manual 1-Click Reassignment from')
+      .replace(/Flotten-Modernisierung:/g, 'Fleet Modernization:')
+      .replace(/Fahrzeuge auf 100% Neuzustand erneuert/g, 'vehicles modernized to 100% condition')
+      .replace(/Wartend/g, 'waiting')
+      .replace(/Auslastung/g, 'utilization')
+      .replace(/Zustand/g, 'condition')
+      .replace(/Strafe/g, 'penalty')
+      .replace(/Neues Fahrzeug erfolgreich gekauft und auf Linie eingereiht/g, 'New vehicle successfully purchased and assigned to line')
+      .replace(/Flotte von (\d+) auf (\d+) Fahrzeuge erweitert\./g, 'Fleet expanded from $1 to $2 vehicles.')
+      .replace(/Rückstau um (\d+) reduziert/g, 'Backlog reduced by $1')
+      .replace(/Erfolgreich umverteilt:/g, 'Successfully reassigned:')
+      .replace(/Fahrzeug von Spenderlinie abgezogen und auf Empfängerlinie eingesetzt/g, 'Vehicle withdrawn from donor line and deployed on target line')
+      .replace(/Fahrzeug erfolgreich auf 100% Neuzustand modernisiert/g, 'Vehicle successfully modernized to 100% condition')
+      .replace(/Noch keine Fahrzeug-Änderung im Spiel erkannt/g, 'No vehicle count change detected in game yet')
+      .replace(/Aktion fehlgeschlagen:/g, 'Action failed:')
+      .replace(/Stau-Warnung:/g, 'Traffic jam warning:')
+      .replace(/Geschwindigkeit um (\d+)% eingebrochen!/g, 'Speed dropped by $1%!');
+  }
 
   // --- Global State ---
   let ws = null;
@@ -220,12 +868,13 @@
   }
 
   function extractCityFromLineName(name) {
-    if (!name) return 'Unbekannt';
+    const fallback = currentLang === 'de' ? 'Unbekannt' : 'Unknown';
+    if (!name) return fallback;
     const parts = name.split(/\s*-\s*/);
     if (parts.length > 1) return parts[0].trim();
     const colonParts = name.split(':');
     if (colonParts.length > 1) return colonParts[0].trim();
-    return name.split(' ')[0] || 'Unbekannt';
+    return name.split(' ')[0] || fallback;
   }
 
   // --- Inline Sparkline SVG Generator ---
@@ -455,16 +1104,16 @@
     if (hData) {
       if (selectedUnit === 'year') {
         netVal = hData.ratePerYear;
-        netFormatted = `${formatMoney(netVal, true)} / Jahr`;
+        netFormatted = `${formatMoney(netVal, true)} ${currentLang === 'de' ? '/ Jahr' : '/ yr'}`;
       } else if (selectedUnit === 'month') {
         netVal = hData.ratePerMonth;
-        netFormatted = `${formatMoney(netVal, true)} / Monat`;
+        netFormatted = `${formatMoney(netVal, true)} ${currentLang === 'de' ? '/ Monat' : '/ mo'}`;
       } else if (selectedUnit === 'day') {
         netVal = hData.ratePerDay;
-        netFormatted = `${formatMoney(netVal, true)} / Tag`;
+        netFormatted = `${formatMoney(netVal, true)} ${currentLang === 'de' ? '/ Tag' : '/ day'}`;
       } else {
         netVal = hData.ratePerMin;
-        netFormatted = `${formatMoney(netVal, true)} / Min`;
+        netFormatted = `${formatMoney(netVal, true)} ${currentLang === 'de' ? '/ Min' : '/ min'}`;
       }
 
       if (selectedHorizon === 'all') {
@@ -488,7 +1137,7 @@
       }
     } else {
       netVal = data.nettoPerMin || (data.finances && data.finances.ratePerMin) || (data.totalCashflow60s || 0);
-      netFormatted = `${formatMoney(netVal, true)} / Min`;
+      netFormatted = `${formatMoney(netVal, true)} ${currentLang === 'de' ? '/ Min' : '/ min'}`;
       subtext = currentLang === 'de' ? 'Live 60s' : 'Live 60s';
     }
 
@@ -501,7 +1150,7 @@
         week: currentLang === 'de' ? 'Netto-Saldo (7 Tage Ø)' : 'Net Profit (7d Avg)',
         live: currentLang === 'de' ? 'Netto-Saldo (Live 60s)' : 'Net Profit (Live 60s)'
       };
-      elTitle.textContent = horizonLabels[selectedHorizon] || 'Operativer Netto-Saldo';
+      elTitle.textContent = horizonLabels[selectedHorizon] || (currentLang === 'de' ? 'Operativer Netto-Saldo' : 'Operating Net Balance');
     }
 
     const elNetto = document.getElementById('kpiNettoMin');
@@ -572,10 +1221,12 @@
 
     const elBalSub = document.getElementById('kpiBalanceSub');
     if (elBalSub) {
+      const debtLabel = currentLang === 'de' ? 'Schulden' : 'Debt';
+      const ytdLabel = currentLang === 'de' ? 'Jhr' : 'YTD';
       if (fin.runwayMinutes !== null && fin.runwayMinutes < 60) {
-        elBalSub.innerHTML = `<span style="color: var(--status-rose); font-weight: 700;">⚠️ Runway: ~${fin.runwayMinutes} Min</span> • Debt: ${formatMoney(fin.loan || 0)}`;
+        elBalSub.innerHTML = `<span style="color: var(--status-rose); font-weight: 700;">⚠️ Runway: ~${fin.runwayMinutes} Min</span> • ${debtLabel}: ${formatMoney(fin.loan || 0)}`;
       } else {
-        elBalSub.textContent = `Debt: ${formatMoney(fin.loan || 0)} • YTD: ${formatMoney(fin.earningsYear || 0, true)}`;
+        elBalSub.textContent = `${debtLabel}: ${formatMoney(fin.loan || 0)} • ${ytdLabel}: ${formatMoney(fin.earningsYear || 0, true)}`;
       }
     }
 
@@ -621,7 +1272,7 @@
     const elCargoUtil = document.getElementById('kpiCargoUtil');
     if (elCargoUtil) elCargoUtil.textContent = `${cargo.util}%`;
     const elCargoLoadCap = document.getElementById('kpiCargoLoadCap');
-    if (elCargoLoadCap) elCargoLoadCap.textContent = `${cargo.load} / ${cargo.capacity} Fracht`;
+    if (elCargoLoadCap) elCargoLoadCap.textContent = `${cargo.load} / ${cargo.capacity} ${currentLang === 'de' ? 'Fracht' : 'Cargo'}`;
     const elCargoBar = document.getElementById('kpiCargoBar');
     if (elCargoBar) elCargoBar.style.width = `${Math.min(100, cargo.util)}%`;
     const elCargoWait = document.getElementById('kpiCargoWaiting');
@@ -633,7 +1284,7 @@
     const elInterest = document.getElementById('kpiInterestVal');
     if (elInterest) {
       const interestM = fin.interestPerMonth || Math.round(((fin.loan || 0) * 0.015) / 12);
-      elInterest.textContent = `${formatMoney(interestM, false)}/M`;
+      elInterest.textContent = `${formatMoney(interestM, false)}/${currentLang === 'de' ? 'M' : 'mo'}`;
     }
     const elLoanSub = document.getElementById('kpiLoanSub');
     if (elLoanSub) {
@@ -668,7 +1319,7 @@
     const cargo = data.cargoSummary || { load: 0, capacity: 0, waiting: 0, lineCount: 0, vehicleCount: 0, util: 0 };
 
     const elPaxFleet = document.getElementById('paxFleetSub');
-    if (elPaxFleet) elPaxFleet.textContent = `${pax.lineCount} Linien • ${pax.vehicleCount} Fahrzeuge`;
+    if (elPaxFleet) elPaxFleet.textContent = currentLang === 'de' ? `${pax.lineCount} Linien • ${pax.vehicleCount} Fahrzeuge` : `${pax.lineCount} Lines • ${pax.vehicleCount} Vehicles`;
     const elPaxUtil = document.getElementById('paxUtilVal');
     if (elPaxUtil) elPaxUtil.textContent = `${pax.util}%`;
     const elPaxBar = document.getElementById('paxUtilBar');
@@ -679,15 +1330,15 @@
     if (elPaxWait) elPaxWait.textContent = `${pax.waiting} Pax`;
 
     const elCargoFleet = document.getElementById('cargoFleetSub');
-    if (elCargoFleet) elCargoFleet.textContent = `${cargo.lineCount} Linien • ${cargo.vehicleCount} Fahrzeuge`;
+    if (elCargoFleet) elCargoFleet.textContent = currentLang === 'de' ? `${cargo.lineCount} Linien • ${cargo.vehicleCount} Fahrzeuge` : `${cargo.lineCount} Lines • ${cargo.vehicleCount} Vehicles`;
     const elCargoUtil = document.getElementById('cargoUtilVal');
     if (elCargoUtil) elCargoUtil.textContent = `${cargo.util}%`;
     const elCargoBar = document.getElementById('cargoUtilBar');
     if (elCargoBar) elCargoBar.style.width = `${Math.min(100, cargo.util)}%`;
     const elCargoLoad = document.getElementById('cargoLoadCap');
-    if (elCargoLoad) elCargoLoad.textContent = `${cargo.load} / ${cargo.capacity} Fracht`;
+    if (elCargoLoad) elCargoLoad.textContent = `${cargo.load} / ${cargo.capacity} ${currentLang === 'de' ? 'Fracht' : 'Cargo'}`;
     const elCargoWait = document.getElementById('cargoWaitingVal');
-    if (elCargoWait) elCargoWait.textContent = `${cargo.waiting} Fracht`;
+    if (elCargoWait) elCargoWait.textContent = `${cargo.waiting} ${currentLang === 'de' ? 'Fracht' : 'Cargo'}`;
 
     const totalWaiting = (pax.waiting || 0) + (cargo.waiting || 0);
     const elTotWait = document.getElementById('totalWaitingVal');
@@ -695,7 +1346,7 @@
     const elPaxSplit = document.getElementById('paxWaitSplit');
     if (elPaxSplit) elPaxSplit.textContent = `👥 ${pax.waiting || 0} Pax`;
     const elCargoSplit = document.getElementById('cargoWaitSplit');
-    if (elCargoSplit) elCargoSplit.textContent = `📦 ${cargo.waiting || 0} Fracht`;
+    if (elCargoSplit) elCargoSplit.textContent = `📦 ${cargo.waiting || 0} ${currentLang === 'de' ? 'Fracht' : 'Cargo'}`;
 
     const tbody = document.getElementById('telemetryTableBody');
     if (!tbody) return;
@@ -796,19 +1447,19 @@
         curUtil = (l.avg5m && typeof l.avg5m.util === 'number') ? l.avg5m.util : (l.avgUtil60s || l.utilization || 0);
         curCash = l.lineAvgPerYear !== undefined ? l.lineAvgPerYear : (l.cashflow60s * 525600 / 60);
         cashSubtext = currentLang === 'de' ? 'Ø Ingame-Jahr' : 'Avg in-game year';
-        cashUnit = '/J';
+        cashUnit = currentLang === 'de' ? '/J' : '/yr';
       } else if (tableDisplayMode === 'month') {
         curLoad = (l.avg5m && typeof l.avg5m.load === 'number') ? Math.round(l.avg5m.load * 10) / 10 : (l.avgLoad60s || l.load || 0);
         curUtil = (l.avg5m && typeof l.avg5m.util === 'number') ? l.avg5m.util : (l.avgUtil60s || l.utilization || 0);
         curCash = l.lineAvgPerMonth !== undefined ? l.lineAvgPerMonth : (l.cashflow60s * 43800 / 60);
         cashSubtext = currentLang === 'de' ? 'Ø Ingame-Monat' : 'Avg in-game month';
-        cashUnit = '/M';
+        cashUnit = currentLang === 'de' ? '/M' : '/mo';
       } else if (tableDisplayMode === 'day') {
         curLoad = (l.avg5m && typeof l.avg5m.load === 'number') ? Math.round(l.avg5m.load * 10) / 10 : (l.avgLoad60s || l.load || 0);
         curUtil = (l.avg5m && typeof l.avg5m.util === 'number') ? l.avg5m.util : (l.avgUtil60s || l.utilization || 0);
         curCash = l.lineAvgPerDay !== undefined ? l.lineAvgPerDay : (l.cashflow60s * 1440 / 60);
         cashSubtext = currentLang === 'de' ? 'Ø Ingame-Tag' : 'Avg in-game day';
-        cashUnit = '/T';
+        cashUnit = currentLang === 'de' ? '/T' : '/d';
       } else if (tableDisplayMode === 'live') {
         curLoad = l.liveLoad !== undefined ? l.liveLoad : (l.load || 0);
         curUtil = l.liveUtil !== undefined ? l.liveUtil : (l.utilization || 0);
@@ -912,7 +1563,7 @@
             </div>
             <div style="display: flex; align-items: center; gap: 4px; flex-wrap: wrap;">
               ${townsStr ? `<span style="font-size: 0.7rem; color: var(--text-muted); font-family: var(--font-mono);">📍 ${escapeHtml(townsStr)}</span>` : ''}
-              ${l.cargoType ? `<span style="background: rgba(255,255,255,0.06); padding: 1px 5px; border-radius: 3px; font-size: 0.68rem; color: var(--accent-cyan); font-family: var(--font-mono);">${escapeHtml(l.cargoType)}</span>` : ''}
+              ${l.cargoType ? `<span style="background: rgba(255,255,255,0.06); padding: 1px 5px; border-radius: 3px; font-size: 0.68rem; color: var(--accent-cyan); font-family: var(--font-mono);">${escapeHtml(translateServerText(l.cargoType))}</span>` : ''}
             </div>
           </td>
 
@@ -990,7 +1641,7 @@
               </span>
               ${(l.costPenalty || 0) > 0 ? `
                 <span style="background: rgba(244,63,94,0.18); border: 1px solid rgba(244,63,94,0.3); color: var(--status-rose); font-size: 0.68rem; padding: 1px 4px; border-radius: 3px; font-family: var(--font-mono);">
-                  +${l.costPenalty}% (${formatMoney(l.potentialSavingsYear)}/J)
+                  +${l.costPenalty}% (${formatMoney(l.potentialSavingsYear)}/${currentLang === 'de' ? 'J' : 'yr'})
                 </span>
               ` : `
                 <span style="color: var(--text-dim); font-size: 0.7rem;">✓ OK</span>
@@ -1002,7 +1653,7 @@
           <td style="padding: 7px 8px; text-align: center; white-space: nowrap;">
             <div style="display: flex; align-items: center; justify-content: center; gap: 4px;">
               <button class="btn btn-sm btn-primary" style="padding: 3px 6px; font-size: 0.7rem;" title="${currentLang === 'de' ? '1 Duplikat kaufen und auf Linie setzen' : 'Buy 1 duplicate vehicle'}" onclick="event.stopPropagation(); window.dashboard.triggerManualBuy(${l.id}, '${escapeHtml(l.name)}')">
-                <span>+ Fzg</span>
+                <span>${currentLang === 'de' ? '+ Fzg' : '+ Veh'}</span>
               </button>
               <button class="btn btn-sm btn-outline" style="padding: 3px 6px; font-size: 0.7rem; border-color: rgba(56, 189, 248, 0.4); color: #38bdf8;" title="${currentLang === 'de' ? 'Ältestes / schlechtestes Fahrzeug überholen' : 'Overhaul worn out vehicle'}" onclick="event.stopPropagation(); window.dashboard.triggerManualOverhaul(${l.id}, '${escapeHtml(l.name)}')">
                 <span>🔄</span>
@@ -1144,7 +1795,7 @@
 
     const elRateHr = document.getElementById('finRatePerHourVal');
     if (elRateHr) {
-      elRateHr.textContent = `Projected: ${formatMoney(rate * 60, true)}/h`;
+      elRateHr.textContent = `${currentLang === 'de' ? 'Prognose' : 'Projected'}: ${formatMoney(rate * 60, true)}/h`;
     }
 
     const elLoan = document.getElementById('finLoanVal');
@@ -1274,21 +1925,21 @@
       const h = avg[cfg.key] || { ratePerYear: 0, ratePerMonth: 0, ratePerDay: 0, ratePerMin: 0, delta: 0, days: 0 };
       const isActive = selectedHorizon === cfg.key;
       const rateVal = selectedUnit === 'year' ? h.ratePerYear : (selectedUnit === 'month' ? h.ratePerMonth : (selectedUnit === 'day' ? h.ratePerDay : h.ratePerMin));
-      const rateUnitText = selectedUnit === 'year' ? '/Jahr' : (selectedUnit === 'month' ? '/Monat' : (selectedUnit === 'day' ? '/Tag' : '/Min'));
+      const rateUnitText = selectedUnit === 'year' ? (currentLang === 'de' ? '/Jahr' : '/yr') : (selectedUnit === 'month' ? (currentLang === 'de' ? '/Monat' : '/mo') : (selectedUnit === 'day' ? (currentLang === 'de' ? '/Tag' : '/day') : '/min'));
       const isPos = (rateVal || 0) >= 0;
 
       return `
         <div class="horizon-card ${isActive ? 'active' : ''}" onclick="window.dashboard.setGlobalHorizon('${cfg.key}')">
           <div class="horizon-header">
             <span>${cfg.icon} ${cfg.title}</span>
-            ${isActive ? `<span style="font-size: 0.72rem; color: #38bdf8; font-weight: 700;">● AKTIV</span>` : ''}
+            ${isActive ? `<span style="font-size: 0.72rem; color: #38bdf8; font-weight: 700;">● ${currentLang === 'de' ? 'AKTIV' : 'ACTIVE'}</span>` : ''}
           </div>
           <div class="horizon-rate" style="color: ${isPos ? 'var(--status-emerald)' : 'var(--status-rose)'};">
             ${formatMoney(rateVal, true)} <span style="font-size: 0.8rem; color: var(--text-muted); font-weight: 500;">${rateUnitText}</span>
           </div>
           <div class="horizon-meta">
             <span>📅 ${h.startDate || '-'} ➔ ${h.endDate || '-'} (${cfg.sub(h)})</span>
-            <span style="color: ${h.delta >= 0 ? '#6ee7b7' : '#fca5a5'};">Netto-Delta: ${formatMoney(h.delta, true)}</span>
+            <span style="color: ${h.delta >= 0 ? '#6ee7b7' : '#fca5a5'};">${currentLang === 'de' ? 'Netto-Delta' : 'Net Delta'}: ${formatMoney(h.delta, true)}</span>
           </div>
         </div>
       `;
@@ -1367,15 +2018,15 @@
 
     const rows = [
       {
-        header: currentLang === 'de' ? 'Road (Straße & LKW/Busse)' : 'Road (Trucks & Busses)',
+        header: currentLang === 'de' ? 'Road (Straße & LKW/Busse)' : 'Road (Trucks & Buses)',
         isHeader: true,
         subtotal: years.map((y, idx) => getRoadTotal(idx, y)),
         children: [
-          { name: 'Running Costs Vehicles', vals: years.map((y, idx) => getVal('ROAD', 'Running Costs Vehicles', 'runningCosts', idx, y)) },
-          { name: 'Maintenance Vehicles', vals: years.map((y, idx) => getVal('ROAD', 'Maintenance Vehicles', 'maintenance', idx, y)) },
-          { name: 'Upkeep Roads', vals: years.map((y, idx) => getVal('ROAD', 'Upkeep Roads', 'upkeepRoads', idx, y)) },
-          { name: 'Upkeep Buildings', vals: years.map((y, idx) => getVal('ROAD', 'Upkeep Buildings', 'upkeepBuildings', idx, y)) },
-          { name: 'Revenue', vals: years.map((y, idx) => getVal('ROAD', 'Revenue', 'revenue', idx, y)) }
+          { name: currentLang === 'de' ? 'Betriebskosten Fahrzeuge' : 'Running Costs Vehicles', vals: years.map((y, idx) => getVal('ROAD', 'Running Costs Vehicles', 'runningCosts', idx, y)) },
+          { name: currentLang === 'de' ? 'Wartung Fahrzeuge' : 'Maintenance Vehicles', vals: years.map((y, idx) => getVal('ROAD', 'Maintenance Vehicles', 'maintenance', idx, y)) },
+          { name: currentLang === 'de' ? 'Unterhalt Straßen' : 'Upkeep Roads', vals: years.map((y, idx) => getVal('ROAD', 'Upkeep Roads', 'upkeepRoads', idx, y)) },
+          { name: currentLang === 'de' ? 'Unterhalt Gebäude' : 'Upkeep Buildings', vals: years.map((y, idx) => getVal('ROAD', 'Upkeep Buildings', 'upkeepBuildings', idx, y)) },
+          { name: currentLang === 'de' ? 'Einnahmen' : 'Revenue', vals: years.map((y, idx) => getVal('ROAD', 'Revenue', 'revenue', idx, y)) }
         ]
       },
       {
@@ -1389,7 +2040,7 @@
         isHeader: true,
         subtotal: years.map((y, idx) => getVal('OTHER', 'Upkeep Warehouses', 'warehouses', idx, y)),
         children: [
-          { name: 'Upkeep Warehouses', vals: years.map((y, idx) => getVal('OTHER', 'Upkeep Warehouses', 'warehouses', idx, y)) }
+          { name: currentLang === 'de' ? 'Unterhalt Warenhäuser' : 'Upkeep Warehouses', vals: years.map((y, idx) => getVal('OTHER', 'Upkeep Warehouses', 'warehouses', idx, y)) }
         ]
       },
       {
@@ -1403,11 +2054,11 @@
           return r + i + w + v;
         }),
         children: [
-          { name: 'Roads (Straßenbau)', vals: years.map((y, idx) => getVal('INVESTMENT', 'Roads', 'invRoads', idx, y)) },
-          { name: 'Tracks (Gleisbau)', vals: years.map(() => 0) },
-          { name: 'Infrastructure (Stationen & Depots)', vals: years.map((y, idx) => getVal('INVESTMENT', 'Infrastructure', 'invInfra', idx, y)) },
-          { name: 'Warehouses (Warenhäuser Bau)', vals: years.map((y, idx) => getVal('INVESTMENT', 'Warehouses', 'invWarehouses', idx, y)) },
-          { name: 'Vehicles (Fahrzeugkäufe)', vals: years.map((y, idx) => getVal('INVESTMENT', 'Vehicles', 'invVehicles', idx, y)) }
+          { name: currentLang === 'de' ? 'Straßenbau' : 'Roads Construction', vals: years.map((y, idx) => getVal('INVESTMENT', 'Roads', 'invRoads', idx, y)) },
+          { name: currentLang === 'de' ? 'Gleisbau' : 'Track Construction', vals: years.map(() => 0) },
+          { name: currentLang === 'de' ? 'Infrastruktur (Stationen & Depots)' : 'Infrastructure (Stations & Depots)', vals: years.map((y, idx) => getVal('INVESTMENT', 'Infrastructure', 'invInfra', idx, y)) },
+          { name: currentLang === 'de' ? 'Warenhäuser Bau' : 'Warehouses Construction', vals: years.map((y, idx) => getVal('INVESTMENT', 'Warehouses', 'invWarehouses', idx, y)) },
+          { name: currentLang === 'de' ? 'Fahrzeugkäufe' : 'Vehicle Purchases', vals: years.map((y, idx) => getVal('INVESTMENT', 'Vehicles', 'invVehicles', idx, y)) }
         ]
       },
       {
@@ -1415,8 +2066,8 @@
         isHeader: true,
         subtotal: years.map((y, idx) => (fin.interestByYear && fin.interestByYear[idx] !== undefined) ? -Math.abs(fin.interestByYear[idx]) : 0),
         children: [
-          { name: 'Loan (Kreditbestand)', vals: years.map((y, idx) => (fin.loanByYear && fin.loanByYear[idx] !== undefined) ? fin.loanByYear[idx] : (fin.loan || 0)) },
-          { name: 'Interest (Zinsaufwand)', vals: years.map((y, idx) => (fin.interestByYear && fin.interestByYear[idx] !== undefined) ? -Math.abs(fin.interestByYear[idx]) : 0) }
+          { name: currentLang === 'de' ? 'Kreditbestand' : 'Loan Principal', vals: years.map((y, idx) => (fin.loanByYear && fin.loanByYear[idx] !== undefined) ? fin.loanByYear[idx] : (fin.loan || 0)) },
+          { name: currentLang === 'de' ? 'Zinsaufwand' : 'Interest Expense', vals: years.map((y, idx) => (fin.interestByYear && fin.interestByYear[idx] !== undefined) ? -Math.abs(fin.interestByYear[idx]) : 0) }
         ]
       }
     ];
@@ -1590,7 +2241,7 @@
     if (badgeLoan) {
       const loan = fin.loan || 0;
       const interestM = fin.interestPerMonth || Math.round((loan * 0.015) / 12);
-      badgeLoan.textContent = `${formatMoney(loan)} (Zins: ${formatMoney(interestM)}/M)`;
+      badgeLoan.textContent = `${formatMoney(loan)} (${currentLang === 'de' ? 'Zins' : 'Int'}: ${formatMoney(interestM)}/${currentLang === 'de' ? 'M' : 'mo'})`;
     }
 
     const badgeUtil = document.getElementById('badgeCockpitUtil');
@@ -1615,7 +2266,7 @@
           data: {
             labels: dateLabels,
             datasets: [{
-              label: 'Kontostand ($)',
+              label: currentLang === 'de' ? 'Kontostand ($)' : 'Balance ($)',
               data: recentPts.map(p => p.balance),
               borderColor: '#38bdf8',
               backgroundColor: 'rgba(56, 189, 248, 0.12)',
@@ -1638,6 +2289,7 @@
         });
       } else {
         chartCockpitBalance.data.labels = dateLabels;
+        chartCockpitBalance.data.datasets[0].label = currentLang === 'de' ? 'Kontostand ($)' : 'Balance ($)';
         chartCockpitBalance.data.datasets[0].data = recentPts.map(p => p.balance);
         const lastBal = recentPts[recentPts.length - 1].balance;
         chartCockpitBalance.data.datasets[0].borderColor = lastBal >= 0 ? '#10b981' : '#f43f5e';
@@ -1656,7 +2308,7 @@
             labels: dateLabels,
             datasets: [
               {
-                label: 'Kredit ($)',
+                label: currentLang === 'de' ? 'Kredit ($)' : 'Loan ($)',
                 data: recentPts.map(p => p.loan || 0),
                 borderColor: '#f43f5e',
                 backgroundColor: 'rgba(244, 63, 94, 0.08)',
@@ -1667,7 +2319,7 @@
                 yAxisID: 'y'
               },
               {
-                label: 'Zinsen/Monat ($)',
+                label: currentLang === 'de' ? 'Zinsen/Monat ($)' : 'Interest/Mo ($)',
                 data: recentPts.map(p => p.interest ? Math.round(p.interest / 12) : Math.round((p.loan || 0) * 0.015 / 12)),
                 borderColor: '#fbbf24',
                 borderDash: [3, 3],
@@ -1691,6 +2343,8 @@
         });
       } else {
         chartCockpitLoan.data.labels = dateLabels;
+        chartCockpitLoan.data.datasets[0].label = currentLang === 'de' ? 'Kredit ($)' : 'Loan ($)';
+        chartCockpitLoan.data.datasets[1].label = currentLang === 'de' ? 'Zinsen/Monat ($)' : 'Interest/Mo ($)';
         chartCockpitLoan.data.datasets[0].data = recentPts.map(p => p.loan || 0);
         chartCockpitLoan.data.datasets[1].data = recentPts.map(p => p.interest ? Math.round(p.interest / 12) : Math.round((p.loan || 0) * 0.015 / 12));
         chartCockpitLoan.update('none');
@@ -1713,7 +2367,7 @@
           data: {
             labels: utilLabels,
             datasets: [{
-              label: 'Auslastung %',
+              label: currentLang === 'de' ? 'Auslastung %' : 'Utilization %',
               data: recentNet.map(p => p.utilization || 0),
               borderColor: '#a855f7',
               backgroundColor: 'rgba(168, 85, 247, 0.15)',
@@ -1736,6 +2390,7 @@
         });
       } else {
         chartCockpitUtil.data.labels = utilLabels;
+        chartCockpitUtil.data.datasets[0].label = currentLang === 'de' ? 'Auslastung %' : 'Utilization %';
         chartCockpitUtil.data.datasets[0].data = recentNet.map(p => p.utilization || 0);
         chartCockpitUtil.update('none');
       }
@@ -1782,9 +2437,11 @@
         <div style="grid-column: 1 / -1; padding: 12px 16px; background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.25); border-radius: var(--radius-sm); display: flex; align-items: center; gap: 10px;">
           <span style="font-size: 1.3rem;">✅</span>
           <div>
-            <strong style="color: var(--status-emerald); font-size: 0.88rem;">Flotten optimal ausbalanciert</strong>
+            <strong style="color: var(--status-emerald); font-size: 0.88rem;">${currentLang === 'de' ? 'Flotten optimal ausbalanciert' : 'Fleets Optimally Balanced'}</strong>
             <div style="font-size: 0.76rem; color: #cbd5e1;">
-              Aktuell gibt es keine unausgelasteten Spenderlinien mit Stau auf Empfängerlinien ($0 Investition nötig).
+              ${currentLang === 'de'
+                ? 'Aktuell gibt es keine unausgelasteten Spenderlinien mit Stau auf Empfängerlinien ($0 Investition nötig).'
+                : 'Currently no underutilized donor lines matching congested receiver lines ($0 investment needed).'}
             </div>
           </div>
         </div>
@@ -1798,22 +2455,22 @@
     container.innerHTML = displayList.map(s => `
       <div class="panel-box" style="padding: 10px 14px; border-left: 3px solid ${s.urgency === 'HIGH' ? 'var(--status-rose)' : 'var(--status-amber)'}; background: rgba(15, 23, 42, 0.9);">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; flex-wrap: wrap; gap: 6px;">
-          <strong style="color: #fff; font-size: 0.88rem;">💡 ${escapeHtml(s.title)}</strong>
+          <strong style="color: #fff; font-size: 0.88rem;">💡 ${escapeHtml(currentLang === 'de' ? s.title : (s.titleEn || translateServerText(s.title)))}</strong>
           <span class="badge" style="background: rgba(16, 185, 129, 0.2); color: var(--status-emerald); border: 1px solid rgba(16, 185, 129, 0.35); font-weight: 700; font-size: 0.7rem;">
-            $0 Investition
+            ${currentLang === 'de' ? '$0 Investition' : '$0 Investment'}
           </span>
         </div>
         <div style="font-size: 0.78rem; color: #cbd5e1; line-height: 1.35; margin-bottom: 6px;">
-          ${escapeHtml(s.reason)}
+          ${escapeHtml(currentLang === 'de' ? s.reason : (s.reasonEn || translateServerText(s.reason)))}
         </div>
         <div style="display: flex; justify-content: space-between; align-items: center; background: rgba(0,0,0,0.35); padding: 6px 10px; border-radius: 4px; font-size: 0.74rem; flex-wrap: wrap; gap: 6px;">
-          <span style="color: var(--status-emerald); font-weight: 600;">✨ ${escapeHtml(s.benefit)}</span>
+          <span style="color: var(--status-emerald); font-weight: 600;">✨ ${escapeHtml(currentLang === 'de' ? s.benefit : (s.benefitEn || translateServerText(s.benefit)))}</span>
           <div style="display: flex; gap: 6px; align-items: center;">
             <button class="btn btn-sm btn-primary" style="font-size: 0.72rem; padding: 3px 10px; background: linear-gradient(135deg, rgba(16, 185, 129, 0.3), rgba(16, 185, 129, 0.15)); border-color: rgba(16, 185, 129, 0.4); color: #34d399;" onclick="window.dashboard.executeTransfer(${s.fromLineId}, ${s.toLineId}, ${s.vehicleId || 'null'}, '${escapeHtml(s.fromLineName)}', '${escapeHtml(s.toLineName)}')">
               🔁 ${currentLang === 'de' ? 'Jetzt umverteilen ($0)' : 'Reassign ($0)'}
             </button>
             <button class="btn btn-glass" style="font-size: 0.72rem; padding: 2px 7px;" onclick="window.dashboard.openRouteDetails(${s.fromLineId})">
-              Linie ➔
+              ${currentLang === 'de' ? 'Linie ➔' : 'Route ➔'}
             </button>
           </div>
         </div>
@@ -1873,31 +2530,31 @@
     tbody.innerHTML = stations.map(s => {
       const isPax = s.isPax;
       const typeBadge = isPax
-        ? `<span class="badge" style="background: rgba(6,182,212,0.15); color: var(--accent-cyan);">👥 Personen</span>`
-        : `<span class="badge" style="background: rgba(168,85,247,0.15); color: #d8b4fe;">📦 Warenhaus</span>`;
+        ? `<span class="badge" style="background: rgba(6,182,212,0.15); color: var(--accent-cyan);">👥 ${currentLang === 'de' ? 'Personen' : 'Passenger'}</span>`
+        : `<span class="badge" style="background: rgba(168,85,247,0.15); color: #d8b4fe;">📦 ${currentLang === 'de' ? 'Warenhaus' : 'Warehouse'}</span>`;
 
       let statBadge = '';
       if (s.status === 'OVERFLOW') {
-        statBadge = `<span class="badge" style="background: rgba(244,63,94,0.2); color: var(--status-rose); border: 1px solid rgba(244,63,94,0.4); font-weight: 700;">🔴 ZU KLEIN (Stau!)</span>`;
+        statBadge = `<span class="badge" style="background: rgba(244,63,94,0.2); color: var(--status-rose); border: 1px solid rgba(244,63,94,0.4); font-weight: 700;">🔴 ${currentLang === 'de' ? 'ZU KLEIN (Stau!)' : 'TOO SMALL (Congested!)'}</span>`;
       } else if (s.status === 'BUSY') {
-        statBadge = `<span class="badge" style="background: rgba(245,158,11,0.2); color: var(--status-amber); border: 1px solid rgba(245,158,11,0.4); font-weight: 700;">🟡 Hohe Auslastung</span>`;
+        statBadge = `<span class="badge" style="background: rgba(245,158,11,0.2); color: var(--status-amber); border: 1px solid rgba(245,158,11,0.4); font-weight: 700;">🟡 ${currentLang === 'de' ? 'Hohe Auslastung' : 'High Load'}</span>`;
       } else if (s.status === 'UNDERUTILIZED') {
-        statBadge = `<span class="badge" style="background: rgba(148,163,184,0.15); color: #94a3b8; border: 1px solid rgba(148,163,184,0.3);">🟢 ZU GROSS (Geringer Durchsatz)</span>`;
+        statBadge = `<span class="badge" style="background: rgba(148,163,184,0.15); color: #94a3b8; border: 1px solid rgba(148,163,184,0.3);">🟢 ${currentLang === 'de' ? 'ZU GROSS (Geringer Durchsatz)' : 'OVERSIZED (Low Throughput)'}</span>`;
       } else {
         statBadge = `<span class="badge" style="background: rgba(16,185,129,0.15); color: var(--status-emerald); border: 1px solid rgba(16,185,129,0.3);">⚖️ Optimal</span>`;
       }
 
-      const linesStr = (s.lines && s.lines.length > 0) ? s.lines.join(', ') : 'Keine';
+      const linesStr = (s.lines && s.lines.length > 0) ? s.lines.join(', ') : (currentLang === 'de' ? 'Keine' : 'None');
 
       return `
         <tr style="background: rgba(15, 23, 42, 0.35); border-bottom: 1px solid rgba(255, 255, 255, 0.04);">
           <td style="padding: 9px 14px; font-weight: 600; color: #fff;">
-            ${escapeHtml(s.name)}
+            ${escapeHtml(translateServerText(s.name))}
             ${s.town ? `<div style="font-size: 0.72rem; color: var(--text-dim); font-weight: normal;">📍 ${escapeHtml(s.town)}</div>` : ''}
           </td>
           <td style="padding: 9px 14px;">${typeBadge}</td>
           <td style="padding: 9px 14px; text-align: right; font-family: var(--font-mono); font-weight: 700; color: ${s.liveWaiting >= 40 ? 'var(--status-rose)' : (s.liveWaiting >= 15 ? 'var(--status-amber)' : '#fff')};">
-            ${(s.liveWaiting || 0).toLocaleString()} ${isPax ? 'Pax' : 'Fracht'}
+            ${(s.liveWaiting || 0).toLocaleString()} ${isPax ? 'Pax' : (currentLang === 'de' ? 'Fracht' : 'Cargo')}
           </td>
           <td style="padding: 9px 14px; text-align: right; font-family: var(--font-mono); color: var(--text-muted);">
             ${(s.avgWaiting5m || 0).toLocaleString()}
@@ -2000,7 +2657,7 @@
         (waiting >= 60 && waiting > (l.avgWaiting5m || 20) * 1.5 && (l.avgSpeed60s === 0 || curUtil > 90)); // Bottleneck surge
 
       if (isStrongGainer && !isStrongDecliner) {
-        let badgeText = `▲ +${Math.max(1, pctCash)}% GEWINN`;
+        let badgeText = `▲ +${Math.max(1, pctCash)}% ${currentLang === 'de' ? 'GEWINN' : 'GAIN'}`;
         let reason = '';
         if (baselineCash <= -10000 && recentCash >= 15000) {
           badgeText = currentLang === 'de' ? '🔄 TURNAROUND' : '🔄 TURNAROUND';
@@ -2031,7 +2688,7 @@
           reason
         });
       } else if (isStrongDecliner) {
-        let badgeText = `▼ ${pctCash}% EINBRUCH`;
+        let badgeText = `▼ ${pctCash}% ${currentLang === 'de' ? 'EINBRUCH' : 'DROP'}`;
         let reason = '';
         if (baselineCash >= 15000 && recentCash <= -5000) {
           badgeText = currentLang === 'de' ? '🚨 MARGENKOLLAPS' : '🚨 MARGIN COLLAPSE';
@@ -2119,7 +2776,7 @@
               <div style="display: flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden;">
                 <span class="trend-badge-delta gain">${g.badgeText}</span>
                 <span class="trend-item-name" title="${escapeHtml(l.name)}">${escapeHtml(l.name)}</span>
-                <span style="font-size: 0.7rem; color: var(--text-dim); font-family: var(--font-mono); white-space: nowrap;">(${l.vehicleCount || 0} Fzg)</span>
+                <span style="font-size: 0.7rem; color: var(--text-dim); font-family: var(--font-mono); white-space: nowrap;">(${l.vehicleCount || 0} ${currentLang === 'de' ? 'Fzg' : 'units'})</span>
               </div>
               <div style="font-family: var(--font-mono); font-weight: 700; color: var(--status-emerald); font-size: 0.82rem; white-space: nowrap;">
                 ${formatMoney(g.recentCash, true)}/m
@@ -2128,7 +2785,7 @@
 
             <div class="trend-item-metrics">
               <span style="color: var(--text-dim);">5m Base: <strong style="color: #cbd5e1;">${formatMoney(g.baselineCash, true)}/m</strong></span>
-              <span style="color: var(--text-dim);">Last: <strong style="color: ${g.curUtil >= 65 ? 'var(--status-emerald)' : '#cbd5e1'};">${g.curUtil}% (${g.deltaUtil >= 0 ? '+' : ''}${g.deltaUtil}%)</strong></span>
+              <span style="color: var(--text-dim);">${currentLang === 'de' ? 'Last' : 'Load'}: <strong style="color: ${g.curUtil >= 65 ? 'var(--status-emerald)' : '#cbd5e1'};">${g.curUtil}% (${g.deltaUtil >= 0 ? '+' : ''}${g.deltaUtil}%)</strong></span>
             </div>
 
             <div class="trend-item-reason" title="${escapeHtml(g.reason)}">
@@ -2155,7 +2812,7 @@
               <div style="display: flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden;">
                 <span class="trend-badge-delta loss">${d.badgeText}</span>
                 <span class="trend-item-name" title="${escapeHtml(l.name)}">${escapeHtml(l.name)}</span>
-                <span style="font-size: 0.7rem; color: var(--text-dim); font-family: var(--font-mono); white-space: nowrap;">(${l.vehicleCount || 0} Fzg)</span>
+                <span style="font-size: 0.7rem; color: var(--text-dim); font-family: var(--font-mono); white-space: nowrap;">(${l.vehicleCount || 0} ${currentLang === 'de' ? 'Fzg' : 'units'})</span>
               </div>
               <div style="font-family: var(--font-mono); font-weight: 700; color: ${d.recentCash >= 0 ? 'var(--status-emerald)' : 'var(--status-rose)'}; font-size: 0.82rem; white-space: nowrap;">
                 ${formatMoney(d.recentCash, true)}/m
@@ -2164,7 +2821,7 @@
 
             <div class="trend-item-metrics">
               <span style="color: var(--text-dim);">5m Base: <strong style="color: #cbd5e1;">${formatMoney(d.baselineCash, true)}/m</strong></span>
-              <span style="color: var(--text-dim);">Last: <strong style="color: ${d.curUtil <= 30 ? 'var(--status-rose)' : '#cbd5e1'};">${d.curUtil}% (${d.deltaUtil >= 0 ? '+' : ''}${d.deltaUtil}%)</strong></span>
+              <span style="color: var(--text-dim);">${currentLang === 'de' ? 'Last' : 'Load'}: <strong style="color: ${d.curUtil <= 30 ? 'var(--status-rose)' : '#cbd5e1'};">${d.curUtil}% (${d.deltaUtil >= 0 ? '+' : ''}${d.deltaUtil}%)</strong></span>
             </div>
 
             <div class="trend-item-reason" title="${escapeHtml(d.reason)}">
@@ -2185,15 +2842,15 @@
     function getLineCashByUnit(l) {
       if (selectedUnit === 'year') {
         const val = (l.lineAvgPerYear || (l.sessionTotalCashflow ? 0 : Math.round((l.cashflow60s || 0) * 525600 / 60)));
-        return { val, formatted: `${formatMoney(val, true)}/J` };
+        return { val, formatted: `${formatMoney(val, true)}${currentLang === 'de' ? '/J' : '/yr'}` };
       }
       if (selectedUnit === 'month') {
         const val = (l.lineAvgPerMonth || (l.sessionTotalCashflow ? 0 : Math.round((l.cashflow60s || 0) * 43800 / 60)));
-        return { val, formatted: `${formatMoney(val, true)}/M` };
+        return { val, formatted: `${formatMoney(val, true)}${currentLang === 'de' ? '/M' : '/mo'}` };
       }
       if (selectedUnit === 'day') {
         const val = (l.lineAvgPerDay || (l.sessionTotalCashflow ? 0 : Math.round((l.cashflow60s || 0) * 1440 / 60)));
-        return { val, formatted: `${formatMoney(val, true)}/T` };
+        return { val, formatted: `${formatMoney(val, true)}${currentLang === 'de' ? '/T' : '/d'}` };
       }
       return { val: l.cashflow60s || 0, formatted: `${formatMoney(l.cashflow60s || 0, true)}/m` };
     }
@@ -2437,9 +3094,9 @@
     const badgeYears = document.getElementById('badgeWallYearsCount');
     if (badgeYears && labels && labels.length > 0) {
       if (wallHorizonMode === 'year') {
-        badgeYears.textContent = `${labels.length} In-Game Jahre (${wallSpan === 'all' ? (currentLang === 'de' ? 'Unbegrenzt' : 'All') : wallSpan + 'J'})`;
+        badgeYears.textContent = `${labels.length} ${currentLang === 'de' ? 'In-Game Jahre' : 'In-Game Years'} (${wallSpan === 'all' ? (currentLang === 'de' ? 'Unbegrenzt' : 'All') : wallSpan + (currentLang === 'de' ? 'J' : 'Y')})`;
       } else if (wallHorizonMode === 'month') {
-        badgeYears.textContent = `${labels.length} In-Game Monate`;
+        badgeYears.textContent = `${labels.length} ${currentLang === 'de' ? 'In-Game Monate' : 'In-Game Months'}`;
       } else {
         badgeYears.textContent = `${labels.length} Live Ticks`;
       }
@@ -2471,11 +3128,11 @@
       } else {
         curP = (analytics.profit.all && analytics.profit.all[analytics.profit.all.length - 1]) || 0;
       }
-      kpiProfitEl.textContent = formatMoney(curP, true) + (wallHorizonMode === 'year' ? '/J' : '/m');
+      kpiProfitEl.textContent = formatMoney(curP, true) + (wallHorizonMode === 'year' ? (currentLang === 'de' ? '/J' : '/yr') : '/m');
       kpiProfitEl.style.color = curP >= 0 ? 'var(--status-emerald)' : 'var(--status-rose)';
       if (kpiProfitSubEl) {
         kpiProfitSubEl.textContent = wallLineFocusId !== 'ALL'
-          ? (analytics.lineFocus ? analytics.lineFocus.name : 'Linie')
+          ? (analytics.lineFocus ? analytics.lineFocus.name : (currentLang === 'de' ? 'Linie' : 'Line'))
           : (wallCarrierFilter === 'ALL'
             ? (currentLang === 'de' ? 'Alle Träger Saldo' : 'All Carriers Balance')
             : (wallCarrierFilter === 'ROAD' ? (currentLang === 'de' ? 'Straße Saldo (Lkw & Bus)' : 'Road Balance')
@@ -2562,7 +3219,7 @@
     const titleEl = document.getElementById('titleChartWallProfit');
     const subTitleEl = document.getElementById('subChartWallProfit');
     if (titleEl) {
-      if (analytics.lineFocus) titleEl.textContent = `Gewinn: ${analytics.lineFocus.name}`;
+      if (analytics.lineFocus) titleEl.textContent = `${currentLang === 'de' ? 'Gewinn' : 'Profit'}: ${analytics.lineFocus.name}`;
       else if (wallCarrierFilter === 'ALL') titleEl.textContent = currentLang === 'de' ? 'Profit aller Linien & Träger-Aufteilung' : 'All Lines Profit & Carrier Breakdown';
       else if (wallCarrierFilter === 'ROAD') titleEl.textContent = currentLang === 'de' ? 'Profit Straßen-Transport (Lkw & Busse)' : 'Road Transport Profit (Trucks & Buses)';
       else if (wallCarrierFilter === 'RAIL') titleEl.textContent = currentLang === 'de' ? 'Profit Schienen-Transport (Züge)' : 'Rail Transport Profit (Trains)';
@@ -2609,7 +3266,7 @@
     const titleUtilEl = document.getElementById('titleChartWallUtil');
     const subUtilEl = document.getElementById('subChartWallUtil');
     if (titleUtilEl) {
-      if (analytics.lineFocus) titleUtilEl.textContent = `Auslastung: ${analytics.lineFocus.name}`;
+      if (analytics.lineFocus) titleUtilEl.textContent = `${currentLang === 'de' ? 'Auslastung' : 'Utilization'}: ${analytics.lineFocus.name}`;
       else if (wallCarrierFilter === 'ROAD') titleUtilEl.textContent = currentLang === 'de' ? 'Straßen-Auslastung (%) über Zeit' : 'Road Fleet Utilization (%)';
       else if (wallCarrierFilter === 'RAIL') titleUtilEl.textContent = currentLang === 'de' ? 'Schienen-Auslastung (%) über Zeit' : 'Rail Fleet Utilization (%)';
       else if (wallCarrierFilter === 'WATER') titleUtilEl.textContent = currentLang === 'de' ? 'Wasser-Auslastung (%) über Zeit' : 'Water Fleet Utilization (%)';
@@ -2694,7 +3351,7 @@
     const titleVolEl = document.getElementById('titleChartWallVolume');
     const subVolEl = document.getElementById('subChartWallVolume');
     if (titleVolEl) {
-      if (analytics.lineFocus) titleVolEl.textContent = `Volumen: ${analytics.lineFocus.name}`;
+      if (analytics.lineFocus) titleVolEl.textContent = `${currentLang === 'de' ? 'Volumen' : 'Volume'}: ${analytics.lineFocus.name}`;
       else if (wallCarrierFilter === 'ROAD') titleVolEl.textContent = currentLang === 'de' ? 'Straßen-Volumen vs. Kapazität' : 'Road Volume vs. Capacity';
       else if (wallCarrierFilter === 'RAIL') titleVolEl.textContent = currentLang === 'de' ? 'Schienen-Volumen vs. Zugkapazität' : 'Rail Volume vs. Capacity';
       else if (wallCarrierFilter === 'WATER') titleVolEl.textContent = currentLang === 'de' ? 'Wasser-Volumen vs. Hafen-Kapazität' : 'Water Volume vs. Capacity';
@@ -2788,7 +3445,7 @@
     const titleWaitEl = document.getElementById('titleChartWallWaiting');
     const subWaitEl = document.getElementById('subChartWallWaiting');
     if (titleWaitEl) {
-      if (analytics.lineFocus) titleWaitEl.textContent = `Wartend: ${analytics.lineFocus.name}`;
+      if (analytics.lineFocus) titleWaitEl.textContent = `${currentLang === 'de' ? 'Wartend' : 'Waiting'}: ${analytics.lineFocus.name}`;
       else if (wallCarrierFilter === 'ROAD') titleWaitEl.textContent = currentLang === 'de' ? 'Straßen-Rückstau: Haltestellen & Terminals' : 'Road Backlog: Stops & Depots';
       else if (wallCarrierFilter === 'RAIL') titleWaitEl.textContent = currentLang === 'de' ? 'Schienen-Rückstau: Bahnhöfe & Terminals' : 'Rail Backlog: Train Stations';
       else if (wallCarrierFilter === 'WATER') titleWaitEl.textContent = currentLang === 'de' ? 'Wasser-Rückstau: Häfen & Docks' : 'Water Backlog: Ports & Docks';
@@ -2873,7 +3530,7 @@
     const titleSpeedEl = document.getElementById('titleChartWallSpeed');
     const subSpeedEl = document.getElementById('subChartWallSpeed');
     if (titleSpeedEl) {
-      if (analytics.lineFocus) titleSpeedEl.textContent = `Geschwindigkeit: ${analytics.lineFocus.name}`;
+      if (analytics.lineFocus) titleSpeedEl.textContent = `${currentLang === 'de' ? 'Geschwindigkeit' : 'Speed'}: ${analytics.lineFocus.name}`;
       else if (wallCarrierFilter === 'ROAD') titleSpeedEl.textContent = currentLang === 'de' ? 'Straßen-Geschwindigkeit (km/h)' : 'Road Fleet Speed (km/h)';
       else if (wallCarrierFilter === 'RAIL') titleSpeedEl.textContent = currentLang === 'de' ? 'Zug-Geschwindigkeit (km/h)' : 'Rail Fleet Speed (km/h)';
       else if (wallCarrierFilter === 'WATER') titleSpeedEl.textContent = currentLang === 'de' ? 'Schiffs-Geschwindigkeit (km/h)' : 'Ship Speed (km/h)';
@@ -2954,7 +3611,7 @@
     const titleTop5El = document.getElementById('titleChartWallTop5');
     const subTop5El = document.getElementById('subChartWallTop5');
     if (titleTop5El) {
-      if (analytics.lineFocus) titleTop5El.textContent = `Linie: ${analytics.lineFocus.name}`;
+      if (analytics.lineFocus) titleTop5El.textContent = `${currentLang === 'de' ? 'Linie' : 'Line'}: ${analytics.lineFocus.name}`;
       else if (wallCarrierFilter === 'ROAD') titleTop5El.textContent = currentLang === 'de' ? 'Top Straßen-Linien Performance' : 'Top Road Lines Performance';
       else if (wallCarrierFilter === 'RAIL') titleTop5El.textContent = currentLang === 'de' ? 'Top Schienen-Linien Performance' : 'Top Rail Lines Performance';
       else if (wallCarrierFilter === 'WATER') titleTop5El.textContent = currentLang === 'de' ? 'Top Schiffs-Linien Performance' : 'Top Ship Lines Performance';
@@ -3102,7 +3759,7 @@
           <td class="td-mono">${formatMoney(l.proj30m, true)}</td>
           <td class="td-mono" style="font-weight: 700; color: ${l.proj1h >= 0 ? 'var(--status-emerald)' : 'var(--status-rose)'};">${formatMoney(l.proj1h, true)}</td>
           <td><span class="badge-state ${l.patternSeverity || 'info'}">${l.patternTag || 'STABLE'}</span></td>
-          <td style="font-size: 0.8rem; color: var(--text-muted);">${escapeHtml(l.recommendation)}</td>
+          <td style="font-size: 0.8rem; color: var(--text-muted);">${escapeHtml(currentLang === 'de' ? l.recommendation : (l.recommendationEn || translateServerText(l.recommendation)))}</td>
         </tr>
       `).join('');
     }
@@ -3207,14 +3864,14 @@
           <div style="display: flex; align-items: center; justify-content: space-around; background: rgba(0,0,0,0.28); border-radius: var(--radius-md); padding: 14px; margin-bottom: 12px; flex-wrap: wrap; gap: 12px;">
             <div style="text-align: center;">
               <div style="font-size: 0.72rem; color: var(--text-dim); text-transform: uppercase; font-weight: 700;">${currentLang === 'de' ? 'Aktuelles Modell' : 'Current Model'}</div>
-              <div style="font-weight: 700; color: #cbd5e1; font-size: 0.95rem; margin-top: 2px;">${escapeHtml(va.currentModel || va.currentShort || 'Bestehende Flotte')}</div>
-              <div style="font-size: 0.76rem; color: var(--text-muted); font-family: var(--font-mono);">${va.currentCount || line.vehicleCount || 1}x Einheiten</div>
+              <div style="font-weight: 700; color: #cbd5e1; font-size: 0.95rem; margin-top: 2px;">${escapeHtml(va.currentModel || va.currentShort || (currentLang === 'de' ? 'Bestehende Flotte' : 'Current Fleet'))}</div>
+              <div style="font-size: 0.76rem; color: var(--text-muted); font-family: var(--font-mono);">${va.currentCount || line.vehicleCount || 1}x ${currentLang === 'de' ? 'Einheiten' : 'units'}</div>
             </div>
             <div style="font-size: 1.5rem; color: var(--accent-cyan); font-weight: 800;">➔</div>
             <div style="text-align: center;">
               <div style="font-size: 0.72rem; color: var(--accent-cyan); text-transform: uppercase; font-weight: 700;">${currentLang === 'de' ? 'Empfohlenes Zielmodell' : 'Target Model'}</div>
-              <div style="font-weight: 800; color: #38bdf8; font-size: 0.95rem; margin-top: 2px;">${escapeHtml(va.targetModel || va.targetShort || 'Neues Modell')}</div>
-              <div style="font-size: 0.76rem; color: var(--status-emerald); font-family: var(--font-mono); font-weight: 700;">${va.recommendedCount || line.vehicleCount || 1}x Einheiten</div>
+              <div style="font-weight: 800; color: #38bdf8; font-size: 0.95rem; margin-top: 2px;">${escapeHtml(va.targetModel || va.targetShort || (currentLang === 'de' ? 'Neues Modell' : 'New Model'))}</div>
+              <div style="font-size: 0.76rem; color: var(--status-emerald); font-family: var(--font-mono); font-weight: 700;">${va.recommendedCount || line.vehicleCount || 1}x ${currentLang === 'de' ? 'Einheiten' : 'units'}</div>
             </div>
           </div>
 
@@ -3258,13 +3915,13 @@
     let cashUnit = '/m';
     if (selectedUnit === 'year') {
       curCash = cashYear;
-      cashUnit = '/J';
+      cashUnit = currentLang === 'de' ? '/J' : '/yr';
     } else if (selectedUnit === 'month') {
       curCash = cashMonth;
-      cashUnit = '/M';
+      cashUnit = currentLang === 'de' ? '/M' : '/mo';
     } else if (selectedUnit === 'day') {
       curCash = cashDay;
-      cashUnit = '/T';
+      cashUnit = currentLang === 'de' ? '/T' : '/d';
     }
 
     // Carrier badge
@@ -3305,7 +3962,7 @@
               <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
                 <h2 style="font-size: 1.35rem; font-weight: 800; color: #fff; margin: 0;">${escapeHtml(line.name)}</h2>
                 <span class="carrier-tag ${carrierTagClass}">${carrierTagText}</span>
-                ${line.cargoType ? `<span style="background: rgba(255,255,255,0.08); padding: 2px 8px; border-radius: 4px; font-size: 0.76rem; color: var(--accent-cyan); font-family: var(--font-mono);">📦 ${escapeHtml(line.cargoType)}</span>` : ''}
+                ${line.cargoType ? `<span style="background: rgba(255,255,255,0.08); padding: 2px 8px; border-radius: 4px; font-size: 0.76rem; color: var(--accent-cyan); font-family: var(--font-mono);">📦 ${escapeHtml(translateServerText(line.cargoType))}</span>` : ''}
               </div>
               <div id="inspHeaderSub" style="font-size: 0.82rem; color: var(--text-muted); font-family: var(--font-mono); margin-top: 4px;">
                 ID: ${line.id} • ${townsStr ? `📍 ${escapeHtml(townsStr)} • ` : ''}${line.vehicleCount || 0} ${currentLang === 'de' ? 'Fahrzeuge' : 'units'} • Ø ${formatAge(line.avgAgeYears)}
@@ -3388,14 +4045,14 @@
               </div>
               <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin: 6px 0; font-family: var(--font-mono); font-size: 0.76rem;">
                 <div style="background: rgba(255,255,255,0.03); padding: 4px 6px; border-radius: 4px;">
-                  <span style="color: var(--text-dim); font-size: 0.68rem;">Ø Jahr:</span> <strong id="inspEarnYear" style="color: ${cashYear >= 0 ? '#6ee7b7' : '#fca5a5'};">${formatMoney(cashYear, true)}</strong>
+                  <span style="color: var(--text-dim); font-size: 0.68rem;">${currentLang === 'de' ? 'Ø Jahr:' : 'Ø Year:'}</span> <strong id="inspEarnYear" style="color: ${cashYear >= 0 ? '#6ee7b7' : '#fca5a5'};">${formatMoney(cashYear, true)}</strong>
                 </div>
                 <div style="background: rgba(255,255,255,0.03); padding: 4px 6px; border-radius: 4px;">
-                  <span style="color: var(--text-dim); font-size: 0.68rem;">Ø Monat:</span> <strong id="inspEarnMonth" style="color: ${cashMonth >= 0 ? '#6ee7b7' : '#fca5a5'};">${formatMoney(cashMonth, true)}</strong>
+                  <span style="color: var(--text-dim); font-size: 0.68rem;">${currentLang === 'de' ? 'Ø Monat:' : 'Ø Month:'}</span> <strong id="inspEarnMonth" style="color: ${cashMonth >= 0 ? '#6ee7b7' : '#fca5a5'};">${formatMoney(cashMonth, true)}</strong>
                 </div>
               </div>
               <div id="inspEarnLive" class="route-graph-subtext">
-                Live: <strong style="color: #fff;">${formatMoney(line.cashflow60s || 0, true)}/m</strong> • Takt: ${formatFreq(line.frequency)}
+                Live: <strong style="color: #fff;">${formatMoney(line.cashflow60s || 0, true)}/m</strong> • ${currentLang === 'de' ? 'Takt:' : 'Interval:'} ${formatFreq(line.frequency)}
               </div>
             </div>
 
@@ -3537,7 +4194,7 @@
         elEarnMonth.style.color = cashMonth >= 0 ? '#6ee7b7' : '#fca5a5';
       }
       const elEarnLive = document.getElementById('inspEarnLive');
-      if (elEarnLive) elEarnLive.innerHTML = `Live: <strong style="color: #fff;">${formatMoney(line.cashflow60s || 0, true)}/m</strong> • Takt: ${formatFreq(line.frequency)}`;
+      if (elEarnLive) elEarnLive.innerHTML = `Live: <strong style="color: #fff;">${formatMoney(line.cashflow60s || 0, true)}/m</strong> • ${currentLang === 'de' ? 'Takt:' : 'Interval:'} ${formatFreq(line.frequency)}`;
 
       const elVehiclesBody = document.getElementById('inspVehiclesBody');
       if (elVehiclesBody) {
@@ -3654,7 +4311,7 @@
           };
         });
       }
-      labels = pts.map(p => p.label || p.monthKey || 'Monat');
+      labels = pts.map(p => p.label || p.monthKey || (currentLang === 'de' ? 'Monat' : 'Month'));
     } else {
       if (history.length === 0) return;
       const msMap = { '1m': 60000, '5m': 300000, '15m': 900000, '30m': 1800000, 'all': Infinity };
@@ -3737,7 +4394,7 @@
         pointBackgroundColor: '#38bdf8',
         pointHoverRadius: 8
       }];
-      yFormat = (val) => formatMoney(val, true) + (inspectorHorizon === 'year' ? '/J' : (inspectorHorizon === 'month' ? '/M' : '/m'));
+      yFormat = (val) => formatMoney(val, true) + (inspectorHorizon === 'year' ? (currentLang === 'de' ? '/J' : '/yr') : (inspectorHorizon === 'month' ? (currentLang === 'de' ? '/M' : '/mo') : '/m'));
     } else if (inspectorMetric === 'waiting') {
       const dataWait = pts.map(p => p.waiting || 0);
       statVals = dataWait;
@@ -3882,6 +4539,10 @@
 
   // --- Public Interface ---
   window.dashboard = {
+    getLanguage: function () {
+      return currentLang;
+    },
+
     setLanguage: function (lang) {
       currentLang = lang;
       localStorage.setItem('tf3_telemetry_lang', lang);
@@ -3891,18 +4552,40 @@
       if (btnEn) btnEn.classList.toggle('active', lang === 'en');
       if (btnDe) btnDe.classList.toggle('active', lang === 'de');
 
-      // Update all elements with data-i18n
+      // Update all elements with data-i18n, data-i18n-ph, data-i18n-title
       const dict = I18N[lang] || I18N.en;
       document.querySelectorAll('[data-i18n]').forEach(el => {
         const key = el.dataset.i18n;
-        if (dict[key]) el.textContent = dict[key];
+        if (dict[key] !== undefined) {
+          if (dict[key].includes('<')) el.innerHTML = dict[key];
+          else el.textContent = dict[key];
+        }
       });
       document.querySelectorAll('[data-i18n-ph]').forEach(el => {
         const key = el.dataset.i18nPh;
-        if (dict[key]) el.placeholder = dict[key];
+        if (dict[key] !== undefined) el.placeholder = dict[key];
+      });
+      document.querySelectorAll('[data-i18n-title]').forEach(el => {
+        const key = el.dataset.i18nTitle;
+        if (dict[key] !== undefined) el.title = dict[key];
       });
 
+      // Update dynamic collapse toggle texts based on current collapse state
+      const txtWarn = document.getElementById('textWarningsPanelToggle');
+      if (txtWarn) txtWarn.textContent = warningsPanelCollapsed ? (lang === 'de' ? 'Einblenden' : 'Show') : (lang === 'de' ? 'Einklappen' : 'Collapse');
+      const txtWh = document.getElementById('textWarehousePanelToggle');
+      if (txtWh) txtWh.textContent = warehousePanelCollapsed ? (lang === 'de' ? 'Einblenden' : 'Show') : (lang === 'de' ? 'Einklappen' : 'Collapse');
+      const txtTrans = document.getElementById('textTransfersPanelToggle');
+      if (txtTrans) txtTrans.textContent = transfersPanelCollapsed ? (lang === 'de' ? 'Einblenden' : 'Show') : (lang === 'de' ? 'Einklappen' : 'Collapse');
+
+      // Reset route inspector & quick action dropdown so they re-render in new language
+      lastRenderedInspectorRouteId = null;
+      const selQuick = document.getElementById('selQuickActionLine');
+      if (selQuick) selQuick.options.length = 0;
+
       if (latestData) {
+        updateCityFilterBar(latestData.lines || []);
+        updateRouteDropdowns(latestData.lines || []);
         renderTopKPIs(latestData);
         if (activeTab === 'tab-dashboard' || activeTab === 'tab-cockpit') renderCockpitView(latestData);
         else if (activeTab === 'tab-table') renderTableView(latestData);
@@ -3912,10 +4595,19 @@
         else if (activeTab === 'tab-inspector') renderRouteInspector(latestData);
         else if (activeTab === 'tab-auto-fleet') renderAutoFleetView(latestData);
 
+        if (window.FinanceHistory && latestData.finances) {
+          window.FinanceHistory.renderTable(latestData.finances, lang);
+          window.FinanceHistory.renderCharts(latestData.finances, lang);
+        }
+
         const advModal = document.getElementById('fleetAdvisorModal');
         if (advModal && advModal.style.display !== 'none') {
           renderFleetAdvisorList();
         }
+      }
+
+      if (window.savegameEditor && typeof window.savegameEditor.onLanguageChange === 'function') {
+        window.savegameEditor.onLanguageChange(lang);
       }
     },
 
@@ -3994,18 +4686,9 @@
     setGlobalHorizon: function (h) {
       selectedHorizon = h;
       localStorage.setItem('tf3_horizon', h);
-      const map = {
-        'all': 'horizonBtnAll',
-        'year': 'horizonBtnYear',
-        'month': 'horizonBtnMonth',
-        'week': 'horizonBtnWeek',
-        'live': 'horizonBtnLive'
-      };
       document.querySelectorAll('.horizon-pill').forEach(b => {
-        b.classList.remove('active');
+        b.classList.toggle('active', b.dataset.horizon === h);
       });
-      const activeBtn = document.getElementById(map[h]);
-      if (activeBtn) activeBtn.classList.add('active');
 
       if (latestData) {
         renderTopKPIs(latestData);
@@ -4017,17 +4700,9 @@
     setGlobalUnit: function (u) {
       selectedUnit = u;
       localStorage.setItem('tf3_unit', u);
-      const map = {
-        'year': 'unitBtnYear',
-        'month': 'unitBtnMonth',
-        'day': 'unitBtnDay',
-        'min': 'unitBtnMin'
-      };
       document.querySelectorAll('.unit-pill').forEach(b => {
-        b.classList.remove('active');
+        b.classList.toggle('active', b.dataset.unit === u);
       });
-      const activeBtn = document.getElementById(map[u]);
-      if (activeBtn) activeBtn.classList.add('active');
 
       if (latestData) {
         renderTopKPIs(latestData);
@@ -4503,7 +5178,7 @@
           ${transfers.map(t => {
             const fva = t.from.vehicleAdvice;
             const townsOf = (l) => (l && l.towns && l.towns.length) ? l.towns.join(' ➔ ') : (de ? 'Stadt unbekannt' : 'Unknown city');
-            const modelName = t.model || (fva ? (fva.currentShort || fva.currentModel) : 'Fahrzeug');
+            const modelName = t.model || (fva ? (fva.currentShort || fva.currentModel) : (de ? 'Fahrzeug' : 'Vehicle'));
             const fromId = t.fromId || t.from.id;
             const toId = t.toId || t.to.id;
             const fromName = t.fromName || t.from.name;
@@ -4533,7 +5208,7 @@
                   <div class="transfer-label">${de ? 'NACH' : 'TO'}</div>
                   <div class="transfer-name" onclick="event.stopPropagation(); window.dashboard.closeFleetAdvisorModal(); window.dashboard.openRouteDetails(${toId})">${escapeHtml(toName)}</div>
                   <div class="transfer-city">📍 ${escapeHtml(townsOf(t.to))}</div>
-                  <div class="transfer-meta">${t.to.totalWaiting || 0} ${de ? 'wartend' : 'waiting'} • ${t.isPax ? (de ? 'Passagiere' : 'Passengers') : escapeHtml(t.cargoType || (de ? 'Fracht' : 'Cargo'))}</div>
+                  <div class="transfer-meta">${t.to.totalWaiting || 0} ${de ? 'wartend' : 'waiting'} • ${t.isPax ? (de ? 'Passagiere' : 'Passengers') : escapeHtml(translateServerText(t.cargoType || (de ? 'Fracht' : 'Cargo')))}</div>
                 </div>
               </div>
               <div style="margin-top: 10px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.06); display: flex; justify-content: space-between; align-items: center; gap: 6px;">
@@ -4598,7 +5273,7 @@
               <strong style="color: #fff; font-size: 1rem;">${escapeHtml(l.name)}</strong>
               ${(l.towns && l.towns.length) ? `<div class="transfer-city">📍 ${escapeHtml(l.towns.join(' ➔ '))}</div>` : ''}
               <div style="font-size: 0.76rem; color: var(--text-muted); margin-top: 2px;">
-                ${l.cargoType ? `📦 ${escapeHtml(l.cargoType)}` : ''} • ID: ${l.id}
+                ${l.cargoType ? `📦 ${escapeHtml(translateServerText(l.cargoType))}` : ''} • ID: ${l.id}
               </div>
             </div>
             <div style="display: flex; gap: 8px; align-items: center;">
@@ -4711,13 +5386,13 @@
       });
       const json = await res.json();
       if (res.ok && json.success) {
-        showToast(json.message || 'Befehl erfolgreich eingereiht!', 'success');
+        showToast(json.message ? translateServerText(json.message) : (currentLang === 'de' ? 'Befehl erfolgreich eingereiht!' : 'Command successfully queued!'), 'success');
         refreshFleetLog();
       } else {
-        showToast(json.error || 'Fehler beim Senden', 'error');
+        showToast(json.error ? translateServerText(json.error) : (currentLang === 'de' ? 'Fehler beim Senden' : 'Error sending command'), 'error');
       }
     } catch (e) {
-      showToast('Verbindungsfehler: ' + e.message, 'error');
+      showToast((currentLang === 'de' ? 'Verbindungsfehler: ' : 'Connection error: ') + e.message, 'error');
     }
   }
 
@@ -4844,9 +5519,9 @@
         Object.assign(latestData.autoFleet, json.config);
         renderAutoFleetView(latestData);
       }
-      showToast(nextState ? 'Autopilot AKTIVIERT' : 'Autopilot PAUSIERT', nextState ? 'success' : 'info');
+      showToast(nextState ? (currentLang === 'de' ? 'Autopilot AKTIVIERT' : 'Autopilot ENABLED') : (currentLang === 'de' ? 'Autopilot PAUSIERT' : 'Autopilot PAUSED'), nextState ? 'success' : 'info');
     } catch (e) {
-      showToast('Fehler beim Umschalten: ' + e.message, 'error');
+      showToast((currentLang === 'de' ? 'Fehler beim Umschalten: ' : 'Toggle error: ') + e.message, 'error');
     }
   }
 
@@ -4857,7 +5532,7 @@
       return;
     }
     const lObj = (latestData?.lines || []).find(l => String(l.id) === String(targetLineId));
-    const targetName = lineName || (lObj ? lObj.name : `Linie ${targetLineId}`);
+    const targetName = lineName || (lObj ? lObj.name : `${currentLang === 'de' ? 'Linie' : 'Line'} ${targetLineId}`);
     executeFleetAction('BUY_VEHICLE', targetLineId, null, targetName);
   }
 
@@ -4868,7 +5543,7 @@
       return;
     }
     const lObj = (latestData?.lines || []).find(l => String(l.id) === String(targetLineId));
-    const targetName = lineName || (lObj ? lObj.name : `Linie ${targetLineId}`);
+    const targetName = lineName || (lObj ? lObj.name : `${currentLang === 'de' ? 'Linie' : 'Line'} ${targetLineId}`);
     const vList = (lObj && lObj.vehicles && lObj.vehicles.length > 0) ? lObj.vehicles : [];
     let worstVehId = null;
     let worstMaint = 999;
@@ -4891,13 +5566,13 @@
       });
       const json = await res.json();
       if (res.ok && json.success) {
-        showToast(json.message || (currentLang === 'de' ? 'Fahrzeug erfolgreich umverteilt!' : 'Vehicle successfully reassigned!'), 'success');
+        showToast(json.message ? translateServerText(json.message) : (currentLang === 'de' ? 'Fahrzeug erfolgreich umverteilt!' : 'Vehicle successfully reassigned!'), 'success');
         refreshFleetLog();
       } else {
-        showToast(json.error || (currentLang === 'de' ? 'Fehler beim Umverteilen' : 'Transfer error'), 'error');
+        showToast(json.error ? translateServerText(json.error) : (currentLang === 'de' ? 'Fehler beim Umverteilen' : 'Transfer error'), 'error');
       }
     } catch (e) {
-      showToast('Verbindungsfehler: ' + e.message, 'error');
+      showToast((currentLang === 'de' ? 'Verbindungsfehler: ' : 'Connection error: ') + e.message, 'error');
     }
   }
 
@@ -4911,13 +5586,13 @@
       });
       const json = await res.json();
       if (res.ok && json.success) {
-        showToast(json.message || (currentLang === 'de' ? 'Alle Umverteilungen erfolgreich eingereiht!' : 'All reassignments successfully queued!'), 'success');
+        showToast(json.message ? translateServerText(json.message) : (currentLang === 'de' ? 'Alle Umverteilungen erfolgreich eingereiht!' : 'All reassignments successfully queued!'), 'success');
         refreshFleetLog();
       } else {
-        showToast(json.error || 'Fehler beim Umverteilen', 'error');
+        showToast(json.error ? translateServerText(json.error) : (currentLang === 'de' ? 'Fehler beim Umverteilen' : 'Transfer error'), 'error');
       }
     } catch (e) {
-      showToast('Verbindungsfehler: ' + e.message, 'error');
+      showToast((currentLang === 'de' ? 'Verbindungsfehler: ' : 'Connection error: ') + e.message, 'error');
     }
   }
 
@@ -4947,7 +5622,7 @@
       const advModal = document.getElementById('fleetAdvisorModal');
       if (advModal && advModal.style.display !== 'none') renderFleetAdvisorList();
     } catch (e) {
-      showToast('Fehler: ' + e.message, 'error');
+      showToast((currentLang === 'de' ? 'Fehler: ' : 'Error: ') + e.message, 'error');
     }
   }
 
@@ -4967,39 +5642,40 @@
       return;
     }
 
+    const de = currentLang === 'de';
     tbody.innerHTML = evals.map(ev => {
       const timeStr = ev.gameDate || (new Date(ev.time).toLocaleTimeString());
-      let typeBadge = '<span class="badge" style="background: rgba(16, 185, 129, 0.2); color: var(--status-emerald);">+ KAUF</span>';
+      let typeBadge = `<span class="badge" style="background: rgba(16, 185, 129, 0.2); color: var(--status-emerald);">+ ${de ? 'KAUF' : 'BUY'}</span>`;
       if (ev.type === 'REPLACE') {
-        typeBadge = '<span class="badge" style="background: rgba(6, 182, 212, 0.2); color: var(--accent-cyan);">🔄 ERNEUERN</span>';
+        typeBadge = `<span class="badge" style="background: rgba(6, 182, 212, 0.2); color: var(--accent-cyan);">🔄 ${de ? 'ERNEUERN' : 'OVERHAUL'}</span>`;
       } else if (ev.type === 'TRANSFER') {
-        typeBadge = '<span class="badge" style="background: rgba(245, 158, 11, 0.2); color: var(--status-amber);">🔁 UMVERTEILUNG</span>';
+        typeBadge = `<span class="badge" style="background: rgba(245, 158, 11, 0.2); color: var(--status-amber);">🔁 ${de ? 'UMVERTEILUNG' : 'SHIFT'}</span>`;
       } else if (ev.type === 'SELL') {
-        typeBadge = '<span class="badge" style="background: rgba(239, 68, 68, 0.2); color: var(--status-rose);">❌ VERKAUF</span>';
+        typeBadge = `<span class="badge" style="background: rgba(239, 68, 68, 0.2); color: var(--status-rose);">❌ ${de ? 'VERKAUF' : 'SELL'}</span>`;
       }
 
       const b = ev.baseline || {};
-      const baseStr = `${b.waiting || 0} Wartend • ${b.util || 0}% Last • ${b.speed || 0} km/h`;
+      const baseStr = `${b.waiting || 0} ${de ? 'Wartend' : 'waiting'} • ${b.util || 0}% ${de ? 'Last' : 'load'} • ${b.speed || 0} km/h`;
 
-      let curStr = 'In Beobachtung...';
-      let evalBadge = '<span class="badge" style="background: rgba(245, 158, 11, 0.2); color: var(--status-amber);">🟡 IN PRÜFUNG</span>';
-      let verdict = currentLang === 'de' ? 'Wirkung wird nach Takt-Einreihung gemessen (ca. 10s)...' : 'Measuring impact after fleet integration (~10s)...';
+      let curStr = de ? 'In Beobachtung...' : 'Under observation...';
+      let evalBadge = `<span class="badge" style="background: rgba(245, 158, 11, 0.2); color: var(--status-amber);">🟡 ${de ? 'IN PRÜFUNG' : 'EVALUATING'}</span>`;
+      let verdict = de ? 'Wirkung wird nach Takt-Einreihung gemessen (ca. 10s)...' : 'Measuring impact after fleet integration (~10s)...';
 
       if (ev.evaluation) {
         const e = ev.evaluation;
-        curStr = `${e.currentWaiting} Wartend • ${e.currentUtil}% Last • ${e.currentSpeed} km/h`;
+        curStr = `${e.currentWaiting} ${de ? 'Wartend' : 'waiting'} • ${e.currentUtil}% ${de ? 'Last' : 'load'} • ${e.currentSpeed} km/h`;
         if (e.status === 'ERFOLGREICH') {
-          evalBadge = '<span class="badge" style="background: rgba(16, 185, 129, 0.2); color: var(--status-emerald); border: 1px solid rgba(16, 185, 129, 0.4); font-weight: 700;">🟢 ERFOLGREICH</span>';
+          evalBadge = `<span class="badge" style="background: rgba(16, 185, 129, 0.2); color: var(--status-emerald); border: 1px solid rgba(16, 185, 129, 0.4); font-weight: 700;">🟢 ${de ? 'ERFOLGREICH' : 'SUCCESSFUL'}</span>`;
         } else if (e.status === 'FEHLGESCHLAGEN') {
-          evalBadge = '<span class="badge" style="background: rgba(239, 68, 68, 0.2); color: var(--status-rose); border: 1px solid rgba(239, 68, 68, 0.4); font-weight: 700;">❌ NICHT AUSGEFÜHRT</span>';
+          evalBadge = `<span class="badge" style="background: rgba(239, 68, 68, 0.2); color: var(--status-rose); border: 1px solid rgba(239, 68, 68, 0.4); font-weight: 700;">❌ ${de ? 'NICHT AUSGEFÜHRT' : 'NOT EXECUTED'}</span>`;
         } else if (e.status === 'STAU_GEFAHR') {
-          evalBadge = '<span class="badge" style="background: rgba(239, 68, 68, 0.2); color: var(--status-rose); border: 1px solid rgba(239, 68, 68, 0.4); font-weight: 700;">⚠️ STAU-STOPP</span>';
+          evalBadge = `<span class="badge" style="background: rgba(239, 68, 68, 0.2); color: var(--status-rose); border: 1px solid rgba(239, 68, 68, 0.4); font-weight: 700;">⚠️ ${de ? 'STAU-STOPP' : 'TRAFFIC GUARD'}</span>`;
         } else if (e.status === 'UNWIRKSAM') {
-          evalBadge = '<span class="badge" style="background: rgba(239, 68, 68, 0.2); color: var(--status-rose); border: 1px solid rgba(239, 68, 68, 0.4); font-weight: 700;">❌ UNWIRKSAM</span>';
+          evalBadge = `<span class="badge" style="background: rgba(239, 68, 68, 0.2); color: var(--status-rose); border: 1px solid rgba(239, 68, 68, 0.4); font-weight: 700;">❌ ${de ? 'UNWIRKSAM' : 'INEFFECTIVE'}</span>`;
         } else {
-          evalBadge = '<span class="badge" style="background: rgba(245, 158, 11, 0.2); color: var(--status-amber); font-weight: 700;">🟡 NEUTRAL</span>';
+          evalBadge = `<span class="badge" style="background: rgba(245, 158, 11, 0.2); color: var(--status-amber); font-weight: 700;">🟡 NEUTRAL</span>`;
         }
-        verdict = e.verdict || '';
+        verdict = translateServerText(e.verdict || '');
       }
 
       return `
@@ -5008,8 +5684,8 @@
           <td>${typeBadge}</td>
           <td>
             <strong style="color: #fff; font-size: 0.88rem;">${escapeHtml(ev.lineName)}</strong>
-            ${ev.donorLineName ? `<div style="font-size: 0.72rem; color: var(--text-muted);">Spender: ${escapeHtml(ev.donorLineName)}</div>` : ''}
-            <div style="font-size: 0.74rem; color: var(--text-dim);">${escapeHtml(ev.reason)}</div>
+            ${ev.donorLineName ? `<div style="font-size: 0.72rem; color: var(--text-muted);">${de ? 'Spender:' : 'Donor:'} ${escapeHtml(ev.donorLineName)}</div>` : ''}
+            <div style="font-size: 0.74rem; color: var(--text-dim);">${escapeHtml(translateServerText(ev.reason))}</div>
           </td>
           <td style="font-size: 0.8rem; color: #94a3b8; font-family: var(--font-mono);">${escapeHtml(baseStr)}</td>
           <td style="font-size: 0.8rem; color: #e2e8f0; font-family: var(--font-mono);">${escapeHtml(curStr)}</td>
@@ -5036,8 +5712,10 @@
   async function triggerSwapLine(lineId, lineName, targetModel) {
     if (!lineId) return;
     try {
-      const targetDesc = targetModel ? ` (Wechsel auf: ${targetModel})` : ' (100% Neuzustand)';
-      showToast(currentLang === 'de' ? `✨ Modernisiere Linie '${lineName || lineId}'${targetDesc}...` : `Modernizing route '${lineName || lineId}'${targetDesc}...`, 'info');
+      const targetDesc = targetModel
+        ? (currentLang === 'de' ? ` (Wechsel auf: ${targetModel})` : ` (Swap to: ${targetModel})`)
+        : (currentLang === 'de' ? ' (100% Neuzustand)' : ' (100% fresh condition)');
+      showToast(currentLang === 'de' ? `✨ Modernisiere Linie '${lineName || lineId}'${targetDesc}...` : `✨ Modernizing route '${lineName || lineId}'${targetDesc}...`, 'info');
       const res = await fetch('/api/fleet/swap-line', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -5045,19 +5723,19 @@
       });
       const json = await res.json();
       if (res.ok && json.success) {
-        showToast(json.message || `Linie '${lineName}' erfolgreich auf 100% Zustand modernisiert!`, 'success');
+        showToast(json.message ? translateServerText(json.message) : (currentLang === 'de' ? `Linie '${lineName}' erfolgreich auf 100% Zustand modernisiert!` : `Route '${lineName}' modernized to 100% condition!`), 'success');
         refreshFleetLog();
       } else {
-        showToast(json.error || 'Fehler beim Modernisieren', 'error');
+        showToast(json.error ? translateServerText(json.error) : (currentLang === 'de' ? 'Fehler beim Modernisieren' : 'Error modernizing route'), 'error');
       }
     } catch (e) {
-      showToast('Verbindungsfehler: ' + e.message, 'error');
+      showToast((currentLang === 'de' ? 'Verbindungsfehler: ' : 'Connection error: ') + e.message, 'error');
     }
   }
 
   async function triggerSwapAllLines() {
     try {
-      showToast(currentLang === 'de' ? '⚡ Flottenweite Modernisierung: Alle betroffenen Linien werden synchron auf 100% Neuzustand gebracht...' : 'Modernizing all candidate routes to 100% condition...', 'info');
+      showToast(currentLang === 'de' ? '⚡ Flottenweite Modernisierung: Alle betroffenen Linien werden synchron auf 100% Neuzustand gebracht...' : '⚡ Modernizing all candidate routes to 100% condition...', 'info');
       const res = await fetch('/api/fleet/swap-all', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -5065,13 +5743,13 @@
       });
       const json = await res.json();
       if (res.ok && json.success) {
-        showToast(json.message || 'Flottenweite Modernisierung erfolgreich eingereiht!', 'success');
+        showToast(json.message ? translateServerText(json.message) : (currentLang === 'de' ? 'Flottenweite Modernisierung erfolgreich eingereiht!' : 'Fleet-wide modernization successfully queued!'), 'success');
         refreshFleetLog();
       } else {
-        showToast(json.error || 'Fehler bei der Flotten-Modernisierung', 'error');
+        showToast(json.error ? translateServerText(json.error) : (currentLang === 'de' ? 'Fehler bei der Flotten-Modernisierung' : 'Fleet modernization error'), 'error');
       }
     } catch (e) {
-      showToast('Verbindungsfehler: ' + e.message, 'error');
+      showToast((currentLang === 'de' ? 'Verbindungsfehler: ' : 'Connection error: ') + e.message, 'error');
     }
   }
 
@@ -5081,6 +5759,7 @@
     const btnSwapAll = document.getElementById('btnSwapAllLines');
     if (!tbody || !lines) return;
 
+    const de = currentLang === 'de';
     const candidates = [];
     lines.forEach(l => {
       const vCnt = l.vehicleCount || (l.vehicles ? l.vehicles.length : 0);
@@ -5092,15 +5771,15 @@
         hasWornVehicle = l.vehicles.some(v => (v.maintState || 100) < 65 || (v.costPenalty || 0) >= 5);
       }
       if (maint < 75 || penalty >= 5 || hasWornVehicle) {
-        const curMod = l.vehicleAdvice?.currentShort || l.vehicleAdvice?.currentModel || (l.vehicles && l.vehicles[0] ? l.vehicles[0].name : (l.isOpnv ? 'Personenbus' : 'LKW'));
-        const tarMod = l.vehicleAdvice?.targetShort || l.vehicleAdvice?.targetModel || (currentLang === 'de' ? '100% Neuzustand ($0 Strafe)' : '100% fresh condition ($0 penalty)');
+        const curMod = l.vehicleAdvice?.currentShort || l.vehicleAdvice?.currentModel || (l.vehicles && l.vehicles[0] ? l.vehicles[0].name : (l.isOpnv ? (de ? 'Personenbus' : 'Passenger Bus') : (de ? 'LKW' : 'Truck')));
+        const tarMod = l.vehicleAdvice?.targetShort || l.vehicleAdvice?.targetModel || (de ? '100% Neuzustand ($0 Strafe)' : '100% fresh condition ($0 penalty)');
         candidates.push({
           id: l.id,
           name: l.name,
-          carrier: l.carrier || (l.isOpnv ? 'Bus' : 'Lkw'),
+          carrier: l.carrier || (l.isOpnv ? 'Bus' : (de ? 'Lkw' : 'Truck')),
           isOpnv: l.isOpnv,
           vehicleCount: vCnt,
-          currentModel: curMod,
+          currentModel: translateServerText(curMod),
           targetModel: tarMod,
           maintState: maint,
           costPenalty: penalty,
@@ -5111,7 +5790,7 @@
     });
 
     if (badge) {
-      badge.textContent = `${candidates.length} ${currentLang === 'de' ? (candidates.length === 1 ? 'Linie bereit' : 'Linien bereit') : (candidates.length === 1 ? 'route ready' : 'routes ready')}`;
+      badge.textContent = `${candidates.length} ${de ? (candidates.length === 1 ? 'Linie bereit' : 'Linien bereit') : (candidates.length === 1 ? 'route ready' : 'routes ready')}`;
       badge.style.background = candidates.length > 0 ? 'rgba(168, 85, 247, 0.25)' : 'rgba(16, 185, 129, 0.2)';
       badge.style.color = candidates.length > 0 ? '#c084fc' : 'var(--status-emerald)';
       badge.style.borderColor = candidates.length > 0 ? 'rgba(168, 85, 247, 0.5)' : 'rgba(16, 185, 129, 0.4)';
@@ -5122,12 +5801,12 @@
         btnSwapAll.disabled = false;
         btnSwapAll.style.opacity = '1';
         btnSwapAll.style.cursor = 'pointer';
-        btnSwapAll.innerHTML = `<span>⚡ Alle ${candidates.length} Linien auf einmal modernisieren</span>`;
+        btnSwapAll.innerHTML = `<span>⚡ ${de ? `Alle ${candidates.length} Linien auf einmal modernisieren` : `Modernize all ${candidates.length} lines at once`}</span>`;
       } else {
         btnSwapAll.disabled = true;
         btnSwapAll.style.opacity = '0.5';
         btnSwapAll.style.cursor = 'not-allowed';
-        btnSwapAll.innerHTML = `<span>✓ Alle Flotten bereits modernisiert (100%)</span>`;
+        btnSwapAll.innerHTML = `<span>✓ ${de ? 'Alle Flotten bereits modernisiert (100%)' : 'All fleets already modernized (100%)'}</span>`;
       }
     }
 
@@ -5135,7 +5814,7 @@
       tbody.innerHTML = `
         <tr>
           <td colspan="7" style="text-align: center; color: var(--status-emerald); padding: 32px; font-weight: 600;">
-            🌟 ${currentLang === 'de' 
+            🌟 ${de 
               ? 'Deine gesamte Flotte befindet sich in exzellentem Zustand (100% Wartung, 0% Strafzuschlag)!' 
               : 'Your entire fleet is in pristine condition (100% condition, 0% penalty costs)!'}
           </td>
@@ -5165,12 +5844,12 @@
               <span style="color: #e2e8f0;">${escapeHtml(c.currentModel)}</span>
             </div>
             <div style="font-size: 0.74rem; color: #c084fc; margin-top: 3px; display: flex; align-items: center; gap: 4px;">
-              <span>➔ Ziel:</span>
+              <span>➔ ${de ? 'Ziel:' : 'Target:'}</span>
               <span style="font-weight: 700; color: #38bdf8;">${escapeHtml(c.targetModel)}</span>
             </div>
           </td>
           <td style="font-family: var(--font-mono); font-size: 0.85rem; color: #fff; font-weight: 700;">
-            ${c.vehicleCount} Fzg
+            ${c.vehicleCount} ${de ? 'Fzg' : 'units'}
           </td>
           <td>
             <div style="display: flex; align-items: center; gap: 8px;">
@@ -5182,15 +5861,15 @@
           </td>
           <td>
             <span style="color: ${c.costPenalty >= 10 ? 'var(--status-rose)' : 'var(--status-amber)'}; font-weight: 700; font-family: var(--font-mono); font-size: 0.85rem;">
-              +${c.costPenalty}% Mehrkosten
+              +${c.costPenalty}% ${de ? 'Mehrkosten' : 'surcharge'}
             </span>
           </td>
           <td style="font-family: var(--font-mono); font-size: 0.85rem; color: #34d399; font-weight: 700;">
-            ~$${c.estimatedSavings.toLocaleString()} / Mo
+            ~$${c.estimatedSavings.toLocaleString()} ${de ? '/ Mo' : '/ mo'}
           </td>
           <td style="text-align: right;">
             <button class="btn btn-sm" onclick="window.dashboard.triggerSwapLine(${c.id}, '${escapeHtml(c.name)}', '${escapeHtml(c.targetModel)}')" style="background: rgba(168, 85, 247, 0.22); border: 1px solid rgba(168, 85, 247, 0.5); color: #d8b4fe; font-size: 0.76rem; font-weight: 700; padding: 5px 12px; white-space: nowrap;">
-              <span>✨ Diese Linie modernisieren</span>
+              <span>✨ ${de ? 'Diese Linie modernisieren' : 'Modernize this line'}</span>
             </button>
           </td>
         </tr>
@@ -5287,14 +5966,15 @@
       selBuf.value = String(targetBuf);
     }
 
+    const de = currentLang === 'de';
     const selQuick = document.getElementById('selQuickActionLine');
     if (selQuick && selQuick.options.length <= 1 && data.lines) {
       const curVal = selQuick.value;
-      selQuick.innerHTML = `<option value="">${currentLang === 'de' ? 'Linie für Schnellaktion wählen...' : 'Select route for quick action...'}</option>`;
+      selQuick.innerHTML = `<option value="">${de ? 'Linie für Schnellaktion wählen...' : 'Select route for quick action...'}</option>`;
       data.lines.forEach(l => {
         const opt = document.createElement('option');
         opt.value = l.id;
-        opt.textContent = `${l.name} (${l.vehicleCount || 0} Fzg, ${l.utilization || 0}% Last, ${l.totalWaiting || 0} Wartend)`;
+        opt.textContent = `${l.name} (${l.vehicleCount || 0} ${de ? 'Fzg' : 'units'}, ${l.utilization || 0}% ${de ? 'Last' : 'load'}, ${l.totalWaiting || 0} ${de ? 'Wartend' : 'waiting'})`;
         selQuick.appendChild(opt);
       });
       if (curVal) selQuick.value = curVal;
@@ -5311,7 +5991,7 @@
       tbody.innerHTML = `
         <tr>
           <td colspan="6" style="text-align: center; padding: 28px; color: var(--text-dim);">
-            ${currentLang === 'de' 
+            ${de 
               ? 'Noch keine automatischen Aktionen registriert. Der Autopilot scannt das Spiel alle 6 Sekunden.' 
               : 'No automatic actions recorded yet. Autopilot scans the simulation every 6 seconds.'}
           </td>
@@ -5321,26 +6001,26 @@
 
     tbody.innerHTML = actions.map(act => {
       let badgeStyle = 'background: rgba(16, 185, 129, 0.2); color: var(--status-emerald); border: 1px solid rgba(16, 185, 129, 0.4);';
-      let actionLabel = '🛒 KAUF';
+      let actionLabel = de ? '🛒 KAUF' : '🛒 BUY';
       if (act.action === 'REPLACE') {
         badgeStyle = 'background: rgba(56, 189, 248, 0.2); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.4);';
-        actionLabel = '🔄 ÜBERHOLUNG';
+        actionLabel = de ? '🔄 ÜBERHOLUNG' : '🔄 OVERHAUL';
       } else if (act.action === 'SELL') {
         badgeStyle = 'background: rgba(244, 63, 94, 0.2); color: var(--status-rose); border: 1px solid rgba(244, 63, 94, 0.4);';
-        actionLabel = '💰 VERKAUF';
+        actionLabel = de ? '💰 VERKAUF' : '💰 SELL';
       }
 
       const statusBadge = act.success !== false
-        ? `<span style="color: var(--status-emerald); font-weight: 700; font-family: var(--font-mono);">✓ ERFOLG</span>`
-        : `<span style="color: var(--status-rose); font-weight: 700; font-family: var(--font-mono);">✕ FEHLER</span>`;
+        ? `<span style="color: var(--status-emerald); font-weight: 700; font-family: var(--font-mono);">✓ ${de ? 'ERFOLG' : 'SUCCESS'}</span>`
+        : `<span style="color: var(--status-rose); font-weight: 700; font-family: var(--font-mono);">✕ ${de ? 'FEHLER' : 'ERROR'}</span>`;
 
       return `
         <tr>
           <td style="font-family: var(--font-mono); font-size: 0.78rem; color: var(--text-muted);">${escapeHtml(act.date || '')}</td>
           <td><span style="${badgeStyle} font-size: 0.72rem; font-weight: 700; padding: 2px 7px; border-radius: 4px;">${actionLabel}</span></td>
-          <td style="font-weight: 700; color: #fff;">${escapeHtml(act.lineName || ('Linie ' + act.lineId))}</td>
-          <td style="font-family: var(--font-mono); font-size: 0.78rem; color: var(--accent-cyan);">${act.vehicleId ? ('#' + act.vehicleId) : 'Neu'}</td>
-          <td style="font-size: 0.8rem; color: #e2e8f0;">${escapeHtml(act.reason || '')}</td>
+          <td style="font-weight: 700; color: #fff;">${escapeHtml(act.lineName || ((de ? 'Linie ' : 'Line ') + act.lineId))}</td>
+          <td style="font-family: var(--font-mono); font-size: 0.78rem; color: var(--accent-cyan);">${act.vehicleId ? ('#' + act.vehicleId) : (de ? 'Neu' : 'New')}</td>
+          <td style="font-size: 0.8rem; color: #e2e8f0;">${escapeHtml(translateServerText(act.reason || ''))}</td>
           <td style="text-align: right;">${statusBadge}</td>
         </tr>
       `;

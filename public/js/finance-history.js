@@ -10,7 +10,7 @@
   let tableSpan = 4;             // columns shown in journal table
   const expanded = new Set();    // expanded journal sections
   let lastFin = null;
-  let lastLang = 'de';
+  let lastLang = localStorage.getItem('tf3_telemetry_lang') || 'en';
 
   const COLORS = {
     revenue: '#7fb2ec',

@@ -16,11 +16,18 @@
   let createBackupEnabled = localStorage.getItem('tf3_sge_create_backup') !== 'false';
   let isBusy = false;
 
+  function isDe() {
+    const lang = (window.dashboard && typeof window.dashboard.getLanguage === 'function')
+      ? window.dashboard.getLanguage()
+      : (localStorage.getItem('tf3_telemetry_lang') || 'en');
+    return lang === 'de';
+  }
+
   function fmtMoney(val) {
     if (val === null || val === undefined || isNaN(val)) return '$0';
     const num = Math.round(Number(val));
     const sign = num < 0 ? '-' : '';
-    return sign + '$' + Math.abs(num).toLocaleString('de-DE');
+    return sign + '$' + Math.abs(num).toLocaleString(isDe() ? 'de-DE' : 'en-US');
   }
 
   function showToastMsg(msg, type = 'info') {
@@ -66,10 +73,14 @@
     if (hint) {
       if (createBackupEnabled) {
         hint.style.color = 'var(--status-emerald)';
-        hint.innerHTML = '(mit Auto-Backup <code>_backup.sav</code>)';
+        hint.innerHTML = isDe()
+          ? '(mit Auto-Backup <code>_backup.sav</code>)'
+          : '(with auto-backup <code>_backup.sav</code>)';
       } else {
         hint.style.color = 'var(--status-amber)';
-        hint.innerHTML = '(OHNE Backup — direkt überschreiben)';
+        hint.innerHTML = isDe()
+          ? '(OHNE Backup — direkt überschreiben)'
+          : '(NO backup — overwrite directly)';
       }
     }
   }
@@ -87,8 +98,8 @@
       });
       showToastMsg(
         createBackupEnabled
-          ? '🛡️ Auto-Backup aktiviert: Vor dem Überschreiben wird eine _backup.sav angelegt.'
-          : '⚡ Auto-Backup deaktiviert: Spielstände werden direkt ohne _backup.sav überschrieben.',
+          ? (isDe() ? '🛡️ Auto-Backup aktiviert: Vor dem Überschreiben wird eine _backup.sav angelegt.' : '🛡️ Auto-Backup enabled: A _backup.sav copy will be created before overwriting.')
+          : (isDe() ? '⚡ Auto-Backup deaktiviert: Spielstände werden direkt ohne _backup.sav überschrieben.' : '⚡ Auto-Backup disabled: Savegames will be overwritten directly without _backup.sav.'),
         createBackupEnabled ? 'success' : 'info'
       );
     } catch (e) {
@@ -135,7 +146,7 @@
     const selDir = document.getElementById('sgeSelectDiscoveredDir');
     if (selDir) {
       if (discoveredDirs.length === 0) {
-        selDir.innerHTML = `<option value="${data.saveDir || ''}">${formatDisplayPath(data.saveDir) || 'Kein Ordner gefunden'}</option>`;
+        selDir.innerHTML = `<option value="${data.saveDir || ''}">${formatDisplayPath(data.saveDir) || (isDe() ? 'Kein Ordner gefunden' : 'No folder found')}</option>`;
       } else {
         selDir.innerHTML = discoveredDirs.map(d =>
           `<option value="${d.path}" ${d.path === data.saveDir ? 'selected' : ''}>${formatDisplayPath(d.path)} (${d.saveCount} Savegames)</option>`
@@ -152,15 +163,15 @@
     syncBackupCheckboxUI();
 
     try {
-      sel.innerHTML = '<option value="">Lade Savegames...</option>';
+      sel.innerHTML = `<option value="">${isDe() ? 'Lade Savegames...' : 'Loading savegames...'}</option>`;
       const res = await fetch('/api/savegames');
       const data = await res.json();
       if (!res.ok || !data.success) {
-        throw new Error(data.error || 'Savegame-Liste konnte nicht geladen werden.');
+        throw new Error(data.error || (isDe() ? 'Savegame-Liste konnte nicht geladen werden.' : 'Could not load savegame list.'));
       }
       applyListResponse(data, preferFilename);
     } catch (err) {
-      setStatusBanner(`❌ Fehler beim Laden der Savegame-Liste: ${err.message}`, 'error');
+      setStatusBanner(`❌ ${isDe() ? 'Fehler beim Laden der Savegame-Liste:' : 'Error loading savegame list:'} ${err.message}`, 'error');
     }
   }
 
@@ -175,11 +186,11 @@
     const inp = document.getElementById('sgeInputCustomDir');
     const customSaveDir = (explicitPath !== null ? explicitPath : (inp ? inp.value : '')).trim();
     if (!customSaveDir) {
-      showToastMsg('Bitte gib einen gültigen Ordnerpfad ein.', 'error');
+      showToastMsg(isDe() ? 'Bitte gib einen gültigen Ordnerpfad ein.' : 'Please enter a valid folder path.', 'error');
       return;
     }
 
-    setStatusBanner(`⏳ Wechsle Savegame-Ordner auf <code>${customSaveDir}</code>...`, 'info');
+    setStatusBanner(`⏳ ${isDe() ? 'Wechsle Savegame-Ordner auf' : 'Switching savegame folder to'} <code>${customSaveDir}</code>...`, 'info');
     try {
       const res = await fetch('/api/savegames/patch', {
         method: 'POST',
@@ -188,10 +199,10 @@
       });
       const data = await res.json();
       if (!res.ok || !data.success) {
-        throw new Error(data.error || 'Ordner konnte nicht gesetzt werden.');
+        throw new Error(data.error || (isDe() ? 'Ordner konnte nicht gesetzt werden.' : 'Could not set folder.'));
       }
       applyListResponse(data);
-      showToastMsg(`📂 Savegame-Ordner gewechselt (${data.count || 0} Spielstände gefunden)!`, 'success');
+      showToastMsg(isDe() ? `📂 Savegame-Ordner gewechselt (${data.count || 0} Spielstände gefunden)!` : `📂 Savegame folder switched (${data.count || 0} savegames found)!`, 'success');
     } catch (err) {
       setStatusBanner(`❌ ${err.message}`, 'error');
       showToastMsg(err.message, 'error');
@@ -210,7 +221,7 @@
       const data = await res.json();
       if (data.success) {
         applyListResponse(data);
-        showToastMsg('🔄 Automatische Savegame-Ordner-Erkennung wiederhergestellt!', 'info');
+        showToastMsg(isDe() ? '🔄 Automatische Savegame-Ordner-Erkennung wiederhergestellt!' : '🔄 Automatic savegame folder detection restored!', 'info');
       }
     } catch (err) {
       showToastMsg(err.message, 'error');
@@ -218,7 +229,9 @@
   }
 
   async function scanEntirePc() {
-    setStatusBanner('🔍 Durchsuche alle Laufwerke (Steam, AppData, Dokumente, Spiele-Ordner) nach Transport Fever 3 Savegames (.sav)...', 'info');
+    setStatusBanner(isDe()
+      ? '🔍 Durchsuche alle Laufwerke (Steam, AppData, Dokumente, Spiele-Ordner) nach Transport Fever 3 Savegames (.sav)...'
+      : '🔍 Scanning all drives (Steam, AppData, Documents, game folders) for Transport Fever 3 savegames (.sav)...', 'info');
     try {
       const res = await fetch('/api/savegames/patch', {
         method: 'POST',
@@ -227,14 +240,16 @@
       });
       const data = await res.json();
       if (!res.ok || !data.success) {
-        throw new Error(data.error || 'Scan fehlgeschlagen.');
+        throw new Error(data.error || (isDe() ? 'Scan fehlgeschlagen.' : 'Scan failed.'));
       }
       applyListResponse(data);
       const dirCount = (data.discoveredDirs || []).filter(d => d.saveCount > 0).length;
-      setStatusBanner(`✅ PC-Scan abgeschlossen: <strong>${dirCount} Savegame-Ordner</strong> mit insgesamt <strong>${data.count || 0} Spielständen</strong> im aktuellen Ordner gefunden!`, 'success');
-      showToastMsg(`🔍 PC-Scan fertig: ${dirCount} Ordner gefunden!`, 'success');
+      setStatusBanner(isDe()
+        ? `✅ PC-Scan abgeschlossen: <strong>${dirCount} Savegame-Ordner</strong> mit insgesamt <strong>${data.count || 0} Spielständen</strong> im aktuellen Ordner gefunden!`
+        : `✅ PC scan complete: Found <strong>${dirCount} savegame folder(s)</strong> with <strong>${data.count || 0} savegames</strong> in the active folder!`, 'success');
+      showToastMsg(isDe() ? `🔍 PC-Scan fertig: ${dirCount} Ordner gefunden!` : `🔍 PC scan complete: ${dirCount} folder(s) found!`, 'success');
     } catch (err) {
-      setStatusBanner(`❌ Fehler beim PC-Scan: ${err.message}`, 'error');
+      setStatusBanner(`❌ ${isDe() ? 'Fehler beim PC-Scan:' : 'PC scan error:'} ${err.message}`, 'error');
     }
   }
 
@@ -247,14 +262,14 @@
       });
       const data = await res.json();
       if (!res.ok || !data.success) {
-        throw new Error(data.error || 'Fehler beim Löschen der Backups.');
+        throw new Error(data.error || (isDe() ? 'Fehler beim Löschen der Backups.' : 'Error deleting backups.'));
       }
       const removed = data.removedBackups || [];
       applyListResponse(data, currentInspection?.filename);
       showToastMsg(
         removed.length > 0
-          ? `🧹 ${removed.length} Backup-Datei(en) gelöscht (${removed.join(', ')})`
-          : 'Keine _backup.sav Dateien zum Löschen vorhanden.',
+          ? (isDe() ? `🧹 ${removed.length} Backup-Datei(en) gelöscht (${removed.join(', ')})` : `🧹 Deleted ${removed.length} backup file(s) (${removed.join(', ')})`)
+          : (isDe() ? 'Keine _backup.sav Dateien zum Löschen vorhanden.' : 'No _backup.sav files found to delete.'),
         'success'
       );
     } catch (err) {
@@ -273,13 +288,14 @@
     });
 
     if (filtered.length === 0) {
-      sel.innerHTML = '<option value="">Keine Savegames in diesem Ordner gefunden (Klicke oben auf "Ordner ändern / PC scannen")</option>';
+      sel.innerHTML = `<option value="">${isDe() ? 'Keine Savegames in diesem Ordner gefunden (Klicke oben auf "Ordner ändern / PC scannen")' : 'No savegames found in this folder (Click "Change Folder / Scan PC" above)'}</option>`;
       return;
     }
 
+    const de = isDe();
     sel.innerHTML = filtered.map(f => {
       const tag = f.isBackup ? ' [BACKUP]' : (f.isAutosave ? ' [AUTO]' : '');
-      return `<option value="${f.filename}">${f.filename}${tag} — Kontostand: ${fmtMoney(f.balance)} | EW: ${(f.population || 0).toLocaleString('de-DE')} | ${f.mtimeFormatted} (${f.sizeMB} MB)</option>`;
+      return `<option value="${f.filename}">${f.filename}${tag} — ${de ? 'Kontostand' : 'Balance'}: ${fmtMoney(f.balance)} | ${de ? 'EW' : 'Pop'}: ${(f.population || 0).toLocaleString(de ? 'de-DE' : 'en-US')} | ${f.mtimeFormatted} (${f.sizeMB} MB)</option>`;
     }).join('');
 
     if (currentVal && filtered.some(f => f.filename === currentVal)) {
@@ -289,7 +305,7 @@
       if (primary) sel.value = primary.filename;
     }
 
-    if (sel.value) {
+    if (sel.value && (!currentInspection || currentInspection.filename !== sel.value)) {
       inspectSelectedSavegame(sel.value);
     }
   }
@@ -304,29 +320,34 @@
     if (!targetFile || isBusy) return;
 
     isBusy = true;
-    setStatusBanner(`⏳ Lese und dekomprimiere Savegame <strong>${targetFile}</strong> (Zstandard)...`, 'info');
+    setStatusBanner(isDe()
+      ? `⏳ Lese und dekomprimiere Savegame <strong>${targetFile}</strong> (Zstandard)...`
+      : `⏳ Reading and decompressing savegame <strong>${targetFile}</strong> (Zstandard)...`, 'info');
 
     try {
       const res = await fetch(`/api/savegames/inspect?file=${encodeURIComponent(targetFile)}`);
       const data = await res.json();
       if (!res.ok || !data.success) {
-        throw new Error(data.error || 'Savegame konnte nicht analysiert werden.');
+        throw new Error(data.error || (isDe() ? 'Savegame konnte nicht analysiert werden.' : 'Could not analyze savegame.'));
       }
 
       currentInspection = data;
       renderInspectionData(data);
       setStatusBanner(
-        `✅ <strong>${data.filename}</strong> geladen (${data.sizeMB} MB komprimiert → ${data.decompressedMB} MB im Speicher, analysiert in ${data.elapsedMs} ms). Alle Offsets für Bargeld & Kredite verifiziert!`,
+        isDe()
+          ? `✅ <strong>${data.filename}</strong> geladen (${data.sizeMB} MB komprimiert → ${data.decompressedMB} MB im Speicher, analysiert in ${data.elapsedMs} ms). Alle Offsets für Bargeld & Kredite verifiziert!`
+          : `✅ <strong>${data.filename}</strong> loaded (${data.sizeMB} MB compressed → ${data.decompressedMB} MB in memory, analyzed in ${data.elapsedMs} ms). All cash & loan offsets verified!`,
         'success'
       );
     } catch (err) {
-      setStatusBanner(`❌ Fehler beim Analysieren von ${targetFile}: ${err.message}`, 'error');
+      setStatusBanner(`❌ ${isDe() ? `Fehler beim Analysieren von ${targetFile}:` : `Error analyzing ${targetFile}:`} ${err.message}`, 'error');
     } finally {
       isBusy = false;
     }
   }
 
   function renderInspectionData(data) {
+    const de = isDe();
     const elBal = document.getElementById('sgeKpiBalance');
     const elLoan = document.getElementById('sgeKpiLoan');
     const elAnn = document.getElementById('sgeKpiAnnual');
@@ -342,17 +363,21 @@
       elLoan.style.color = data.loanTotal > 0 ? '#fbbf24' : 'var(--status-emerald)';
     }
     if (elAnn) {
-      elAnn.textContent = `${fmtMoney(data.annualLoanTotal)} / Jahr`;
+      elAnn.textContent = `${fmtMoney(data.annualLoanTotal)} / ${de ? 'Jahr' : 'yr'}`;
       const sub = document.getElementById('sgeKpiAnnualSub');
       if (sub) {
-        sub.textContent = `Tilgung: ${fmtMoney(data.annualLoanPrincipal)}/J • Zinsen: ${fmtMoney(data.annualLoanInterest)}/J`;
+        sub.textContent = de
+          ? `Tilgung: ${fmtMoney(data.annualLoanPrincipal)}/J • Zinsen: ${fmtMoney(data.annualLoanInterest)}/J`
+          : `Principal: ${fmtMoney(data.annualLoanPrincipal)}/yr • Interest: ${fmtMoney(data.annualLoanInterest)}/yr`;
       }
     }
     if (elCv) {
       elCv.textContent = fmtMoney(data.companyValue);
     }
     if (elFileMeta) {
-      elFileMeta.textContent = `Einwohner: ${(data.population || 0).toLocaleString('de-DE')} • Geändert: ${data.mtimeFormatted}`;
+      elFileMeta.textContent = de
+        ? `Einwohner: ${(data.population || 0).toLocaleString('de-DE')} • Geändert: ${data.mtimeFormatted}`
+        : `Population: ${(data.population || 0).toLocaleString('en-US')} • Modified: ${data.mtimeFormatted}`;
     }
 
     const inpBal = document.getElementById('sgeInputNewBalance');
@@ -376,15 +401,18 @@
     const prev = document.getElementById('sgeBalanceDiffPreview');
     if (!inp || !prev || !currentInspection) return;
 
+    const de = isDe();
     const newVal = Math.round(Number(inp.value) || 0);
     const oldVal = currentInspection.balance || 0;
     const diff = newVal - oldVal;
     if (diff === 0) {
-      prev.innerHTML = `<span style="color: var(--text-muted);">Unverändert (${fmtMoney(newVal)})</span>`;
+      prev.innerHTML = `<span style="color: var(--text-muted);">${de ? 'Unverändert' : 'Unchanged'} (${fmtMoney(newVal)})</span>`;
     } else {
       const color = diff > 0 ? 'var(--status-emerald)' : 'var(--status-rose)';
       const sign = diff > 0 ? '+' : '';
-      prev.innerHTML = `Neu: <strong style="color:#fff;">${fmtMoney(newVal)}</strong> (<span style="color:${color}; font-weight:700;">${sign}${fmtMoney(diff)}</span> gegenüber ${fmtMoney(oldVal)})`;
+      prev.innerHTML = de
+        ? `Neu: <strong style="color:#fff;">${fmtMoney(newVal)}</strong> (<span style="color:${color}; font-weight:700;">${sign}${fmtMoney(diff)}</span> gegenüber ${fmtMoney(oldVal)})`
+        : `New: <strong style="color:#fff;">${fmtMoney(newVal)}</strong> (<span style="color:${color}; font-weight:700;">${sign}${fmtMoney(diff)}</span> vs. ${fmtMoney(oldVal)})`;
     }
   }
 
@@ -404,12 +432,13 @@
   }
 
   function renderObtainedLoans(obtained) {
+    const de = isDe();
     const container = document.getElementById('sgeObtainedLoansContainer');
     const badge = document.getElementById('sgeObtainedCountBadge');
     const btnClearAll = document.getElementById('sgeBtnClearAllLoans');
 
     if (badge) {
-      badge.textContent = `${obtained.length} aktiv`;
+      badge.textContent = `${obtained.length} ${de ? 'aktiv' : 'active'}`;
     }
     if (btnClearAll) {
       btnClearAll.style.display = obtained.length > 0 ? 'inline-flex' : 'none';
@@ -420,9 +449,11 @@
       container.innerHTML = `
         <div style="background: rgba(15, 23, 42, 0.65); border: 1px dashed rgba(255,255,255,0.15); border-radius: 10px; padding: 20px; text-align: center; color: var(--text-muted);">
           <div style="font-size: 1.4rem; margin-bottom: 6px;">🎉</div>
-          <div style="font-weight: 700; color: #fff; margin-bottom: 4px;">Keine aktiven Kredite in diesem Savegame vorhanden ($0 Schulden)</div>
+          <div style="font-weight: 700; color: #fff; margin-bottom: 4px;">${de ? 'Keine aktiven Kredite in diesem Savegame vorhanden ($0 Schulden)' : 'No active loans in this savegame ($0 debt)'}</div>
           <div style="font-size: 0.82rem;">
-            Du kannst unten entweder <strong>direkt einen neuen aktiven Kredit ins Savegame einfügen</strong> oder rechts die <strong>Bank-Angebote anpassen</strong>, um den Kredit im Spiel mit 1 Klick aufzunehmen.
+            ${de
+              ? 'Du kannst unten entweder <strong>direkt einen neuen aktiven Kredit ins Savegame einfügen</strong> oder rechts die <strong>Bank-Angebote anpassen</strong>, um den Kredit im Spiel mit 1 Klick aufzunehmen.'
+              : 'You can either <strong>inject a new active loan directly into the savegame</strong> below, or customize the <strong>Bank Loan Offers</strong> on the right to take a loan in-game with 1 click.'}
           </div>
         </div>
       `;
@@ -435,40 +466,40 @@
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 8px;">
             <div style="display: flex; align-items: center; gap: 8px;">
               <span class="badge" style="background: rgba(251, 191, 36, 0.2); color: #fbbf24; border: 1px solid rgba(251, 191, 36, 0.4); font-weight: 700;">
-                Aktiver Kredit #${idx + 1} (${ln.type} • ID ${ln.id})
+                ${de ? 'Aktiver Kredit' : 'Active Loan'} #${idx + 1} (${ln.type} • ID ${ln.id})
               </span>
               <span style="font-size: 0.78rem; color: var(--text-muted);">
-                Bisher getilgt: <strong>${ln.timesPaid} / ${ln.durationMonths} Monate</strong> (Restschuld: ${fmtMoney(ln.remainingPrincipal)})
+                ${de ? 'Bisher getilgt:' : 'Paid so far:'} <strong>${ln.timesPaid} / ${ln.durationMonths} ${de ? 'Monate' : 'months'}</strong> (${de ? 'Restschuld:' : 'Remaining:'} ${fmtMoney(ln.remainingPrincipal)})
               </span>
             </div>
             <div style="display: flex; gap: 6px; flex-wrap: wrap;">
               <button type="button" class="btn btn-sm btn-glass" style="font-size: 0.74rem; padding: 3px 8px;" onclick="window.savegameEditor.applyObtainedPreset(${ln.index}, 100000000, 120, 3.5)">
-                ⚡ $100M / 10J / 3.5%
+                ⚡ $100M / 10${de ? 'J' : 'Y'} / 3.5%
               </button>
               <button type="button" class="btn btn-sm btn-glass" style="font-size: 0.74rem; padding: 3px 8px;" onclick="window.savegameEditor.applyObtainedPreset(${ln.index}, 100000000, 240, 1.0)">
-                💎 $100M / 20J / 1.0%
+                💎 $100M / 20${de ? 'J' : 'Y'} / 1.0%
               </button>
               <button type="button" class="btn btn-sm" style="font-size: 0.74rem; padding: 3px 8px; background: rgba(244, 63, 94, 0.2); color: var(--status-rose); border: 1px solid rgba(244, 63, 94, 0.4);" onclick="window.savegameEditor.removeSingleLoan(${ln.index})">
-                🗑️ Tilgen / Löschen
+                🗑️ ${de ? 'Tilgen / Löschen' : 'Repay / Delete'}
               </button>
             </div>
           </div>
 
           <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; align-items: end;">
             <div>
-              <label style="display: block; font-size: 0.75rem; color: var(--text-muted); margin-bottom: 4px;">Kreditsumme ($)</label>
+              <label style="display: block; font-size: 0.75rem; color: var(--text-muted); margin-bottom: 4px;">${de ? 'Kreditsumme ($)' : 'Loan Amount ($)'}</label>
               <input type="number" id="sgeObtAmount_${ln.index}" value="${ln.amount}" step="1000000" min="100000"
                 oninput="window.savegameEditor.recalcObtainedCard(${ln.index})"
                 style="width: 100%; background: rgba(7, 10, 18, 0.9); border: 1px solid var(--border-glass); border-radius: 6px; padding: 8px 10px; color: #fff; font-family: var(--font-mono); font-weight: 700;">
             </div>
             <div>
-              <label style="display: block; font-size: 0.75rem; color: var(--text-muted); margin-bottom: 4px;">Laufzeit in Monaten (12M = 1J)</label>
+              <label style="display: block; font-size: 0.75rem; color: var(--text-muted); margin-bottom: 4px;">${de ? 'Laufzeit in Monaten (12M = 1J)' : 'Duration in Months (12M = 1Y)'}</label>
               <input type="number" id="sgeObtDuration_${ln.index}" value="${ln.durationMonths}" step="12" min="12" max="1200"
                 oninput="window.savegameEditor.recalcObtainedCard(${ln.index})"
                 style="width: 100%; background: rgba(7, 10, 18, 0.9); border: 1px solid var(--border-glass); border-radius: 6px; padding: 8px 10px; color: #fff; font-family: var(--font-mono); font-weight: 700;">
             </div>
             <div>
-              <label style="display: block; font-size: 0.75rem; color: var(--text-muted); margin-bottom: 4px;">Zinssatz (% p.a.)</label>
+              <label style="display: block; font-size: 0.75rem; color: var(--text-muted); margin-bottom: 4px;">${de ? 'Zinssatz (% p.a.)' : 'Interest Rate (% p.a.)'}</label>
               <input type="number" id="sgeObtInterest_${ln.index}" value="${ln.interestPct}" step="0.5" min="0" max="25"
                 oninput="window.savegameEditor.recalcObtainedCard(${ln.index})"
                 style="width: 100%; background: rgba(7, 10, 18, 0.9); border: 1px solid var(--border-glass); border-radius: 6px; padding: 8px 10px; color: #fbbf24; font-family: var(--font-mono); font-weight: 700;">
@@ -476,7 +507,7 @@
             <div>
               <label style="display: flex; align-items: center; gap: 6px; font-size: 0.78rem; color: #cbd5e1; cursor: pointer; padding-bottom: 8px;">
                 <input type="checkbox" id="sgeObtResetPaid_${ln.index}" ${ln.timesPaid === 0 ? 'checked' : ''} onchange="window.savegameEditor.recalcObtainedCard(${ln.index})">
-                <span>Tilgungszähler auf 0 Mon. setzen</span>
+                <span>${de ? 'Tilgungszähler auf 0 Mon. setzen' : 'Reset paid months counter to 0'}</span>
               </label>
             </div>
           </div>
@@ -491,6 +522,7 @@
   }
 
   function recalcObtainedCard(idx) {
+    const de = isDe();
     const amt = Math.max(0, Number(document.getElementById(`sgeObtAmount_${idx}`)?.value) || 0);
     const durM = Math.max(1, Number(document.getElementById(`sgeObtDuration_${idx}`)?.value) || 12);
     const pct = Math.max(0, Number(document.getElementById(`sgeObtInterest_${idx}`)?.value) || 0);
@@ -508,12 +540,19 @@
 
     const el = document.getElementById(`sgeObtCalcPreview_${idx}`);
     if (el) {
-      el.innerHTML = `
-        <span>📅 Laufzeit: <strong style="color:#fff;">${durM} Mon. (${durYears} Jahre)</strong></span>
-        <span>📉 Tilgung/Jahr: <strong style="color:#38bdf8;">${fmtMoney(annPrincipal)}</strong></span>
-        <span>💳 Zinsen/Jahr: <strong style="color:#fbbf24;">${fmtMoney(annInterest)}</strong></span>
-        <span>∑ Gesamtbelastung: <strong style="color:var(--status-rose);">${fmtMoney(annTotal)}/Jahr</strong> (${fmtMoney(Math.round(annTotal / 12))}/Monat)</span>
-      `;
+      el.innerHTML = de
+        ? `
+          <span>📅 Laufzeit: <strong style="color:#fff;">${durM} Mon. (${durYears} Jahre)</strong></span>
+          <span>📉 Tilgung/Jahr: <strong style="color:#38bdf8;">${fmtMoney(annPrincipal)}</strong></span>
+          <span>💳 Zinsen/Jahr: <strong style="color:#fbbf24;">${fmtMoney(annInterest)}</strong></span>
+          <span>∑ Gesamtbelastung: <strong style="color:var(--status-rose);">${fmtMoney(annTotal)}/Jahr</strong> (${fmtMoney(Math.round(annTotal / 12))}/Monat)</span>
+        `
+        : `
+          <span>📅 Duration: <strong style="color:#fff;">${durM} mo (${durYears} yrs)</strong></span>
+          <span>📉 Principal/yr: <strong style="color:#38bdf8;">${fmtMoney(annPrincipal)}</strong></span>
+          <span>💳 Interest/yr: <strong style="color:#fbbf24;">${fmtMoney(annInterest)}</strong></span>
+          <span>∑ Total Burden: <strong style="color:var(--status-rose);">${fmtMoney(annTotal)}/yr</strong> (${fmtMoney(Math.round(annTotal / 12))}/mo)</span>
+        `;
     }
   }
 
@@ -530,11 +569,12 @@
   }
 
   function renderAvailableLoans(available) {
+    const de = isDe();
     const container = document.getElementById('sgeAvailableLoansContainer');
     if (!container) return;
 
     if (!available || available.length === 0) {
-      container.innerHTML = '<div style="color: var(--text-dim); padding: 12px;">Keine Bank-Kreditangebote im Savegame gefunden.</div>';
+      container.innerHTML = `<div style="color: var(--text-dim); padding: 12px;">${de ? 'Keine Bank-Kreditangebote im Savegame gefunden.' : 'No bank loan offers found in savegame.'}</div>`;
       return;
     }
 
@@ -544,9 +584,9 @@
           <div style="background: rgba(15, 23, 42, 0.5); border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; padding: 10px 14px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center;">
             <div>
               <span class="badge" style="background: rgba(148, 163, 184, 0.15); color: #94a3b8;">Slot #${av.index + 1}: ${av.type}</span>
-              <span style="font-size: 0.8rem; color: var(--text-dim); margin-left: 8px;">Bereits aufgenommen (Bank-Angebot auf Cooldown)</span>
+              <span style="font-size: 0.8rem; color: var(--text-dim); margin-left: 8px;">${de ? 'Bereits aufgenommen (Bank-Angebot auf Cooldown)' : 'Already taken (bank offer on cooldown)'}</span>
             </div>
-            <span style="font-size: 0.75rem; color: var(--text-muted);">In Aktive Kredite editierbar</span>
+            <span style="font-size: 0.75rem; color: var(--text-muted);">${de ? 'In Aktive Kredite editierbar' : 'Editable in Active Loans'}</span>
           </div>
         `;
       }
@@ -555,25 +595,25 @@
         <div class="sge-avail-card" data-avail-index="${av.index}" style="background: rgba(15, 23, 42, 0.75); border: 1px solid rgba(56, 189, 248, 0.25); border-radius: 8px; padding: 12px 14px; margin-bottom: 10px;">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
             <span class="badge" style="background: rgba(56, 189, 248, 0.15); color: #38bdf8; font-weight: 700;">
-              Bank-Angebot #${av.index + 1}: ${av.type}
+              ${de ? 'Bank-Angebot' : 'Bank Offer'} #${av.index + 1}: ${av.type}
             </span>
             <span style="font-size: 0.76rem; color: var(--text-muted); font-family: var(--font-mono);">
-              Rate bei Aufnahme: ${fmtMoney(av.annualTotal)}/Jahr
+              ${de ? 'Rate bei Aufnahme:' : 'Cost if taken:'} ${fmtMoney(av.annualTotal)}/${de ? 'Jahr' : 'yr'}
             </span>
           </div>
           <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;">
             <div>
-              <label style="display: block; font-size: 0.72rem; color: var(--text-muted); margin-bottom: 3px;">Angebotssumme ($)</label>
+              <label style="display: block; font-size: 0.72rem; color: var(--text-muted); margin-bottom: 3px;">${de ? 'Angebotssumme ($)' : 'Offer Amount ($)'}</label>
               <input type="number" id="sgeAvailAmount_${av.index}" value="${av.amount}" step="1000000" min="100000"
                 style="width: 100%; background: rgba(7, 10, 18, 0.9); border: 1px solid var(--border-glass); border-radius: 6px; padding: 6px 8px; color: #fff; font-family: var(--font-mono); font-size: 0.85rem;">
             </div>
             <div>
-              <label style="display: block; font-size: 0.72rem; color: var(--text-muted); margin-bottom: 3px;">Laufzeit (Monate)</label>
+              <label style="display: block; font-size: 0.72rem; color: var(--text-muted); margin-bottom: 3px;">${de ? 'Laufzeit (Monate)' : 'Duration (Months)'}</label>
               <input type="number" id="sgeAvailDuration_${av.index}" value="${av.durationMonths}" step="12" min="12" max="1200"
                 style="width: 100%; background: rgba(7, 10, 18, 0.9); border: 1px solid var(--border-glass); border-radius: 6px; padding: 6px 8px; color: #fff; font-family: var(--font-mono); font-size: 0.85rem;">
             </div>
             <div>
-              <label style="display: block; font-size: 0.72rem; color: var(--text-muted); margin-bottom: 3px;">Zinssatz (% p.a.)</label>
+              <label style="display: block; font-size: 0.72rem; color: var(--text-muted); margin-bottom: 3px;">${de ? 'Zinssatz (% p.a.)' : 'Interest (% p.a.)'}</label>
               <input type="number" id="sgeAvailInterest_${av.index}" value="${av.interestPct}" step="0.5" min="0" max="25"
                 style="width: 100%; background: rgba(7, 10, 18, 0.9); border: 1px solid var(--border-glass); border-radius: 6px; padding: 6px 8px; color: #38bdf8; font-family: var(--font-mono); font-size: 0.85rem;">
             </div>
@@ -601,7 +641,9 @@
       if (elDur) elDur.value = p.duration;
       if (elPct) elPct.value = p.pct;
     });
-    showToastMsg('✨ Bank-Angebote im Formular auf Top-Konditionen gesetzt! Klicke unten auf "Savegame schreiben", um sie zu speichern.', 'info');
+    showToastMsg(isDe()
+      ? '✨ Bank-Angebote im Formular auf Top-Konditionen gesetzt! Klicke unten auf "Savegame schreiben", um sie zu speichern.'
+      : '✨ Bank offers set to top conditions in the form! Click "Write Savegame" below to apply.', 'info');
   }
 
   function getTargetFileOption() {
@@ -712,10 +754,13 @@
 
   async function executePatch(payload) {
     isBusy = true;
+    const de = isDe();
     const btnSave = document.getElementById('sgeBtnSaveMain');
     if (btnSave) btnSave.disabled = true;
 
-    setStatusBanner(`⏳ Schreibe Änderungen und komprimiere Savegame <strong>${payload.targetFile || payload.file}</strong>...`, 'warn');
+    setStatusBanner(de
+      ? `⏳ Schreibe Änderungen und komprimiere Savegame <strong>${payload.targetFile || payload.file}</strong>...`
+      : `⏳ Writing changes and compressing savegame <strong>${payload.targetFile || payload.file}</strong>...`, 'warn');
 
     try {
       const res = await fetch('/api/savegames/patch', {
@@ -725,7 +770,7 @@
       });
       const data = await res.json();
       if (!res.ok || !data.success) {
-        throw new Error(data.error || 'Fehler beim Patchen des Savegames.');
+        throw new Error(data.error || (de ? 'Fehler beim Patchen des Savegames.' : 'Error patching savegame.'));
       }
 
       currentInspection = data;
@@ -733,24 +778,24 @@
 
       const changesHtml = (data.changes || []).map(c => `<li>${c}</li>`).join('');
       const bakInfo = data.backupFile
-        ? `<div style="margin-top:4px; font-size:0.8rem; color:#cbd5e1;">🛡️ Sicherheits-Backup erstellt: <code>${data.backupFile}</code></div>`
-        : `<div style="margin-top:4px; font-size:0.8rem; color:var(--text-muted);">ℹ️ Direkt gespeichert (Auto-Backup war deaktiviert oder als neue Datei gespeichert)</div>`;
+        ? `<div style="margin-top:4px; font-size:0.8rem; color:#cbd5e1;">🛡️ ${de ? 'Sicherheits-Backup erstellt:' : 'Safety backup created:'} <code>${data.backupFile}</code></div>`
+        : `<div style="margin-top:4px; font-size:0.8rem; color:var(--text-muted);">ℹ️ ${de ? 'Direkt gespeichert (Auto-Backup war deaktiviert oder als neue Datei gespeichert)' : 'Saved directly (Auto-Backup was disabled or saved as new file)'}</div>`;
 
       setStatusBanner(
         `<div>
-          <strong>✅ Savegame "${data.filename}" erfolgreich gespeichert (${data.patchElapsedMs} ms)!</strong>
+          <strong>✅ ${de ? `Savegame "${data.filename}" erfolgreich gespeichert (${data.patchElapsedMs} ms)!` : `Savegame "${data.filename}" saved successfully (${data.patchElapsedMs} ms)!`}</strong>
           ${changesHtml ? `<ul style="margin:6px 0 0 18px; padding:0; font-size:0.84rem;">${changesHtml}</ul>` : ''}
           ${bakInfo}
-          <div style="margin-top:6px; font-size:0.8rem; color:#fde68a;">👉 Lade <strong>${data.filename}</strong> jetzt in Transport Fever 3 über <em>Spiel laden</em>!</div>
+          <div style="margin-top:6px; font-size:0.8rem; color:#fde68a;">👉 ${de ? `Lade <strong>${data.filename}</strong> jetzt in Transport Fever 3 über <em>Spiel laden</em>!` : `Load <strong>${data.filename}</strong> now in Transport Fever 3 via <em>Load Game</em>!`}</div>
         </div>`,
         'success'
       );
-      showToastMsg(`💾 Savegame "${data.filename}" erfolgreich gepatcht!`, 'success');
+      showToastMsg(de ? `💾 Savegame "${data.filename}" erfolgreich gepatcht!` : `💾 Savegame "${data.filename}" patched successfully!`, 'success');
 
       await loadSavegamesList(data.filename);
     } catch (err) {
-      setStatusBanner(`❌ Fehler beim Speichern: ${err.message}`, 'error');
-      showToastMsg(`Fehler: ${err.message}`, 'error');
+      setStatusBanner(`❌ ${de ? 'Fehler beim Speichern:' : 'Save error:'} ${err.message}`, 'error');
+      showToastMsg(`${de ? 'Fehler:' : 'Error:'} ${err.message}`, 'error');
     } finally {
       isBusy = false;
       if (btnSave) btnSave.disabled = false;
@@ -761,6 +806,11 @@
     init: () => loadSavegamesList(),
     refreshList: () => loadSavegamesList(currentInspection?.filename),
     inspectSelected: () => inspectSelectedSavegame(),
+    onLanguageChange: () => {
+      syncBackupCheckboxUI();
+      renderSavegameDropdown(currentInspection?.filename);
+      if (currentInspection) renderInspectionData(currentInspection);
+    },
     toggleFilterAutosaves,
     toggleBackupSetting,
     toggleFolderPanel,

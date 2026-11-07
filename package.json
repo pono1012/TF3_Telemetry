@@ -1,6 +1,6 @@
 {
   "name": "tf3-telemetry-dashboard",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Real-time Telemetry, Fleet Autopilot, Financial Analytics & Savegame Editor for Transport Fever 3",
   "main": "server.js",
   "scripts": {

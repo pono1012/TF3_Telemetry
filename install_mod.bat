@@ -12,10 +12,6 @@ if %ERRORLEVEL% NEQ 0 (
     echo [NOTE] If Python is not installed, simply copy the folder:
     echo   companion-mod\tf3_telemetry
     echo directly into your Transport Fever 3 "mods" folder.
-    echo.
-    echo [HINWEIS] Falls Python nicht installiert ist, kopiere einfach den Ordner:
-    echo   companion-mod\tf3_telemetry
-    echo direkt in dein Transport Fever 3 "mods" Verzeichnis.
 )
 echo.
 pause
